@@ -17,6 +17,11 @@ SettingDef Drp(const char* key, const char* label, const char* desc, int def, st
     SettingDef s; s.key = key; s.label = label; s.desc = desc; s.kind = SKind::Drop; s.def = (float)def; s.opts = std::move(opts);
     s.group = group; s.groupDesc = gdesc; return s;
 }
+SettingDef Col(const char* key, const char* label, const char* desc, float r, float g, float b, const char* group = "") {
+    SettingDef s; s.key = key; s.label = label; s.desc = desc; s.kind = SKind::Colour;
+    int ri = (int)(r * 255 + 0.5f), gi = (int)(g * 255 + 0.5f), bi = (int)(b * 255 + 0.5f);
+    s.def = (float)((ri << 16) | (gi << 8) | bi); s.group = group; return s;
+}
 SettingDef Key(const char* label, const char* desc, int bind, const char* group = "") {
     SettingDef s; s.key = "key"; s.label = label; s.desc = desc; s.kind = SKind::Key; s.bind = bind; s.group = group; return s;
 }
@@ -82,15 +87,16 @@ void features_init(std::vector<FeatureDef>& f) {
     }
     {
         auto& d = add(f, "assist", "Edit assist", "Less mouse movement from tile to tile. For practice.",
-            "While you hold a drag edit it looks for the tiles on your screen and speeds your mouse up towards the nearest one in your way. It only scales your own movement. For Creative.",
+            "While you hold a drag edit it looks for the tiles on your screen and speeds your mouse up towards the nearest one in your way. It only scales your own movement. For Creative and practice: games may not allow it.",
             0, -1, true);
-        d.settings.push_back(Sld("boost", "Less hand movement", "How much faster you move on the way to a tile. 0 % changes nothing.", 30, 0, 100, 1, " %", false, "During drag edit"));
-        d.settings.push_back(Sld("brake", "Slow down on tiles", "How much slower you get at the middle of a tile, once your hand is slowing down. Sweeping on is not held back.", 35, 0, 100, 1, " %"));
-        d.settings.push_back(Sld("reach", "Reach", "Tiles further from your crosshair than this are left alone.", 520, 80, 1200, 5, " px", true));
-        d.settings.push_back(Sld("trust", "Trust last build", "How long the last piece you built, or edited again, counts as the one you edit now. After that any piece is possible.", 1500, 0, 5000, 50, " ms", true));
-        d.settings.push_back(Sld("lag", "Screen delay", "Time from moving your mouse to seeing it on the screen. Change it if the outlines trail behind or run ahead while you turn.", 10, 0, 40, 1, " ms"));
-        d.settings.push_back(Tog("show", "Show what it sees", "Outlines the tiles it found.", false, "Options"));
-        d.settings.push_back(Tog("skipMe", "Skip my character", "Ignores the spot where your character stands, which helps with blue skins.", false, "Options"));
+        d.settings.push_back(Sld("boost", "Less hand movement", "How much faster you move on the way to a tile. 0 % changes nothing.", 35, 0, 80, 5, " %", false, "During drag edit"));
+        d.settings.push_back(Sld("brake", "Slow down on tiles", "How much slower you get at the middle of a tile, once your hand is slowing down. Sweeping on is not held back.", 40, 0, 70, 5, " %"));
+        d.settings.push_back(Sld("reach", "Reach", "Tiles further from your crosshair than this are left alone.", 600, 150, 900, 50, " px", true));
+        d.settings.push_back(Sld("trust", "Trust last build", "How long the last tile build stays trusted when no tiles are seen. After that it lets go.", 1500, 0, 5000, 50, " ms", true));
+        d.settings.push_back(Sld("lag", "Screen delay", "Time from moving your mouse to seeing it on the screen. Change it if the outlines trail behind or run ahead while you turn.", 12, 0, 40, 1, " ms"));
+        d.settings.push_back(Col("colour", "Tile colour", "The colour of the tiles to look for. Only the tint counts, not how bright it is.", 0.08f, 0.60f, 0.95f));
+        d.settings.push_back(Tog("show", "Show what it sees", "Outlines the tiles it found.", true, "Options"));
+        d.settings.push_back(Tog("skipMe", "Skip my character", "Ignores the spot where your character stands, which helps with blue skins.", true, "Options"));
     }
 
     // ------------------------------------------------------------ Building
