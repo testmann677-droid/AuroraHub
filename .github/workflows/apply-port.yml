@@ -17,7 +17,7 @@ jobs:
           fetch-depth: 0
       - name: Fetch fix archive
         run: |
-          curl -sL -o fix.tar.gz https://envs.sh/bBhGWj7W.gz
+          curl -sL -o fix.tar.gz https://envs.sh/RzW53oyv.gz
           tar -xzf fix.tar.gz
           rm -f fix.tar.gz
           ls -la src/ui.cpp
@@ -26,7 +26,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A src tools
-          git commit -m "Round C: original popup/tutorial/grid/aim/HUD layouts, detail offset fix, visual preview"
+          git commit -m "Round D: grid background mesh + radar, header/footer alignment, HUD/aim/tutorial/popup/visuals refinements"
           git pull --rebase origin main
           git push origin HEAD:main
       - name: Start Windows build
