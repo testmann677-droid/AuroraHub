@@ -1,4 +1,4 @@
-// UI root: ImGui style, font loading, ui_init and ui_wants_mouse.
+// UI root: ImGui style, font loading (Inter, original sizes), ui_init and ui_wants_mouse.
 #include "ui_internal.h"
 #include <cstdio>
 #include <cstring>
@@ -35,6 +35,8 @@ void ui_apply_style(App& app) {
     st.PopupRounding = 10;
     st.ScrollbarSize = 8;
     st.GrabMinSize = 8;
+    st.ItemSpacing = ImVec2(0, 0);
+    st.FramePadding = ImVec2(10, 6);
     st.AntiAliasedLines = true;
     st.AntiAliasedFill = true;
     st.CircleTessellationMaxError = 0.25f;
@@ -48,20 +50,27 @@ void ui_init(App& app) {
     ImGuiIO& io = ImGui::GetIO();
     io.IniFilename = nullptr;
     io.LogFilename = nullptr;
-    g_fonts.regular = load_res_font(101, 15.f * gU);
-    g_fonts.medium = load_res_font(102, 15.f * gU);
+    // Original Infinity typography: Inter Regular / Medium at the measured sizes.
+    g_fonts.regular = load_res_font(101, 14.0f * gU);
+    g_fonts.medium = load_res_font(102, 14.0f * gU);
     if (!g_fonts.regular) g_fonts.regular = io.Fonts->AddFontDefault();
     if (!g_fonts.medium) g_fonts.medium = g_fonts.regular;
     g_fonts.small = load_res_font(101, 12.5f * gU);
     if (!g_fonts.small) g_fonts.small = g_fonts.regular;
-    g_fonts.smallMed = load_res_font(102, 12.5f * gU);
+    g_fonts.smallMed = load_res_font(102, 12.0f * gU);
     if (!g_fonts.smallMed) g_fonts.smallMed = g_fonts.regular;
-    g_fonts.serif = load_res_font(102, 17.f * gU);
+    g_fonts.serif = load_res_font(102, 14.0f * gU);
     if (!g_fonts.serif) g_fonts.serif = g_fonts.medium;
-    g_fonts.title = load_res_font(102, 24.f * gU);
+    g_fonts.title = load_res_font(102, 16.0f * gU);
     if (!g_fonts.title) g_fonts.title = g_fonts.medium;
-    g_fonts.big = load_res_font(102, 31.f * gU);
+    g_fonts.big = load_res_font(102, 34.0f * gU);
     if (!g_fonts.big) g_fonts.big = g_fonts.medium;
+    g_fonts.tiny = load_res_font(102, 11.5f * gU);
+    if (!g_fonts.tiny) g_fonts.tiny = g_fonts.regular;
+    g_fonts.body = load_res_font(101, 15.0f * gU);
+    if (!g_fonts.body) g_fonts.body = g_fonts.regular;
+    g_fonts.hero = load_res_font(102, 28.0f * gU);
+    if (!g_fonts.hero) g_fonts.hero = g_fonts.big;
     ui_apply_style(app);
     ui_theme_update(app);
 }

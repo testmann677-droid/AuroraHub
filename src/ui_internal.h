@@ -44,6 +44,17 @@ ImFont* FnSmallMed();
 ImFont* FnTitle();
 ImFont* FnBig();
 ImFont* FnSerif();
+ImFont* FnTiny();
+ImFont* FnBody();
+ImFont* FnHero();
+
+// Original Infinity glass panels + liquid geometry widgets (glass_a / glass_b / ui_geometry shaders)
+void glass(ImDrawList* dl, float x0, float y0, float x1, float y1, float radius, float height = 14.0f, float alpha = 0.95f,
+           float glow = 0.0f, float frost = 0.45f, float dim = 0.35f, int shadows = 1);
+void blob_panel(ImDrawList* dl, float x0, float y0, float x1, float y1, float radius, ImU32 base, float alpha = 0.92f, float glow = 0.22f, int style = 0);
+void blob_toggle(ImDrawList* dl, float x, float y, float w, float h, float t, bool hov);
+void blob_key(ImDrawList* dl, float x, float y, float w, float h, ImU32 base, float alpha = 0.8f, bool active = false, float round = 8.0f);
+void blob_bar(ImDrawList* dl, float x, float y, float w, float h, float fill, ImU32 base, ImU32 accent, float alpha = 0.95f);
 
 void ui_theme_update(const App& app);
 

@@ -28,36 +28,33 @@ void app_save_profile(App& app) {
     config_save(app);
 }
 
+// Original Infinity window model: one full-screen, topmost, transparent overlay at (0,0).
+// Menu open: it receives the mouse; menu closed: it is click-through and only the HUD draws.
 void app_apply_hud_window(App& app) {
     HWND hwnd = app.hwnd;
     if (!hwnd) return;
+    int vx = GetSystemMetrics(SM_XVIRTUALSCREEN), vy = GetSystemMetrics(SM_YVIRTUALSCREEN);
+    int vw = GetSystemMetrics(SM_CXVIRTUALSCREEN), vh = GetSystemMetrics(SM_CYVIRTUALSCREEN);
+    LONG_PTR ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
     if (app.menuOpen) {
-        LONG_PTR ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
         ex &= ~(LONG_PTR)(WS_EX_TRANSPARENT | WS_EX_NOACTIVATE);
         SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex);
-        int w = app.cfg.winW > 0 ? app.cfg.winW : 1280;
-        int h = app.cfg.winH > 0 ? app.cfg.winH : 820;
-        int x = app.cfg.winX >= 0 ? (int)app.cfg.winX : (GetSystemMetrics(SM_CXSCREEN) - w) / 2;
-        int y = app.cfg.winY >= 0 ? (int)app.cfg.winY : (GetSystemMetrics(SM_CYSCREEN) - h) / 2;
-        SetWindowPos(hwnd, HWND_NOTOPMOST, x, y, w, h, SWP_SHOWWINDOW);
+        SetWindowPos(hwnd, HWND_TOPMOST, vx, vy, vw, vh, SWP_SHOWWINDOW);
         SetForegroundWindow(hwnd);
         SetFocus(hwnd);
-        if (app.gfx) gfx_resize(app.gfx, w, h);
     } else {
         if (app.gfx && gfx_composed(app.gfx)) {
-            int vx = GetSystemMetrics(SM_XVIRTUALSCREEN), vy = GetSystemMetrics(SM_YVIRTUALSCREEN);
-            int vw = GetSystemMetrics(SM_CXVIRTUALSCREEN), vh = GetSystemMetrics(SM_CYVIRTUALSCREEN);
-            LONG_PTR ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
-            ex |= WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_LAYERED | WS_EX_TOPMOST;
+            ex |= WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOPMOST;
             SetWindowLongPtrW(hwnd, GWL_EXSTYLE, ex);
             SetWindowPos(hwnd, HWND_TOPMOST, vx, vy, vw, vh, SWP_NOACTIVATE | SWP_SHOWWINDOW);
-            if (app.gfx) gfx_resize(app.gfx, vw, vh);
         } else {
             ShowWindow(hwnd, SW_HIDE);
         }
         app.capturing = -1;
         app.openDropdown = -1;
     }
+    if (app.gfx) gfx_resize(app.gfx, vw, vh);
+    app.width = vw; app.height = vh;
     app.search.clear();
     app.focusSearch = false;
 }
@@ -75,31 +72,13 @@ void app_toggle_menu(App& app) { app_set_menu_open(app, !app.menuOpen); }
 static LRESULT CALLBACK wndProc(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
     App& app = g_app;
     switch (msg) {
-    case WM_NCHITTEST: {
-        if (!app.menuOpen) return HTTRANSPARENT;
-        POINT p{ GET_X_LPARAM(l), GET_Y_LPARAM(l) };
-        ScreenToClient(hwnd, &p);
-        RECT rc; GetClientRect(hwnd, &rc);
-        const int b = 6;
-        bool left = p.x < b, right = p.x >= rc.right - b, top = p.y < b, bottom = p.y >= rc.bottom - b;
-        if (top && left) return HTTOPLEFT;
-        if (top && right) return HTTOPRIGHT;
-        if (bottom && left) return HTBOTTOMLEFT;
-        if (bottom && right) return HTBOTTOMRIGHT;
-        if (left) return HTLEFT;
-        if (right) return HTRIGHT;
-        if (top) return HTTOP;
-        if (bottom) return HTBOTTOM;
-        return HTCLIENT;
-    }
+    case WM_NCHITTEST:
+        return app.menuOpen ? HTCLIENT : HTTRANSPARENT;
     case WM_SIZE:
-        if (app.menuOpen && w != SIZE_MINIMIZED) { app.cfg.winW = LOWORD(l); app.cfg.winH = HIWORD(l); }
         return 0;
     case WM_MOVE:
-        if (app.menuOpen) {
-            RECT rc; GetWindowRect(hwnd, &rc);
-            app.cfg.winX = rc.left; app.cfg.winY = rc.top;
-        }
+        return 0;
+    case WM_DPICHANGED:
         return 0;
     case WM_APP_TOGGLE: engine_toggle_running(app); return 0;
     case WM_APP_MENU: app_toggle_menu(app); return 0;
@@ -151,17 +130,11 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int) {
     config_defaults(app.cfg, app.feats, app.binds, app.menuKey);
     engine_init(app.eng, &app, false);
     if (desktopTest) {
-        // Real-window test: clean defaults, normal window centered with the desktop visible around it.
+        // Real-window test: clean defaults, full-screen overlay window (same window model as the original).
         app.cfg.tutorial = -1; app.cfg.gate = 1; app.cfg.sound = false; app.cfg.hideCapture = false;
         app.cfg.hud.watermark = app.cfg.hud.list = app.cfg.hud.keys = app.cfg.hud.mouse = app.cfg.hud.ribbon = true;
-        int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN);
-        int dw = sw - 80, dh = sh - 120;
-        if (dw > 1280) dw = 1280;
-        if (dh > 900) dh = 900;
-        if (dw < 640) dw = sw;
-        if (dh < 480) dh = sh;
-        app.cfg.winW = dw; app.cfg.winH = dh;
-        app.cfg.winX = (sw - dw) / 2; app.cfg.winY = (sh - dh) / 2;
+        app.cfg.winW = GetSystemMetrics(SM_CXSCREEN); app.cfg.winH = GetSystemMetrics(SM_CYSCREEN);
+        app.cfg.winX = GetSystemMetrics(SM_XVIRTUALSCREEN); app.cfg.winY = GetSystemMetrics(SM_YVIRTUALSCREEN);
     } else {
         config_load(app);
     }
@@ -183,13 +156,14 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int) {
         return 1;
     }
 
-    int w = app.cfg.winW > 0 ? app.cfg.winW : 1280;
-    int h = app.cfg.winH > 0 ? app.cfg.winH : 820;
-    int x = app.cfg.winX >= 0 ? (int)app.cfg.winX : (GetSystemMetrics(SM_CXSCREEN) - w) / 2;
-    int y = app.cfg.winY >= 0 ? (int)app.cfg.winY : (GetSystemMetrics(SM_CYSCREEN) - h) / 2;
+    int w = GetSystemMetrics(SM_CXVIRTUALSCREEN);
+    int h = GetSystemMetrics(SM_CYVIRTUALSCREEN);
+    int x = GetSystemMetrics(SM_XVIRTUALSCREEN);
+    int y = GetSystemMetrics(SM_YVIRTUALSCREEN);
+    app.cfg.winW = w; app.cfg.winH = h; app.cfg.winX = x; app.cfg.winY = y;
 
-    HWND hwnd = CreateWindowExW(WS_EX_APPWINDOW | WS_EX_NOREDIRECTIONBITMAP, L"InfiniteMacro", L"Infinity",
-                                WS_POPUP | WS_THICKFRAME, x, y, w, h, nullptr, nullptr, hInst, nullptr);
+    HWND hwnd = CreateWindowExW(WS_EX_APPWINDOW | WS_EX_NOREDIRECTIONBITMAP | WS_EX_TOPMOST, L"InfiniteMacro", L"Infinity",
+                                WS_POPUP, x, y, w, h, nullptr, nullptr, hInst, nullptr);
     if (!hwnd) {
         MessageBoxW(nullptr, L"Could not create the window.", L"Infinity", MB_ICONERROR);
         return 1;
@@ -218,6 +192,8 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int) {
 
     ShowWindow(hwnd, SW_SHOW);
     UpdateWindow(hwnd);
+    SetWindowPos(hwnd, HWND_TOPMOST, x, y, w, h, SWP_SHOWWINDOW);
+    app.width = w; app.height = h;
 
     if (desktopTest) {
         std::thread(desktop_test_run, std::ref(app), desktopDir).detach();

@@ -1,5 +1,6 @@
 // UI primitives and custom widgets: theme colours, drawing helpers, controls, rows, key capture overlay.
 #include "ui_internal.h"
+#include "ui_render.h"
 #include "imgui_stdlib.h"
 #include <cstdio>
 #include <cstdarg>
@@ -36,6 +37,103 @@ ImFont* FnSmallMed() { return fn(g_fonts.smallMed); }
 ImFont* FnTitle() { return fn(g_fonts.title); }
 ImFont* FnBig() { return fn(g_fonts.big); }
 ImFont* FnSerif() { return fn(g_fonts.serif); }
+ImFont* FnTiny() { return fn(g_fonts.tiny); }
+ImFont* FnBody() { return fn(g_fonts.body); }
+ImFont* FnHero() { return fn(g_fonts.hero); }
+
+// ---------------------------------------------------------------- original glass + liquid geometry
+float ui_glass_tint_rgb[3] = { 0.05f, 0.053f, 0.063f };
+
+void glass(ImDrawList* dl, float x0, float y0, float x1, float y1, float radius, float height, float alpha, float glow, float frost, float dim, int shadows) {
+    UiGlassCfg c;
+    c.radius = radius;
+    c.height = height;
+    c.alpha = alpha;
+    c.frost = std::max(0.05f, std::min(0.95f, frost + (T.accent != IM_COL32(242, 169, 126, 255) ? 0.0f : 0.0f)));
+    c.dim = dim;
+    c.glow = glow;
+    c.lift = 0.0f;
+    c.tint = IM_COL32(13, 14, 16, 178);
+    c.accent = T.accent;
+    c.shadows = shadows;
+    c.shadowLift = 0.62f;
+    c.shadowFrost = radius > 14.0f ? 16.0f : 11.0f;
+    c.shadowGlow = 0.12f;
+    c.shadowY = radius > 14.0f ? 9.0f : 5.0f;
+    c.shadowAlpha = alpha > 0.6f ? 0.66f : 0.42f;
+    c.hasBack = true;
+    ui_glass(dl, x0, y0, x1, y1, c);
+}
+
+void blob_panel(ImDrawList* dl, float x0, float y0, float x1, float y1, float radius, ImU32 base, float alpha, float glow, int style) {
+    ui_blobs_style(dl, style, 0, base, 5.0f, glow, alpha);
+    UiBlobDef b;
+    b.at = ImVec2((x0 + x1) * 0.5f, (y0 + y1) * 0.5f);
+    b.size = ImVec2((x1 - x0) * 0.5f, (y1 - y0) * 0.5f);
+    b.round = radius;
+    b.tone = base;
+    b.fill = 0.0f;
+    ui_blob(b);
+    ui_blobs_flush(dl);
+}
+
+void blob_toggle(ImDrawList* dl, float x, float y, float w, float h, float t, bool hov) {
+    ImU32 offBase = IM_COL32(58, 61, 68, 255), offTone = IM_COL32(119, 123, 132, 255);
+    ImU32 onBase = T.accent, onTone = T.accent;
+    ImU32 base = Mix(offBase, onBase, t);
+    ImU32 tone = Mix(offTone, onTone, t);
+    ui_blobs_style(dl, 0, 0, base, 3.0f, 0.10f + (hov ? 0.25f : 0.0f), 1.0f);
+    UiBlobDef track;
+    track.at = ImVec2(x + w * 0.5f, y + h * 0.5f);
+    track.size = ImVec2(w * 0.5f, h * 0.5f);
+    track.round = h * 0.5f;
+    track.tone = base;
+    track.fill = 0.85f;
+    ui_blob(track);
+    float kr = h * 0.5f - 2.2f;
+    float kx = x + h * 0.5f + (w - h) * t;
+    UiBlobDef knob;
+    knob.at = ImVec2(kx, y + h * 0.5f);
+    knob.size = ImVec2(kr, kr);
+    knob.round = kr;
+    knob.tone = Mix(IM_COL32(168, 171, 180, 255), IM_COL32(255, 246, 236, 255), t);
+    knob.fill = 1.0f;
+    ui_blob(knob);
+    ui_blobs_flush(dl);
+}
+
+void blob_key(ImDrawList* dl, float x, float y, float w, float h, ImU32 base, float alpha, bool active, float round) {
+    ui_blobs_style(dl, active ? 3 : 1, 0, base, 3.0f, active ? 0.35f : 0.15f, alpha);
+    UiBlobDef b;
+    b.at = ImVec2(x + w * 0.5f, y + h * 0.5f);
+    b.size = ImVec2(w * 0.5f, h * 0.5f);
+    b.round = round;
+    b.tone = base;
+    b.fill = active ? 0.9f : 0.0f;
+    ui_blob(b);
+    ui_blobs_flush(dl);
+}
+
+void blob_bar(ImDrawList* dl, float x, float y, float w, float h, float fill, ImU32 base, ImU32 accent, float alpha) {
+    float cy = y + h * 0.5f;
+    ui_blobs_style(dl, 0, 1, base, 2.0f, 0.05f, alpha);
+    UiBlobDef tr;
+    tr.at = ImVec2(x + w * 0.5f, cy);
+    tr.size = ImVec2(w * 0.5f, h * 0.5f);
+    tr.round = h * 0.5f;
+    tr.tone = base;
+    tr.fill = 0.6f;
+    ui_blob(tr);
+    float fw = std::max(h, w * std::max(0.0f, std::min(1.0f, fill)));
+    UiBlobDef fl;
+    fl.at = ImVec2(x + fw * 0.5f, cy);
+    fl.size = ImVec2(fw * 0.5f, h * 0.5f);
+    fl.round = h * 0.5f;
+    fl.tone = accent;
+    fl.fill = 1.0f;
+    ui_blob(fl);
+    ui_blobs_flush(dl);
+}
 
 void ui_theme_update(const App& app) {
     int r = (int)(std::max(0.0f, std::min(1.0f, app.cfg.accent[0])) * 255 + 0.5f);
@@ -174,11 +272,7 @@ bool w_toggle(int id, ImVec2 pos, bool* v, float sc) {
     float target = *v ? 1.f : 0.f;
     a += (target - a) * std::min(1.f, (U ? U->dt : 0.016f) * 18.f);
     ImDrawList* dl = U->dl;
-    ImU32 off = A(T.white, hov ? 40 : 30);
-    rrect(dl, pos, ImVec2(pos.x + w, pos.y + h), h * 0.5f, Mix(off, T.accent, a));
-    float kr = h * 0.5f - 3.2f * gU;
-    ImVec2 kc(pos.x + 3.2f * gU + kr + (w - 6.4f * gU - kr * 2) * a, pos.y + h * 0.5f);
-    dl->AddCircleFilled(kc, kr, IM_COL32(248, 248, 250, 250), 20);
+    blob_toggle(dl, pos.x, pos.y, w, h, a, hov);
     return clicked;
 }
 
@@ -201,12 +295,15 @@ bool w_slider(int id, ImVec2 pos, float w, float* v, float mn, float mx, float s
     bool released = ImGui::IsItemDeactivated();
     float t = (mx > mn) ? (*v - mn) / (mx - mn) : 0.f;
     t = std::max(0.f, std::min(1.f, t));
-    rrect(dl, pos, pos + ImVec2(w, h), 9 * gU, A(T.white, hov || act ? 20 : 13));
+    blob_key(dl, pos.x, pos.y, w, h, A(T.white, hov || act ? 20 : 12), 0.9f, false, 9.0f * gU);
     float trackW = w - 78 * gU;
     float fx = pos.x + 10 * gU + (trackW - 20 * gU) * t;
-    dl->AddLine(ImVec2(pos.x + 12 * gU, pos.y + h - 7 * gU), ImVec2(pos.x + trackW - 8 * gU, pos.y + h - 7 * gU), A(T.white, 26), 2.0f * gU);
-    dl->AddLine(ImVec2(pos.x + 12 * gU, pos.y + h - 7 * gU), ImVec2(fx, pos.y + h - 7 * gU), T.accent, 2.0f * gU);
-    dl->AddCircleFilled(ImVec2(fx, pos.y + h - 7 * gU), 4.6f * gU, T.accent, 18);
+    ui_blobs_style(dl, 0, 1, IM_COL32(52, 55, 62, 255), 2.0f, 0.05f, 0.95f);
+    UiBlobDef tr; tr.at = ImVec2(pos.x + 10 * gU + (trackW - 20 * gU) * 0.5f, pos.y + h - 7 * gU); tr.size = ImVec2((trackW - 20 * gU) * 0.5f, 2.2f * gU); tr.round = 2.2f * gU; tr.tone = IM_COL32(52, 55, 62, 255); tr.fill = 0.7f; ui_blob(tr);
+    float fw = std::max(4.4f * gU, (trackW - 20 * gU) * t);
+    UiBlobDef fl; fl.at = ImVec2(pos.x + 10 * gU + fw * 0.5f, pos.y + h - 7 * gU); fl.size = ImVec2(fw * 0.5f, 2.2f * gU); fl.round = 2.2f * gU; fl.tone = T.accent; fl.fill = 1.0f; ui_blob(fl);
+    ui_blobs_flush(dl);
+    dl->AddCircleFilled(ImVec2(fx, pos.y + h - 7 * gU), 4.4f * gU, T.accent, 18);
     std::string vs = (whole || step >= 1.0f) ? Sf("%.0f%s", *v, unit.c_str()) : Sf("%.1f%s", *v, unit.c_str());
     float tw = txt_w(FnMedium(), 12.5f * gU, vs);
     txt(dl, FnMedium(), 12.5f * gU, ImVec2(pos.x + w - 10 * gU - tw, pos.y + h * 0.5f - 8.5f * gU), T.text, vs);
@@ -266,8 +363,14 @@ bool w_button(int id, ImVec2 pos, float w, float h, const std::string& label, in
     case 3: fill = A(T.second, hov ? 52 : 34); border = A(T.second, 120); tc = Mix(T.second, T.white, 0.4f); break;
     default: fill = A(T.white, hov ? 26 : 15); border = T.cardLine; break;
     }
-    if (fill) rrect(dl, pos, pos + ImVec2(w, h), r, fill, border);
-    else if (border) rrect(dl, pos, pos + ImVec2(w, h), r, 0, border);
+    if (kind == 2) {
+        ui_blobs_style(dl, 0, 0, T.accent, 4.0f, 0.30f, hov ? 1.0f : 0.96f);
+        UiBlobDef b; b.at = ImVec2(pos.x + w * 0.5f, pos.y + h * 0.5f); b.size = ImVec2(w * 0.5f, h * 0.5f); b.round = r; b.tone = T.accent; b.fill = 0.95f; ui_blob(b);
+        ui_blobs_flush(dl);
+    } else if (fill) {
+        blob_key(dl, pos.x, pos.y, w, h, fill, 0.9f, kind == 3, r);
+        if (border) rrect(dl, pos, pos + ImVec2(w, h), r, 0, border);
+    } else if (border) rrect(dl, pos, pos + ImVec2(w, h), r, 0, border);
     ImVec2 ts = txt_size(FnMedium(), 13.5f * gU, label, 0);
     txt(dl, FnMedium(), 13.5f * gU, ImVec2(pos.x + (w - ts.x) * 0.5f, pos.y + (h - ts.y) * 0.5f - 0.5f * gU), tc, label);
     return clicked;
@@ -283,7 +386,8 @@ bool w_keycap(int id, ImVec2 pos, float w, float h, int bindIdx) {
     int code = bindIdx == B_COUNT ? app.menuKey : ((bindIdx >= 0 && bindIdx < B_COUNT) ? app.binds[bindIdx] : 0);
     std::string s = capturing ? "Press a key" : (code ? key_name(code) : "Not set");
     ImU32 border = capturing ? T.accent : (hov ? Mix(T.cardLine, T.accent, 0.4f) : T.cardLine);
-    rrect(dl, pos, pos + ImVec2(w, h), 9 * gU, A(T.white, capturing ? 24 : (hov ? 20 : 11)), border, capturing ? 1.6f : 1.0f);
+    blob_key(dl, pos.x, pos.y, w, h, capturing ? Mix(T.accent, IM_COL32(30, 30, 34, 255), 0.55f) : (code ? IM_COL32(64, 67, 76, 255) : IM_COL32(44, 46, 53, 255)), capturing ? 0.95f : (hov ? 0.95f : 0.78f), capturing, 8.0f * gU);
+    if (border) rrect(dl, pos, pos + ImVec2(w, h), 8.0f * gU, 0, border, capturing ? 1.6f : 0.8f);
     ImVec2 ts = txt_size(FnMedium(), 12.5f * gU, s, 0);
     ImU32 tc = capturing ? T.accent : (code ? T.text : T.faint);
     txt(dl, FnMedium(), 12.5f * gU, ImVec2(pos.x + (w - ts.x) * 0.5f, pos.y + (h - ts.y) * 0.5f - 0.5f * gU), tc, s);
@@ -296,7 +400,8 @@ bool w_dropdown(int id, ImVec2 pos, float w, float h, const std::vector<std::str
     ImDrawList* dl = U->dl;
     bool hov = ImGui::IsItemHovered();
     bool open = app.openDropdown == id;
-    rrect(dl, pos, pos + ImVec2(w, h), 9 * gU, A(T.white, hov || open ? 20 : 12), open ? T.accent : T.cardLine);
+    blob_key(dl, pos.x, pos.y, w, h, A(T.white, hov || open ? 34 : 22), 0.85f, false, 9.0f * gU);
+    rrect(dl, pos, pos + ImVec2(w, h), 9 * gU, 0, open ? T.accent : A(T.white, hov ? 46 : 28), 0.9f);
     int cur = *value;
     if (cur < 0 || cur >= (int)opts.size()) cur = 0;
     if (open && !U->popupSet) {
@@ -337,7 +442,8 @@ void draw_dropdown_popup(UiFrame& f) {
     ImVec2 a = f.popupPos;
     ImVec2 b(a.x + f.popupW, a.y + pad * 2 + n * ih);
     dl->AddRectFilled(ImVec2(a.x - 1, a.y + 2 * gU), ImVec2(b.x + 1, b.y + 5 * gU), IM_COL32(0, 0, 0, 120), 12 * gU);
-    rrect(dl, a, b, 11 * gU, IM_COL32(29, 30, 36, 253), T.cardLine);
+    glass(dl, a.x, a.y, b.x, b.y, 12 * gU, 10.0f, 0.985f, 0.0f, 0.45f, 0.5f, 0);
+    rrect(dl, a, b, 11 * gU, IM_COL32(29, 30, 36, 120), T.cardLine);
     bool hitItem = false;
     for (int i = 0; i < n; ++i) {
         ImVec2 ia(a.x + pad, a.y + pad + i * ih);
@@ -448,10 +554,10 @@ void group_header(ImDrawList* dl, ImVec2 o, float width, float y, const std::str
 
 float panel_card(ImDrawList* dl, ImVec2 o, float width, float y, float height, float clipTop, float clipBottom) {
     if (y + height >= clipTop - 4 * gU && y <= clipBottom + 4 * gU) {
-        rrect(dl, ImVec2(o.x, y), ImVec2(o.x + width, y + height), 14 * gU, T.card, T.cardLine);
-        dl->AddLine(ImVec2(o.x + 18 * gU, y + 1.0f), ImVec2(o.x + width - 18 * gU, y + 1.0f), A(T.white, 13), 1.0f);
+        blob_panel(dl, o.x, y, o.x + width, y + height, 12 * gU, IM_COL32(24, 25, 30, 255), 0.88f, 0.08f, 1);
+        rrect(dl, ImVec2(o.x, y), ImVec2(o.x + width, y + height), 12 * gU, 0, IM_COL32(40, 43, 51, 255), 1.0f);
     }
-    return y + height + 14 * gU;
+    return y + height + 12 * gU;
 }
 
 float ctrl_width(SKind kind, float& ctrlH) {

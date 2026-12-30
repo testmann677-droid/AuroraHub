@@ -236,6 +236,8 @@ struct App {
     int  pageOverride = -1;
     int  tutorialStep = -1;      // >=0 while the tutorial wizard is shown
     bool menuOpen = true;        // false: only the HUD overlay shows
+    int  detailFeat = -1;        // feature opened in the detail view (-1 = list)
+    bool gridOpen = false;       // full-screen page grid overview (original grid button)
     int  capturing = -1;         // bind index being captured, B_COUNT = menu key
     int  captureCode = -2;       // filled by the hook (UI thread)
     bool recordingCombo = false;
@@ -360,6 +362,7 @@ void gfx_destroy_offscreen(Gfx* g);
 void gfx_draw_background(Gfx* g, const float accent[3], int effect, float time, float level, float speed, int w, int h, float mouseX, float mouseY);
 void gfx_ui_frame_begin(Gfx* g, int w, int h);
 void gfx_ui_frame_end(Gfx* g);
+void gfx_set_backdrop_rect(Gfx* g, float x0, float y0, float x1, float y1);
 UINT gfx_last_error();
 
 // ---------------------------------------------------------------- fonts
@@ -369,8 +372,11 @@ struct Fonts {
     void* small = nullptr;    // Inter Regular 12.5
     void* smallMed = nullptr; // Inter Medium 12.5
     void* title = nullptr;    // Inter Medium 23
-    void* big = nullptr;      // Inter Medium 30
-    void* serif = nullptr;    // Inter Medium 17
+    void* big = nullptr;      // Inter Medium 34
+    void* serif = nullptr;    // Inter Medium 14
+    void* tiny = nullptr;     // Inter Medium 11.5
+    void* body = nullptr;     // Inter Regular 15
+    void* hero = nullptr;     // Inter Medium 28
 };
 extern Fonts g_fonts;
 

@@ -133,8 +133,8 @@ float row_button(App& app, ImDrawList* dl, ImVec2 o, float width, float& y, int 
 
 void section_title(ImDrawList* dl, ImVec2 o, float width, float y, const std::string& title, const std::string& sub) {
     (void)width;
-    txt(dl, FnSerif(), 17 * gU, ImVec2(o.x + kPad * gU, y + kPad * gU - 4 * gU), T.text, title);
-    if (!sub.empty()) txt(dl, FnRegular(), 12.5f * gU, ImVec2(o.x + kPad * gU, y + kPad * gU + 22 * gU), T.dim, sub);
+    txt(dl, FnSerif(), 14.5f * gU, ImVec2(o.x + kPad * gU, y + kPad * gU - 4 * gU), T.text, title);
+    if (!sub.empty()) txt(dl, FnRegular(), 12.5f * gU, ImVec2(o.x + kPad * gU, y + kPad * gU + 20 * gU), T.dim, sub);
 }
 
 float measure_rows(ImDrawList* dl, ImVec2 o, float width, const std::vector<std::tuple<std::string, std::string, float, float>>& rows) {

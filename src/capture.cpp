@@ -342,7 +342,7 @@ namespace {
 
 App* g_shotApp = nullptr;
 Gfx* g_shotGfx = nullptr;
-int g_shotW = 1280, g_shotH = 820;
+int g_shotW = 1024, g_shotH = 768;
 std::wstring g_shotDir;
 int g_shotFails = 0;
 
@@ -382,6 +382,9 @@ void set_page(int pg) {
     app.openDropdown = -1;
     app.scroll[pg] = 0;
     app.menuPopupOpen = false;
+    app.detailFeat = -1;
+    app.gridOpen = false;
+    app.focusSearch = false;
 }
 
 } // namespace
@@ -434,6 +437,22 @@ int capture_run(const std::wstring& outDir) {
     app->tutorialStep = 2; shot(L"13_tutorial_keys");
     app->tutorialStep = 3; shot(L"14_tutorial_macros");
     app->tutorialStep = -1; app->pageOverride = -1;
+
+    // Detail view (Drag edit settings) and the full-screen grid overview, original layout.
+    set_page(PG_EDIT);
+    app->detailFeat = feature_index(*app, "drag");
+    shot(L"15_detail_drag");
+    app->detailFeat = -1;
+
+    set_page(PG_EDIT);
+    app->gridOpen = true;
+    shot(L"16_grid");
+    app->gridOpen = false;
+
+    set_page(PG_EDIT);
+    app->menuPopupOpen = true;
+    shot(L"17_popup");
+    app->menuPopupOpen = false;
 
     set_page(PG_EDIT);
     app->cfg.hud.watermark = true; app->cfg.hud.list = true; app->cfg.hud.keys = true;
