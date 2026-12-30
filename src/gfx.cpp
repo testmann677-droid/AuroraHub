@@ -151,6 +151,8 @@ struct Gfx {
 };
 
 UINT gfx_last_error() { return 0; }
+volatile int g_uiFrameSeq = 0;
+volatile int g_uiDrawnPage = -1;
 
 static Gfx* g_active = nullptr;
 
@@ -801,6 +803,7 @@ void gfx_frame(Gfx* g, App& app, bool drawBackground, float bgLevel) {
     // The glass / blob callbacks of this frame ran during RenderDrawData; the queues can be reused next frame.
     g->glassQ.clear(); g->blobQ.clear(); g->cmdQ.clear();
     g_pending.active = false;
+    ++g_uiFrameSeq;
 
     // Keep this frame as the blur source for the next frame (soft / sharp backdrop of the glass).
     if (g->prevTex && g->frameNo > 1) {

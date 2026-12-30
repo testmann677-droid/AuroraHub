@@ -401,7 +401,7 @@ static float keys_page_draw(App& app, ImDrawList* dl, float x0, float top, float
     float y = startY + 2 * gU;
     std::string hint = "Lit keys start something. Drag an action to move it.";
     float hw = txt_w(fSmall(), 12.5f * gU, hint);
-    txt(dl, fSmall(), 12.5f * gU, ImVec2(x0 + w - hw, y + 2 * gU), IM_COL32(124, 127, 136, 255), hint);
+    txt(dl, fSmall(), 12.5f * gU, ImVec2(x0 + w - hw, top + 2 * gU), IM_COL32(124, 127, 136, 255), hint);
     // keyboard + mouse panel (original geometry: 1u keys = 35x29, pitch 39x33, origin at card (49,115))
     float ox = x0 - 30 * gU, kx = ox + 49 * gU, ky = startY + 5 * gU;
     for (const auto& k : kKeys) {
@@ -410,8 +410,8 @@ static float keys_page_draw(App& app, ImDrawList* dl, float x0, float top, float
         float kw = k.w * gU, kh = 29 * gU;
         ImU32 base = lit ? T.accent : IM_COL32(38, 40, 47, 255);
         blob_key(dl, px, py, kw, kh, base, lit ? 0.97f : 0.85f, lit, 6.0f * gU);
-        if (!lit) rrect(dl, ImVec2(px, py), ImVec2(px + kw, py + kh), 6.0f * gU, 0, IM_COL32(56, 59, 68, 255), 0.8f);
-        ImU32 tc = lit ? IM_COL32(24, 17, 12, 255) : (k.w > 60 ? IM_COL32(120, 123, 132, 255) : IM_COL32(196, 198, 205, 255));
+        if (!lit) rrect(dl, ImVec2(px, py), ImVec2(px + kw, py + kh), 6.0f * gU, 0, IM_COL32(46, 49, 56, 255), 0.7f);
+        ImU32 tc = lit ? IM_COL32(24, 17, 12, 255) : (k.w > 60 ? IM_COL32(104, 107, 116, 255) : IM_COL32(158, 161, 169, 255));
         float tw = txt_w(fSmallM(), 11.0f * gU, k.label);
         txt(dl, fSmallM(), 11.0f * gU, ImVec2(px + (kw - tw) * 0.5f, py + kh * 0.5f - 7.8f * gU), tc, k.label);
     }
@@ -438,7 +438,7 @@ static float keys_page_draw(App& app, ImDrawList* dl, float x0, float top, float
     lines.push_back({ "Macros", { { "Start / stop", B_Toggle }, { "Prefire", B_PrefireKey }, { "Wall retake", B_RetakeKey }, { "Zenn mantle", B_MantleKey }, { "Quick fire", B_QuickFireKey }, { "Fast heal", B_HealKey } } });
     lines.push_back({ "", { { "Pickup", B_PickupKey }, { "Own combo", B_ComboKey }, { "Dynamic sensitivity", B_AimKey }, { "Full turn finder", B_TurnKey }, { "Open menu", B_COUNT } } });
 
-    float ly = ky + 225 * gU;
+    float ly = ky + 216 * gU;
     for (size_t li = 0; li < lines.size(); ++li) {
         float lx = x0;
         if (lines[li].head[0]) {
@@ -453,7 +453,7 @@ static float keys_page_draw(App& app, ImDrawList* dl, float x0, float top, float
             std::string kn = code ? key_name(code) : std::string("None");
             bool lit = code != 0;
             float lw = txt_w(fSmall(), 12.5f * gU, p.label), kw = txt_w(fSmallM(), 12.0f * gU, kn);
-            float pw = 18 * gU + lw + 7 * gU + kw + 14 * gU, ph = 26 * gU;
+            float pw = 18 * gU + lw + 7 * gU + kw + 14 * gU, ph = 25 * gU;
             bool hov = inside(U->mouse, ImVec2(lx, ly), ImVec2(pw, ph));
             ImU32 base = hov ? IM_COL32(52, 55, 63, 255) : IM_COL32(36, 38, 45, 255);
             blob_panel(dl, lx, ly, lx + pw, ly + ph, 13 * gU, hov ? IM_COL32(44, 46, 54, 255) : IM_COL32(33, 35, 41, 255), 0.95f, 0.04f, 0);
@@ -463,7 +463,7 @@ static float keys_page_draw(App& app, ImDrawList* dl, float x0, float top, float
             if (hit(330000 + (int)(li * 20 + pi), ImVec2(lx, ly), ImVec2(pw, ph))) app_begin_capture(app, p.bind);
             lx += pw + 8 * gU;
         }
-        ly += 34 * gU;
+        ly += 32 * gU;
     }
     return ly + 4 * gU;
 }
@@ -585,22 +585,22 @@ static void draw_secondary_header(App& app, ImDrawList* dl, float cx, float cy, 
 // ---------------------------------------------------------------- grid overview (original grid button)
 static void draw_grid(App& app, ImDrawList* dl, float W, float H) {
     // Full-screen background effect under a light glass veil (original grid overview).
-    glass(dl, 0, 0, W, H, 0.0f, 26.0f, 0.55f, 0.0f, 0.36f, 0.06f, 0);
+    glass(dl, 0, 0, W, H, 0.0f, 26.0f, 0.30f, 0.0f, 0.32f, 0.02f, 0);
     struct Col { const char* title; int tab; float x, w, h; };
     const Col cols[] = {
-        { "Editing", PG_EDIT, 0, 161, 209 }, { "Building", PG_BUILD, 163, 161, 123 },
-        { "Movement", PG_MOVE, 327, 161, 117 }, { "Utility", PG_UTIL, 492, 161, 157 }, { "Aim", PG_AIM, 657, 161, 283 },
+        { "Editing", PG_EDIT, 4, 164, 270 }, { "Building", PG_BUILD, 170, 213, 172 },
+        { "Movement", PG_MOVE, 406, 214, 202 }, { "Utility", PG_UTIL, 642, 165, 208 }, { "Aim", PG_AIM, 808, 212, 365 },
     };
-    float topY = 33 * gU;
+    float topY = 100 * gU;
     for (const auto& c : cols) {
         float x0 = c.x * gU, y0 = topY, x1 = (c.x + c.w) * gU, y1 = y0 + c.h * gU;
         blob_panel(dl, x0, y0, x1, y1, 9 * gU, IM_COL32(20, 21, 25, 255), 0.97f, 0.04f, 0);
         rrect(dl, ImVec2(x0, y0), ImVec2(x1, y1), 9 * gU, 0, IM_COL32(40, 43, 50, 255), 1.0f);
         txt(dl, fSmallM(), 12.5f * gU, ImVec2(x0 + 14 * gU, y0 + 16 * gU), IM_COL32(226, 228, 232, 255), c.title);
         if (c.tab == PG_AIM) {
-            radar(dl, ImVec2((x0 + x1) * 0.5f, y0 + 150 * gU), 58 * gU, CText(), (float)(app.now / 1000.0));
-            w_button(920001, ImVec2(x0 + 14 * gU, y1 - 42 * gU), 64 * gU, 26 * gU, "Calibrate", 2);
-            w_button(920002, ImVec2(x0 + 82 * gU, y1 - 42 * gU), 65 * gU, 26 * gU, "Compare", 1);
+            radar(dl, ImVec2((x0 + x1) * 0.5f, y0 + 190 * gU), 66 * gU, CText(), (float)(app.now / 1000.0));
+            w_button(920001, ImVec2(x0 + 14 * gU, y1 - 42 * gU), 72 * gU, 26 * gU, "Calibrate", 2);
+            w_button(920002, ImVec2(x0 + 90 * gU, y1 - 42 * gU), 84 * gU, 26 * gU, "Compare", 1);
             continue;
         }
         float ry = y0 + 42 * gU;
@@ -627,14 +627,14 @@ static void draw_grid(App& app, ImDrawList* dl, float W, float H) {
         }
     }
     // bottom pill
-    float pw = 358 * gU, ph = 38 * gU, px = (W - pw) * 0.5f, py = H - 64 * gU;
+    float pw = 388 * gU, ph = 40 * gU, px = (W - pw) * 0.5f, py = H - 66 * gU;
     blob_panel(dl, px, py, px + pw, py + ph, 13 * gU, IM_COL32(20, 21, 25, 255), 0.97f, 0.05f, 0);
     rrect(dl, ImVec2(px, py), ImVec2(px + pw, py + ph), 13 * gU, 0, IM_COL32(48, 51, 59, 255), 1.0f);
-    ui_logo(dl, ImVec2(px + 24 * gU, py + 19 * gU), 7.0f * gU, CText(), 1.8f * gU);
-    txt(dl, fCard(), 13.0f * gU, ImVec2(px + 40 * gU, py + 9 * gU), CText(), "Infinity");
-    dl->AddLine(ImVec2(px + 91 * gU, py + 15 * gU), ImVec2(px + 94.5f * gU, py + 18.5f * gU), CDim(), 1.4f);
-    dl->AddLine(ImVec2(px + 94.5f * gU, py + 18.5f * gU), ImVec2(px + 98 * gU, py + 15 * gU), CDim(), 1.4f);
-    txt(dl, fReg(), 12.5f * gU, ImVec2(px + 108 * gU, py + 10 * gU), CDim(), Sf("%s opens and closes this menu.", key_name(app.menuKey).c_str()));
+    ui_logo(dl, ImVec2(px + 26 * gU, py + 20 * gU), 7.0f * gU, CText(), 1.8f * gU);
+    txt(dl, fCard(), 13.0f * gU, ImVec2(px + 42 * gU, py + 10 * gU), CText(), "Infinity");
+    dl->AddLine(ImVec2(px + 93 * gU, py + 16 * gU), ImVec2(px + 96.5f * gU, py + 19.5f * gU), CDim(), 1.4f);
+    dl->AddLine(ImVec2(px + 96.5f * gU, py + 19.5f * gU), ImVec2(px + 100 * gU, py + 16 * gU), CDim(), 1.4f);
+    txt(dl, fReg(), 12.5f * gU, ImVec2(px + 112 * gU, py + 11 * gU), CDim(), Sf("%s opens and closes this menu.", key_name(app.menuKey).c_str()));
     {
         ImVec2 c(px + pw - 50 * gU, py + 19 * gU);
         dl->AddCircle(ImVec2(c.x - 1.5f * gU, c.y - 1.5f * gU), 4.2f * gU, CDim(), 18, 1.5f);
@@ -721,6 +721,7 @@ void ui_draw(App& app) {
     if (cy < 0) cy = 0;
 
     if (app.tutorialStep >= 0) {
+        g_uiDrawnPage = -2;
         gfx_set_backdrop_rect(app.gfx, cx, cy, cx + cardW, cy + cardH);
         draw_tutorial(app, dl, W, H);
         draw_dropdown_popup(f);
@@ -731,6 +732,7 @@ void ui_draw(App& app) {
     }
 
     if (app.gridOpen) {
+        g_uiDrawnPage = -3;
         gfx_set_backdrop_rect(app.gfx, 0, 0, W, H);
         draw_grid(app, dl, W, H);
         draw_dropdown_popup(f);
@@ -749,6 +751,7 @@ void ui_draw(App& app) {
 
     int page = app.pageOverride >= 0 ? app.pageOverride : app.page;
     if (page == PG_TUTORIAL) page = PG_EDIT;
+    g_uiDrawnPage = page;
     float x0 = cx + 30 * gU, cw = cardW - 60 * gU;
     bool secondary = page >= PG_SETTINGS && app.detailFeat < 0 && app.search.empty() && !app.focusSearch;
     draw_topbar(app, dl, cx, cy, cardW, !secondary);

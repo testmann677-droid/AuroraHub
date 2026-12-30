@@ -363,6 +363,8 @@ void gfx_draw_background(Gfx* g, const float accent[3], int effect, float time, 
 void gfx_ui_frame_begin(Gfx* g, int w, int h);
 void gfx_ui_frame_end(Gfx* g);
 void gfx_set_backdrop_rect(Gfx* g, float x0, float y0, float x1, float y1);
+extern volatile int g_uiFrameSeq;   // incremented on every rendered frame
+extern volatile int g_uiDrawnPage;  // page passed to ui_draw on the last rendered frame
 UINT gfx_last_error();
 
 // ---------------------------------------------------------------- fonts

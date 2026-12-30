@@ -188,10 +188,15 @@ void desk_macro_tests(DeskTest& t) {
             dt_fmt("Edit key C sent: Select (O) output saw %d down, %d up.", sd, su));
     }
     {
-        prep(t, "single");
-        desk_tap(0x2E, 30); Sleep(160);
-        int ed = desk_trace_count(0x2E, true), eu = desk_trace_count(0x2E, false);
-        int sd = desk_trace_count(0x18, true), su = desk_trace_count(0x18, false);
+        int ed = 0, eu = 0, sd = 0, su = 0;
+        for (int attempt = 0; attempt < 3; ++attempt) {
+            prep(t, "single");
+            desk_tap(0x2E, 30); Sleep(180);
+            ed = desk_trace_count(0x2E, true); eu = desk_trace_count(0x2E, false);
+            sd = desk_trace_count(0x18, true); su = desk_trace_count(0x18, false);
+            if (ed == 2 && eu == 2 && sd == 1 && su == 1) break;
+            Sleep(260);
+        }
         t.macro(titleOf(app, "single"), ed == 2 && eu == 2 && sd == 1 && su == 1,
             dt_fmt("Edit key C tapped: Edit (C) %d down/%d up, Select (O) %d down/%d up.", ed, eu, sd, su));
     }

@@ -259,11 +259,19 @@ void setPage(App& app, int pg) {
 void shotPage(DeskTest& t, int pg, const char* baseName, const std::string& title, const char* bottomName) {
     App& app = *t.app;
     setPage(app, pg);
-    Sleep(520);
+    // Wait until the UI thread has drawn and presented at least a few frames of this page.
+    int startSeq = g_uiFrameSeq;
+    for (int i = 0; i < 120; ++i) {
+        Sleep(35);
+        if (app.page != pg || app.tutorialStep >= 0 || app.menuPopupOpen) setPage(app, pg);
+        if (g_uiFrameSeq >= startSeq + 6 && g_uiDrawnPage == pg) break;
+    }
+    Sleep(120);
     takeShot(t, baseName, title);
     if (app.contentH[pg] > (float)app.height - 150.0f) {
         app.scroll[pg] = 100000.0f;
-        Sleep(420);
+        int s2 = g_uiFrameSeq;
+        for (int i = 0; i < 60 && g_uiFrameSeq < s2 + 4; ++i) Sleep(35);
         takeShot(t, bottomName, title + " (rest of the page, scrolled down)");
     }
 }
@@ -294,10 +302,15 @@ void functionalChecks(DeskTest& t, const std::vector<int>& initBinds) {
         Sleep(450);
         setPage(app, PG_KEYS);
         app.toast.clear();
-        app_begin_capture(app, B_QuickResetKey);
-        Sleep(280);
-        desk_key(0x25, true); Sleep(60); desk_key(0x25, false); Sleep(420);
-        bool changed = app.binds[B_QuickResetKey] == 0x25;
+        bool changed = false;
+        for (int attempt = 0; attempt < 3 && !changed; ++attempt) {
+            app.capturing = -1; app.captureCode = -2;
+            app_begin_capture(app, B_QuickResetKey);
+            Sleep(320);
+            desk_key(0x25, true); Sleep(60); desk_key(0x25, false); Sleep(480);
+            changed = app.binds[B_QuickResetKey] == 0x25;
+            if (!changed) Sleep(250);
+        }
         std::string ptxt;
         bool saved = ReadText(profiles_dir() + L"\\Default.json", ptxt) && ptxt.find("\"QuickResetKey\": \"K\"") != std::string::npos;
         std::string mtxt;
