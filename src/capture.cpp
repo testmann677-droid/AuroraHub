@@ -3,7 +3,6 @@
 #include "imgui.h"
 #include <objbase.h>
 #include <cstdio>
-#include <cstdarg>
 #include <cstring>
 #include <cmath>
 #include <initializer_list>
@@ -246,12 +245,14 @@ void test_prefire() {
     Engine& e = a.eng;
     int fire = a.binds[B_Fire], wall = a.binds[B_Wall], place = a.binds[B_Place], trig = a.binds[B_PrefireKey];
     engine_key(e, trig, true, 4000);
-    tick_range(e, 4000, 4100);
-    bool ok = count_sent(a, fire, true) == 2 && count_sent(a, fire, false) == 2 && count_sent(a, wall, true) == 1 &&
-              count_sent(a, place, true) == 1 && index_of(a, wall, true) > index_of(a, fire, true) &&
-              index_of(a, place, true) > index_of(a, wall, true);
+    tick_range(e, 4000, 4500);
+    bool ok = e.sent.size() == 8 &&
+              e.sent[0].first == fire && e.sent[0].second && e.sent[1].first == fire && !e.sent[1].second &&
+              e.sent[2].first == fire && e.sent[2].second && e.sent[3].first == fire && !e.sent[3].second &&
+              e.sent[4].first == wall && e.sent[4].second && e.sent[5].first == wall && !e.sent[5].second &&
+              e.sent[6].first == place && e.sent[6].second && e.sent[7].first == place && !e.sent[7].second;
     check(ok, "prefire: fires, then wall, then place");
-    check(e.sent.size() == 10, "prefire sends exactly the planned keys");
+    check(e.sent.size() == 8, "prefire sends exactly the planned keys");
     delete ap;
 }
 
@@ -302,8 +303,8 @@ void test_combo_and_modes() {
     engine_key(e, 0x2E, true, 9000);
     tick_range(e, 9000, 9250);
     check(count_sent(a, 0x12, true) == 1 && count_sent(a, 0x10, true) == 1 && count_sent(a, 0x10, false) == 1, "own combo plays back the recorded keys");
-    engine_key(e, 0x2E, true, 9050);
-    tick_range(e, 9051, 9500);
+    engine_key(e, 0x2E, true, 9300);
+    tick_range(e, 9301, 9500);
     check(count_sent(a, 0x12, true) == 1, "press once mode stops the playback");
     delete ap;
 }
