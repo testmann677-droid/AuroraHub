@@ -303,7 +303,7 @@ void fire_release(Engine& e, double now) {
     int cs = fidx(e, "clicksprint");
     if (cs >= 0 && a->feats[cs].on) {
         Job& j = add_job(e, cs, JK_CLICKSPRINT, now + 1);
-        press(j, a->feats[cs].val("delay"), a->binds[B_Sprint], 15);
+        press(j, a->feats[cs].val("delay"), a->binds[B_Sprint], 10);
     }
 }
 
@@ -453,7 +453,7 @@ void engine_key(Engine& e, int code, bool d, double now) {
                     int mode = (int)f.val("placement");
                     bool active = false; for (auto& j : e.jobs) if (j.active && j.kind == 0 && j.feat == fi) active = true;
                     if (active) break;
-                    Job& j = add_job(e, fi, 0, now, mode == 2 ? std::max(15.0, (double)f.val("turbo")) : 0, pc.bind);
+                    Job& j = add_job(e, fi, 0, now, (mode == 2 || mode == 0) ? std::max(15.0, (double)f.val("turbo")) : 0, pc.bind);
                     if (mode == 0) step(j, wait, 0, place);
                     else if (mode == 1) press(j, wait, place, 18);
                     else press(j, wait, place, 16);
@@ -468,7 +468,7 @@ void engine_key(Engine& e, int code, bool d, double now) {
                 if (!j.active) continue;
                 if (j.kind == 0 && j.feat >= 0 && j.holdBind >= 0 && a->binds[j.holdBind] == code) {
                     // piece key let go: stop the Instant build job and let go of Place
-                    if (j.next > 0) force_up(e, a->binds[B_Place]);   // release Place when the piece key is let go
+                    force_up(e, a->binds[B_Place]);
                     j.active = false;
                 }
             }
