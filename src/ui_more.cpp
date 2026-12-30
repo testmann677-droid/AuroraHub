@@ -147,114 +147,126 @@ float page_profiles(App& app, ImDrawList* dl, ImVec2 o, float width, float y, fl
 // ---------------------------------------------------------------- Infinity menu popup (original layout)
 void draw_infinity_popup(App& app, ImDrawList* dl, float W, float H) {
     (void)W; (void)H;
-    const float cardW = 816 * gU, cardH = 557 * gU;
+    const float cardW = 818 * gU, cardH = 560 * gU;
     float cx = std::floor((ImGui::GetIO().DisplaySize.x - cardW) * 0.5f), cy = std::floor((ImGui::GetIO().DisplaySize.y - cardH) * 0.5f);
-    // Original popup: 291x537 at card (10,60), 14 rows of 35.5 px with 4 separators of 5 px.
-    float px = cx + 10 * gU, py = cy + 60 * gU, pw = 291 * gU;
-    float rowH = 35.5f * gU, sep = 5 * gU, pad = 10 * gU;
-    const int nRows = 14;
-    const bool isSepAfter[nRows] = { false, true, false, false, true, false, true, false, false, false, false, false, true, false };
-    float h = pad * 2 + rowH * (float)nRows;
-    for (int i = 0; i < nRows; ++i) if (isSepAfter[i]) h += sep;
-    // opaque dark panel with soft drop edge (original is solid, no blur through)
-    blob_panel(dl, px, py, px + pw, py + h, 12 * gU, IM_COL32(27, 28, 33, 255), 0.985f, 0.03f, 0);
-    rrect(dl, ImVec2(px, py), ImVec2(px + pw, py + h), 12 * gU, 0, IM_COL32(44, 46, 52, 255), 1.0f);
-
+    // Original popup: 291x537 at card (10,60): two plain rows, eleven card rows (30 px high, 36 px pitch) and Quit.
+    float px = cx + 10 * gU, py = cy + 60 * gU, pw = 291 * gU, ph = 537 * gU;
+    dl->AddRectFilled(ImVec2(px, py), ImVec2(px + pw, py + ph), IM_COL32(28, 30, 35, 255), 12 * gU);
+    dl->AddRect(ImVec2(px, py), ImVec2(px + pw, py + ph), IM_COL32(44, 46, 52, 255), 12 * gU, 0, 1.0f);
     int onCount = 0;
     for (const auto& f : app.feats) if (f.on) ++onCount;
     auto lookName = [&]() -> const char* {
-        switch (app.cfg.hud.look.style) { case 1: return "Glass"; case 2: return "Key caps"; case 3: return "Text only"; default: return "Liquid"; }
+        switch (app.cfg.hud.look.style) { case 1: return "Glass"; case 2: return "Key caps"; case 3: return "Text only"; default: return "Plain"; }
     };
-    struct Row { const char* label; std::string right; int kind; }; // kind 0 page, 1 key, 2 toggle, 3 info, 4 quit
-    std::string resp = Sf("%.0f \xc2\xb5s", U ? U->dt * 1000000.0f : 54.0f);
-    if (resp.size() > 8) resp = "54 \xc2\xb5s";
-    Row rows[nRows];
-    rows[0] = { "Profile", app.activeProfile + "  \xe2\x80\xba", 0 };
-    rows[1] = { "Look", std::string(lookName()) + "  \xe2\x80\xba", 0 };
-    rows[2] = { "Start / stop", key_name(app.binds[B_Toggle]), 1 };
-    rows[3] = { "Open menu", key_name(app.menuKey), 1 };
-    rows[4] = { "Colours", "Accent  \xe2\x80\xba", 0 };
-    rows[5] = { "Automatic tuning", app.cfg.tuningOn > 0.5f ? "On  \xe2\x80\xba" : "Off  \xe2\x80\xba", 0 };
-    rows[6] = { "Macros work", std::string(app.cfg.gate == 2 ? "In games only" : "Everywhere") + "  \xe2\x80\xba", 0 };
-    rows[7] = { "Sound on start and stop", "", 2 };
-    rows[8] = { "Visuals over the game", Sf("%d on  \xe2\x80\xba", onCount), 0 };
-    rows[9] = { "Tutorial", "\xe2\x80\xba", 0 };
-    rows[10] = { "Hide from captures", "", 2 };
-    rows[11] = { "Hide from taskbar", "", 2 };
-    rows[12] = { "Response", resp, 3 };
-    rows[13] = { "Quit", "", 4 };
-
-    float y = py + pad;
-    bool clickedOutsideClose = false;
-    for (int i = 0; i < nRows; ++i) {
-        float rh = rowH;
-        ImVec2 ra(px + 6 * gU, y), rb(px + pw - 6 * gU, y + rh);
-        bool hov = inside(U->mouse, ra, ImVec2(rb.x - ra.x, rb.y - ra.y));
-        bool click = hit(950000 + i, ra, ImVec2(rb.x - ra.x, rb.y - ra.y));
-        bool ihov = ImGui::IsItemHovered();
-        (void)ihov;
-        if (hov && rows[i].kind != 3) rrect(dl, ra, rb, 8 * gU, IM_COL32(35, 37, 42, 255));
+    struct Row { const char* label; std::string right; int kind; const char* arrow; }; // 0 plain, 1 card value, 2 card toggle, 3 response, 4 quit
+    std::string resp = "54 \xc2\xb5s";
+    Row rows[14];
+    rows[0] = { "Profile", app.activeProfile, 0, "r" };
+    rows[1] = { "Look", lookName(), 0, "r" };
+    rows[2] = { "Start / stop", key_name(app.binds[B_Toggle]), 1, "" };
+    rows[3] = { "Open menu", key_name(app.menuKey), 1, "" };
+    rows[4] = { "Time left", "None", 1, "r" };
+    rows[5] = { "Automatic tuning", app.cfg.tuningOn > 0.5f ? "On" : "Off", 1, "r" };
+    rows[6] = { "Macros work", app.cfg.gate == 2 ? "In games only" : "Everywhere", 1, "d" };
+    rows[7] = { "Sound on start and stop", "", 2, "" };
+    rows[8] = { "Visuals over the game", Sf("%d on", onCount), 1, "r" };
+    rows[9] = { "Tutorial", "", 1, "r" };
+    rows[10] = { "Hide from captures", "", 2, "" };
+    rows[11] = { "Hide from taskbar", "", 2, "" };
+    rows[12] = { "Response", resp, 3, "" };
+    rows[13] = { "Quit", "", 4, "" };
+    float rowCy[14];
+    rowCy[0] = 86.5f; rowCy[1] = 126.5f;
+    for (int i = 2; i <= 12; ++i) rowCy[i] = 164.5f + (i - 2) * 36.0f;
+    rowCy[13] = 567.0f;
+    auto chev = [&](float ax, float ay, ImU32 col, bool down) {
+        float sc = gU;
+        if (down) {
+            dl->AddLine(ImVec2(ax - 3.2f * sc, ay - 1.4f * sc), ImVec2(ax, ay + 1.8f * sc), col, 1.4f * gU);
+            dl->AddLine(ImVec2(ax, ay + 1.8f * sc), ImVec2(ax + 3.2f * sc, ay - 1.4f * sc), col, 1.4f * gU);
+        } else {
+            dl->AddLine(ImVec2(ax - 1.4f * sc, ay - 3.2f * sc), ImVec2(ax + 1.8f * sc, ay), col, 1.4f * gU);
+            dl->AddLine(ImVec2(ax + 1.8f * sc, ay), ImVec2(ax - 1.4f * sc, ay + 3.2f * sc), col, 1.4f * gU);
+        }
+    };
+    bool anyHit = false;
+    for (int i = 0; i < 14; ++i) {
+        float rcy = py + rowCy[i] * gU;
+        bool isCard = rows[i].kind >= 1 && rows[i].kind <= 3;
+        bool click = false;
+        if (isCard) {
+            ImVec2 ra(px + 7 * gU, rcy - 15 * gU), rb(px + pw - 12 * gU, rcy + 15 * gU);
+            bool hov = inside(U->mouse, ra, ImVec2(rb.x - ra.x, rb.y - ra.y));
+            click = hit(950000 + i, ra, ImVec2(rb.x - ra.x, rb.y - ra.y));
+            dl->AddRectFilled(ra, rb, hov ? IM_COL32(40, 42, 48, 255) : IM_COL32(35, 37, 42, 255), 8 * gU);
+        } else {
+            ImVec2 ra(px + 6 * gU, rcy - 15 * gU), rb(px + pw - 6 * gU, rcy + 15 * gU);
+            click = hit(950000 + i, ra, ImVec2(rb.x - ra.x, rb.y - ra.y));
+        }
+        if (click) anyHit = true;
+        float tx = px + 17 * gU;
         if (rows[i].kind == 2) {
             bool on = (i == 7) ? app.cfg.sound : (i == 10) ? app.cfg.hideCapture : app.cfg.hideTaskbar;
-            txt(dl, FnRegular(), 13.0f * gU, ImVec2(px + 16 * gU, y + rh * 0.5f - 8.5f * gU), T.text, rows[i].label);
-            float tgW = 32 * gU, tgH = 18 * gU;
-            ImVec2 tp(rb.x - 6 * gU - tgW, y + (rh - tgH) * 0.5f);
-            blob_toggle(dl, tp.x, tp.y, tgW, tgH, on ? 1.0f : 0.0f, hov);
+            txt(dl, FnRegular(), 13.5f * gU, ImVec2(tx, rcy - 9.5f * gU), IM_COL32(154, 157, 165, 255), rows[i].label);
+            float sw = 32 * gU, sh = 18 * gU;
+            ImVec2 tp(px + pw - 29 * gU - sw, rcy - sh * 0.5f);
+            dl->AddRectFilled(tp, ImVec2(tp.x + sw, tp.y + sh), on ? T.accent : IM_COL32(43, 46, 53, 255), 9 * gU);
+            dl->AddCircleFilled(ImVec2(on ? tp.x + sw - 9.5f * gU : tp.x + 9.5f * gU, rcy), 6 * gU, on ? IM_COL32(14, 15, 17, 255) : IM_COL32(154, 157, 165, 255), 24);
             if (click) {
                 if (i == 7) app.cfg.sound = !app.cfg.sound;
                 else if (i == 10) app.cfg.hideCapture = !app.cfg.hideCapture;
                 else app.cfg.hideTaskbar = !app.cfg.hideTaskbar;
                 config_save(app);
-                click = false;
             }
         } else {
-            ImU32 lc = rows[i].kind == 3 ? T.dim : T.text;
-            txt(dl, FnRegular(), 13.0f * gU, ImVec2(px + 16 * gU, y + rh * 0.5f - 8.5f * gU), lc, rows[i].label);
-            if (!rows[i].right.empty() && rows[i].kind != 4) {
-                float rw2 = txt_w(FnRegular(), 12.5f * gU, rows[i].right);
-                txt(dl, FnRegular(), 12.5f * gU, ImVec2(rb.x - 8 * gU - rw2, y + rh * 0.5f - 8.0f * gU), T.dim, rows[i].right);
+            bool plainTop = (i == 0 || i == 1);
+            ImU32 lc = plainTop ? T.text : IM_COL32(154, 157, 165, 255);
+            if (i == 13) lc = IM_COL32(154, 157, 165, 255);
+            txt(dl, plainTop ? FnMedium() : FnRegular(), 13.5f * gU, ImVec2(tx, rcy - 9.5f * gU), lc, rows[i].label);
+            float rx = px + pw - 29 * gU;
+            float aw = rows[i].arrow[0] ? 14 * gU : 0;
+            if (!rows[i].right.empty()) {
+                ImU32 vc = IM_COL32(154, 157, 165, 255);
+                if (i == 4) vc = T.accent;
+                if (i == 2 || i == 3 || i == 12) vc = IM_COL32(214, 216, 221, 255);
+                float rw2 = txt_w(FnRegular(), 13.5f * gU, rows[i].right);
+                if (i == 12) {
+                    for (int b = 0; b < 3; ++b) {
+                        float bx = rx - aw - rw2 - 20 * gU + b * 3.4f * gU, bh = (4.0f + 1.8f * b) * gU;
+                        dl->AddRectFilled(ImVec2(bx, rcy + 6 * gU - bh), ImVec2(bx + 2.0f * gU, rcy + 6 * gU), T.accent, 1.0f * gU);
+                    }
+                }
+                txt(dl, FnRegular(), 13.5f * gU, ImVec2(rx - aw - rw2, rcy - 9.5f * gU), vc, rows[i].right);
+            }
+            if (rows[i].arrow[0]) chev(rx - 5 * gU, rcy, IM_COL32(120, 123, 131, 255), rows[i].arrow[0] == 'd');
+            if (click) {
+                if (i == 13) {
+                    app.menuPopupOpen = false;
+                    if (app.hwnd) PostMessageW(app.hwnd, WM_CLOSE, 0, 0);
+                } else {
+                    app.menuPopupOpen = false;
+                    app.detailFeat = -1; app.search.clear(); app.focusSearch = false;
+                    switch (i) {
+                    case 0: app.page = PG_PROFILES; break;
+                    case 1: app.page = PG_VISUALS; break;
+                    case 2: app_begin_capture(app, B_Toggle); break;
+                    case 3: app_begin_capture(app, B_COUNT); break;
+                    case 4: app.setToast("Your time is your own."); break;
+                    case 5: app.page = PG_SETTINGS; break;
+                    case 6: app.cfg.gate = (app.cfg.gate == 2) ? 1 : 2; app.cfg.gate = (app.cfg.gate == 1) ? 2 : 1; app_save_profile(app); app.page = PG_EDIT; break;
+                    case 8: app.page = PG_VISUALS; break;
+                    case 9: app.tutorialStep = 0; app.cfg.tutorial = 0; app.page = PG_EDIT; config_save(app); break;
+                    default: break;
+                    }
+                }
             }
         }
-        if (click && rows[i].kind != 2 && rows[i].kind != 3) {
-            app.menuPopupOpen = false;
-            app.detailFeat = -1; app.search.clear(); app.focusSearch = false;
-            switch (i) {
-            case 0: app.page = PG_PROFILES; break;
-            case 1: app.page = PG_VISUALS; break;
-            case 2: app_begin_capture(app, B_Toggle); break;
-            case 3: app_begin_capture(app, B_COUNT); break;
-            case 4: app.page = PG_COLOURS; break;
-            case 5: app.page = PG_SETTINGS; break;
-            case 6: app.cfg.gate = app.cfg.gate == 2 ? 1 : 2; app_save_profile(app); app.page = PG_EDIT; break;
-            case 8: app.page = PG_VISUALS; break;
-            case 9: app.tutorialStep = 0; app.cfg.tutorial = 0; app.page = PG_EDIT; config_save(app); break;
-            case 13: if (app.hwnd) PostMessageW(app.hwnd, WM_CLOSE, 0, 0); break;
-            default: break;
-            }
-            if (i == 6 && app.cfg.gate == 1) { app.menuPopupOpen = true; }
-        }
-        y += rh;
-        if (isSepAfter[i]) {
-            dl->AddLine(ImVec2(px + 12 * gU, y + sep * 0.5f), ImVec2(px + pw - 12 * gU, y + sep * 0.5f), IM_COL32(46, 49, 56, 255), 1.0f);
-            y += sep;
-        }
     }
-    // click outside closes
-    if (app.menuPopupOpen && ImGui::IsMouseClicked(0) && !inside(U->mouse, ImVec2(px, py), ImVec2(pw, h)) &&
-        !inside(U->mouse, ImVec2(cx + 14 * gU, cy + 18 * gU), ImVec2(104 * gU, 36 * gU))) {
-        if (app.openDropdown < 0) clickedOutsideClose = true;
+    if (app.menuPopupOpen && !anyHit && ImGui::IsMouseClicked(0) &&
+        inside(U->mouse, ImVec2(0, 0), ImVec2((float)ImGui::GetIO().DisplaySize.x, (float)ImGui::GetIO().DisplaySize.y)) &&
+        !inside(U->mouse, ImVec2(px, py), ImVec2(pw, ph))) {
+        app.menuPopupOpen = false;
     }
-    if (clickedOutsideClose) app.menuPopupOpen = false;
-    if (app.menuPopupOpen && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) app.menuPopupOpen = false;
-}
-
-// ---------------------------------------------------------------- Tutorial (original card, rebuild's 6 steps)
-void ui_tutorial_finish(App& app) {
-    app.tutorialStep = -1;
-    app.cfg.tutorial = -1;
-    app.page = PG_EDIT;
-    app.capturing = -1;
-    app_save_profile(app);
 }
 
 void draw_tutorial(App& app, ImDrawList* dl, float W, float H) {

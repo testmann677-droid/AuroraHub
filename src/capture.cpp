@@ -11,31 +11,15 @@
 void demo_setup(App& app) {
     app.cfg.effect = 8;
     app.cfg.effectLevel = 100;
-    app.cfg.effectSpeed = 100;
+    app.cfg.effectSpeed = 200;
     app.cfg.tutorial = -1;
     app.activeProfile = "Default";
-    struct On { const char* id; std::initializer_list<std::pair<const char*, float>> sv; };
-    const On ons[] = {
-        { "drag", { { "delay", 10 }, { "minHold", 15 }, { "release", 8 } } },
-        { "single", {} },
-        { "quickreset", {} },
-        { "instabuild", {} },
-        { "prefire", {} },
-        { "clicksprint", {} },
-        { "mantle", {} },
-        { "crouchpeek", {} },
-        { "pullout", {} },
-        { "quickfire", {} },
-        { "fastheal", {} },
-        { "dynamic", {} },
-    };
-    for (const auto& o : ons) {
-        int i = feature_index(app, o.id);
-        if (i < 0) continue;
-        app.feats[i].on = true;
-        for (const auto& kv : o.sv) app.feats[i].sv[kv.first] = kv.second;
-    }
-    app.eng.running = true;
+    for (auto& f : app.feats) f.on = false;
+    int drag = feature_index(app, "drag"), ib = feature_index(app, "instabuild");
+    if (drag >= 0) app.feats[drag].on = true;
+    if (ib >= 0) app.feats[ib].on = true;
+    app.eng.running = false;
+    app.lockedHint = true;
     app.scroll[PG_EDIT] = 0;
 }
 
@@ -449,7 +433,7 @@ int capture_run(const std::wstring& outDir) {
     shot(L"16_grid");
     app->gridOpen = false;
 
-    set_page(PG_EDIT);
+    set_page(PG_KEYS);
     app->menuPopupOpen = true;
     shot(L"17_popup");
     app->menuPopupOpen = false;

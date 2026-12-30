@@ -256,9 +256,10 @@ void setPage(App& app, int pg) {
     app.scroll[pg] = 0;
 }
 
-void shotPage(DeskTest& t, int pg, const char* baseName, const std::string& title, const char* bottomName) {
+void shotPage(DeskTest& t, int pg, const char* baseName, const std::string& title, const char* bottomName, int parkX = -1, int parkY = -1) {
     App& app = *t.app;
     setPage(app, pg);
+    if (parkX >= 0) { SetCursorPos(parkX, parkY); Sleep(90); }
     // Wait until the UI thread has drawn and presented at least a few frames of this page.
     int startSeq = g_uiFrameSeq;
     for (int i = 0; i < 120; ++i) {
@@ -277,18 +278,16 @@ void shotPage(DeskTest& t, int pg, const char* baseName, const std::string& titl
 }
 
 void enableDemo(App& app) {
-    struct On { const char* id; };
-    const On ons[] = { { "drag" }, { "single" }, { "quickreset" }, { "instabuild" }, { "prefire" }, { "clicksprint" },
-                       { "mantle" }, { "crouchpeek" }, { "pullout" }, { "quickfire" }, { "fastheal" }, { "dynamic" } };
+    // Original default state (matches the original reference frames): drag edit + instant build on, everything else off.
     for (auto& f : app.feats) f.on = false;
-    for (const auto& o : ons) {
-        int i = feature_index(app, o.id);
-        if (i >= 0) app.feats[i].on = true;
-    }
+    int drag = feature_index(app, "drag"), ib = feature_index(app, "instabuild");
+    if (drag >= 0) app.feats[drag].on = true;
+    if (ib >= 0) app.feats[ib].on = true;
     app.cfg.effect = 8;
     app.cfg.effectLevel = 100.0f;
-    app.cfg.effectSpeed = 100.0f;
+    app.cfg.effectSpeed = 200.0f;
     app.cfg.hud.watermark = app.cfg.hud.list = app.cfg.hud.keys = app.cfg.hud.mouse = app.cfg.hud.ribbon = true;
+    app.lockedHint = true;
     engine_refresh_aim(app.eng);
 }
 
@@ -469,16 +468,17 @@ void runAll(DeskTest& t) {
     enableDemo(app);
     app.menuOpen = true;
     app.toast.clear();
-    engine_set_running(app, true);
+    app.lockedHint = true;
+    engine_set_running(app, false);
     Sleep(350);
 
     // Full-screen shots: every page, top and (if it scrolls) bottom.
-    shotPage(t, PG_EDIT, "editing", "Editing — Drag edit, Single edit, Double edit, Simple edit, Quick reset, Edit assist", "editing_bottom");
-    shotPage(t, PG_BUILD, "building", "Building — Instant build, Prefire, Retake", "building_bottom");
-    shotPage(t, PG_MOVE, "movement", "Movement — Click sprint, Mantle, Crouch peek, Anti-aim", "movement_bottom");
-    shotPage(t, PG_UTIL, "utility", "Utility — Weapon Pullout, Quick Fire, Fast Heal, Pickup, Own Combo", "utility_bottom");
+    shotPage(t, PG_EDIT, "editing", "Editing — Drag edit, Single edit, Double edit, Simple edit, Quick reset, Edit assist", "editing_bottom", 661, 264);
+    shotPage(t, PG_BUILD, "building", "Building — Instant build, Prefire, Retake", "building_bottom", 661, 264);
+    shotPage(t, PG_MOVE, "movement", "Movement — Click sprint, Mantle, Crouch peek, Anti-aim", "movement_bottom", 661, 264);
+    shotPage(t, PG_UTIL, "utility", "Utility — Weapon Pullout, Quick Fire, Fast Heal, Pickup, Own Combo", "utility_bottom", 661, 264);
     shotPage(t, PG_AIM, "aim", "Aim — Dynamic sensitivity", "aim_bottom");
-    shotPage(t, PG_KEYS, "keys", "Keys — your keybindings", "keys_bottom");
+    shotPage(t, PG_KEYS, "keys", "Keys — your keybindings", "keys_bottom", 1010, 430);
     shotPage(t, PG_PROFILES, "profiles", "Profiles — save, load and share profiles", "profiles_bottom");
 
     // Colours: top, the background effect picker open, and the rest of the page.
@@ -531,9 +531,10 @@ void runAll(DeskTest& t) {
         app.tutorialStep = -1;
     }
 
-    // Infinity logo popup.
+    // Infinity logo popup (original frame: opened over the Keys page).
     {
-        setPage(app, PG_EDIT);
+        setPage(app, PG_KEYS);
+        SetCursorPos(1010, 430);
         Sleep(350);
         app.menuPopupOpen = true;
         Sleep(350);
@@ -599,6 +600,7 @@ void runAll(DeskTest& t) {
     app.scroll[PG_EDIT] = 0;
     engine_refresh_aim(app.eng);
     engine_set_running(app, false);
+    app.lockedHint = false;
     app.toast.clear();
     setPage(app, PG_EDIT);
     Sleep(300);

@@ -236,6 +236,7 @@ struct App {
     int  pageOverride = -1;
     int  tutorialStep = -1;      // >=0 while the tutorial wizard is shown
     bool menuOpen = true;        // false: only the HUD overlay shows
+    bool lockedHint = false;     // true: original locked-state footer text
     int  detailFeat = -1;        // feature opened in the detail view (-1 = list)
     bool gridOpen = false;       // full-screen page grid overview (original grid button)
     int  capturing = -1;         // bind index being captured, B_COUNT = menu key
