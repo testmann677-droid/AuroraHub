@@ -1,6 +1,6 @@
 # Infinity desktop test report
 
-Run: 2026-12-30 14:10:43 (runner local time) on `runnervm8z2it` — Windows session 2, screen 1024x768, window 1024x768 at (0, 0).
+Run: 2026-12-30 14:16:59 (runner local time) on `runnervm8z2it` — Windows session 2, screen 1024x768, window 1024x768 at (0, 0).
 
 How this ran: `Infinity.exe --desktop-test <docs>` was started as a normal window on the Windows desktop. Screenshots are full-screen captures of the whole monitor (GDI BitBlt of the screen, no crop, wallpaper visible around the window), saved to `docs/screenshots/`. Macro triggers were sent as real OS input (`SendInput`, TEST tag) and accepted by the real low-level hooks; each macro output was sent with real `SendInput` (MACR tag) and recorded from the send path.
 
