@@ -1,0 +1,72 @@
+name: Build Windows
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'docs/screenshots/**'
+      - '**.md'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-windows
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fonts and icon
+        shell: pwsh
+        run: ./tools/fetch-assets.ps1
+
+      - name: Configure
+        run: cmake -S . -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Self test
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath ".\build\Release\Infinity.exe" -ArgumentList "--selftest" -Wait -PassThru -NoNewWindow
+          if (Test-Path "selftest.log") { Get-Content "selftest.log" | Write-Host }
+          if ($p.ExitCode -ne 0) { Write-Host "selftest exit code: $($p.ExitCode)"; exit $p.ExitCode }
+
+      - name: Screenshots
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force "docs/screenshots" | Out-Null
+          $p = Start-Process -FilePath ".\build\Release\Infinity.exe" -ArgumentList "--screenshots", "$PWD\docs\screenshots" -Wait -PassThru -NoNewWindow
+          if ($p.ExitCode -ne 0) { Write-Host "screenshots exit code: $($p.ExitCode)"; exit $p.ExitCode }
+          Get-ChildItem "docs/screenshots" | Select-Object Name, Length | Format-Table | Out-String | Write-Host
+
+      - name: Upload app
+        uses: actions/upload-artifact@v4
+        with:
+          name: Infinity-windows-x64
+          path: build/Release/Infinity.exe
+
+      - name: Upload screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: docs/screenshots/*.png
+
+      - name: Commit screenshots
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          if (git diff --cached --quiet) { Write-Host "No screenshot changes."; exit 0 }
+          git commit -m "Update screenshots [skip ci]"
+          git push
