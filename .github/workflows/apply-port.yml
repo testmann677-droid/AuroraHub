@@ -17,16 +17,16 @@ jobs:
           fetch-depth: 0
       - name: Fetch fix archive
         run: |
-          curl -sL -o fix.tar.gz https://envs.sh/aLn9uz9y.gz
+          curl -sL -o fix.tar.gz https://envs.sh/Fb1yOI6W.gz
           tar -xzf fix.tar.gz
           rm -f fix.tar.gz
-          ls -la src/ui.cpp src/app.h src/gfx.cpp src/desktop_test.cpp src/desktop_test_macros.cpp
+          ls -la src/ui.cpp
       - name: Commit to main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A src tools
-          git commit -m "Match original grid layout, keys hint and legend, make desktop test waits robust"
+          git commit -m "Grid overview: original backdrop gradient behind the cards"
           git pull --rebase origin main
           git push origin HEAD:main
       - name: Start Windows build
