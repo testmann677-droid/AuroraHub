@@ -53,6 +53,7 @@ add_executable(Infinity WIN32
     src/features.cpp
     src/engine.cpp
     src/engine_hooks.cpp
+    src/assist.cpp
     src/capture.cpp
     src/desktop_test.cpp
     src/desktop_test_macros.cpp
