@@ -1,9 +1,27 @@
-// UI root: ImGui style, ui_init and the main ui_draw frame.
+// UI root: ImGui style, font loading, ui_init and ui_wants_mouse.
 #include "ui_internal.h"
 #include <cstdio>
 #include <cstring>
 #include <cmath>
 #include <algorithm>
+
+static ImFont* load_res_font(int res, float px) {
+    HRSRC r = FindResourceW(nullptr, (LPCWSTR)(uintptr_t)res, RT_RCDATA);
+    if (!r) return nullptr;
+    DWORD sz = SizeofResource(nullptr, r);
+    if (!sz) return nullptr;
+    HGLOBAL h = LoadResource(nullptr, r);
+    void* d = LockResource(h);
+    if (!d) return nullptr;
+    void* cp = malloc(sz);
+    if (!cp) return nullptr;
+    memcpy(cp, d, sz);
+    ImFontConfig fc;
+    fc.FontDataOwnedByAtlas = true;
+    fc.OversampleH = 2;
+    fc.OversampleV = 2;
+    return ImGui::GetIO().Fonts->AddFontFromMemoryTTF(cp, (int)sz, px, &fc);
+}
 
 void ui_apply_style(App& app) {
     (void)app;
@@ -46,55 +64,6 @@ void ui_init(App& app) {
     if (!g_fonts.big) g_fonts.big = g_fonts.medium;
     ui_apply_style(app);
     ui_theme_update(app);
-}
-
-void ui_draw(App& app) {
-    ImGuiIO& io = ImGui::GetIO();
-    float W = io.DisplaySize.x, H = io.DisplaySize.y;
-    ui_theme_update(app);
-    ImGui::SetNextWindowPos(ImVec2(0, 0));
-    ImGui::SetNextWindowSize(ImVec2(W, H));
-    ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0, 0));
-    ImGui::Begin("##infinity", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings |
-                 ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
-    ImGui::PopStyleVar();
-    ImDrawList* dl = ImGui::GetWindowDrawList();
-    UiFrame f;
-    f.app = &app; f.dl = dl; f.size = ImVec2(W, H);
-    f.dt = io.DeltaTime > 0 ? io.DeltaTime : 0.016f;
-    f.mouse = io.MousePos;
-    U = &f;
-
-    if (app.capturing >= 0) {
-        if (app.captureCode != -2) ui_finish_capture(app, app.captureCode);
-        io.MouseDown[0] = false;
-        io.MouseDown[1] = false;
-    }
-
-    if (app.tutorialStep >= 0) {
-        draw_tutorial(app, dl, W, H);
-        draw_dropdown_popup(f);
-    } else {
-        draw_sidebar(app, dl, W, H);
-        draw_topbar(app, dl, W, H);
-        draw_content(app, dl, W, H);
-        if (app.menuPopupOpen) draw_infinity_popup(app, dl, W, H);
-        draw_dropdown_popup(f);
-    }
-    if (app.capturing >= 0) draw_capture_overlay(app, dl, W, H);
-
-    if (!app.toast.empty() && app.now < app.toastUntil) {
-        float a = 1.0f;
-        float left = (float)(app.toastUntil - app.now);
-        if (left < 350.0f) a = std::max(0.0f, left / 350.0f);
-        float tw = txt_w(FnMedium(), 13 * gU, app.toast) + 40 * gU;
-        ImVec2 p((W - tw) * 0.5f, H - 62 * gU);
-        rrect(dl, p, p + ImVec2(tw, 38 * gU), 19 * gU, IM_COL32(30, 31, 37, (int)(248 * a)), A(T.cardLine, (int)(255 * a)));
-        txt(dl, FnMedium(), 13 * gU, ImVec2(p.x + 20 * gU, p.y + 9.5f * gU), A(T.text, (int)(255 * a)), app.toast);
-    }
-
-    U = nullptr;
-    ImGui::End();
 }
 
 bool ui_wants_mouse(const App& app) { return app.menuOpen && app.capturing < 0; }

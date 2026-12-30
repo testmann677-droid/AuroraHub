@@ -12,10 +12,10 @@ add_compile_definitions(IMGUI_DEFINE_MATH_OPERATORS)
 
 if(MSVC)
     add_compile_options(/utf-8 /W3 /permissive- /MP)
-    add_compile_definitions(_CRT_SECURE_NO_WARNINGS NOMINMAX WIN32_LEAN_AND_MEAN)
+    add_compile_definitions(UNICODE _UNICODE _CRT_SECURE_NO_WARNINGS NOMINMAX WIN32_LEAN_AND_MEAN)
 else()
     add_compile_options(-O2 -Wall -Wno-unused-function -Wno-unused-variable -Wno-unused-but-set-variable)
-    add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
+    add_compile_definitions(UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN _CRT_SECURE_NO_WARNINGS)
 endif()
 
 include(FetchContent)

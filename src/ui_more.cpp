@@ -12,7 +12,7 @@ void set_clipboard(const std::string& s);
 void section_title(ImDrawList* dl, ImVec2 o, float width, float y, const std::string& title, const std::string& sub);
 
 float page_profiles(App& app, ImDrawList* dl, ImVec2 o, float width, float y, float ct, float cb) {
-    const float pad = kPad * gU;
+    const float pad = 18.0f * gU;
     {
         bool formOpen = app.newProfileOpen || app.renameProfileOpen || app.importOpen;
         float h = pad + 52 * gU + 44 * gU + 12 * gU + (formOpen ? 76 * gU : 0) + 8 * gU;
