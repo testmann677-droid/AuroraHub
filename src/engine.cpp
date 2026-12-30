@@ -262,7 +262,7 @@ void drag_start(Engine& e, double now) {
                (f.val("shootAfter") > 0.5f ? 4 : 0) | (f.val("sprintAfter") > 0.5f ? 8 : 0);
     if (d.extras & 1) {
         Job& j = add_job(e, fi, 0, now);
-        press(j, 0, a->binds[B_Reset], 12);
+        press(j, 0, a->binds[B_Reset], 6);   // finish before the select down (default delay 10 ms)
     }
 }
 
