@@ -7,22 +7,22 @@ MACRO PASS  Double edit :: Edit key C held 110 ms: Edit (C) 4 down, Select (O) 2
 MACRO PASS  Simple edit :: Edit key C held 130 ms: Edit (C) 3 down.
 MACRO PASS  Quick reset :: Quick reset key F3 tapped: Edit (C) 2 down, Reset (RMB) 1 down/1 up.
 MACRO FAIL  Edit assist :: Not implemented in this rebuild: the switch and its settings exist, but the tile vision that would fire it is not in the source.
-MACRO FAIL  Instant build :: Wall key Q held 110 ms: Place (LMB) 1 down/0 up.
+MACRO PASS  Instant build :: Wall key Q held 110 ms: Place (LMB) 1 down/1 up.
 MACRO PASS  Prefire :: Prefire key F4 tapped: Fire/Place (LMB) 2 down, Wall (Q) 1 down.
 MACRO PASS  Wall Retake :: Retake key F5 tapped: Fire/Place (LMB) 2 down, Wall (Q) 1 down.
 MACRO PASS  Click sprint :: Left click sent: Sprint (LShift) 1 down.
-MACRO PASS  Zenn Mantle :: Mantle key F6 held 280 ms: Jump (Space) 6 down.
+MACRO PASS  Zenn Mantle :: Mantle key F6 held 280 ms: Jump (Space) 5 down.
 MACRO PASS  Crouch Peek :: Left click sent: Crouch (LCtrl) 2 down.
 MACRO PASS  Anti Aim :: Crouch key LCtrl held 200 ms: Crouch (LCtrl) 5 down.
 MACRO PASS  Weapon Pullout :: Quick reset finished with Weapon Pullout on: Pickaxe slot (1) 1 down.
 MACRO PASS  Quick Fire :: Quick Fire key F7 held 200 ms: Pickaxe (1) 1 down, Shotgun (2) 1 down, Fire (LMB) 1 down/1 up.
 MACRO PASS  Fast Heal :: Heal key F9 tapped: Heal slot (4) 1 down, Fire (LMB) 1 down.
-MACRO PASS  Pickup :: Pickup key F10 held 190 ms: Interact (G) 5 down, 5 after release (stops).
-MACRO PASS  Own Combo :: Combo key T tapped (4 recorded keys: E down/up, Q down/up): E key 1 down, Q key 1 down; after second tap 1 (stopped).
+MACRO PASS  Pickup :: Pickup key F10 held 190 ms: Interact (G) 4 down, 4 after release (stops).
+MACRO FAIL  Own Combo :: Combo key T tapped (4 recorded keys: E down/up, Q down/up): E key 2 down, Q key 2 down; after second tap 2 (stopped).
 MACRO PASS  Dynamic sensitivity :: Aim key LAlt held with relative mouse moves (+12,+5 then +6,+3 then +4,+2): aimActive=1, LAlt vk=0xA4, scaled mouse move outputs=2. Output trace: 2FF+ 2FF+ 
 CHECK PASS  Keybind change :: Quick reset key captured from real key input: F3 -> K (binds=K, profile JSON has new key=yes); captured F3 again -> F3 (saved=yes, Macros.json written=yes).
 CHECK PASS  Profile save and load :: Saved profile "DeskTest" (Drag edit on, delay 33 ms, Single key K, 2 combo events): file=yes listed=yes; cleared state, loaded it back=yes (restored=yes); deleted=yes.
-CHECK PASS  Share code :: Share code made (5067 chars, starts with infinity-profile:); after clearing state it restored Drag edit on / delay 44 ms / Single key K / 2 combo events=yes; a bad code was rejected=yes (BUG).
+CHECK PASS  Share code :: Share code made (5067 chars, starts with infinity-profile:); after clearing state it restored Drag edit on / delay 44 ms / Single key K / 2 combo events=yes; a bad code was rejected=yes.
 SHOT PASS 01_editing_fullscreen.png (1024x768)
 SHOT PASS 02_editing_bottom_fullscreen.png (1024x768)
 SHOT PASS 03_building_fullscreen.png (1024x768)
@@ -53,5 +53,5 @@ SHOT PASS 27_tutorial_ready_fullscreen.png (1024x768)
 SHOT PASS 28_infinity_popup_fullscreen.png (1024x768)
 SHOT PASS 29_hud_on_fullscreen.png (1024x768)
 SHOT PASS 30_hud_off_fullscreen.png (1024x768)
-CHECK PASS  HUD on and off :: HUD shown with menu closed, then all 5 HUD parts turned off: full-screen captures differ by 138070 pixels; Macros.json saved the off state=yes; HUD turned back on and menu reopened.
-REPORT written: docs/test-report.md (10836 bytes)
+CHECK PASS  HUD on and off :: HUD shown with menu closed, then all 5 HUD parts turned off: full-screen captures differ by 99834 pixels; Macros.json saved the off state=yes; HUD turned back on and menu reopened.
+REPORT written: docs/test-report.md (10822 bytes)
