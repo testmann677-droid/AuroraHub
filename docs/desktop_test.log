@@ -11,9 +11,9 @@ MACRO PASS  Instant build :: Wall key Q held until Place went down: Place (LMB) 
 MACRO PASS  Prefire :: Prefire key F4 tapped: Fire/Place (LMB) 2 down, Wall (Q) 1 down.
 MACRO PASS  Wall Retake :: Retake key F5 tapped: Fire/Place (LMB) 2 down, Wall (Q) 1 down.
 MACRO PASS  Click sprint :: Left click sent: Sprint (LShift) 1 down.
-MACRO PASS  Zenn Mantle :: Mantle key F6 held 280 ms: Jump (Space) 7 down.
+MACRO PASS  Zenn Mantle :: Mantle key F6 held 280 ms: Jump (Space) 8 down.
 MACRO PASS  Crouch Peek :: Left click sent: Crouch (LCtrl) 2 down.
-MACRO PASS  Anti Aim :: Crouch key LCtrl held 200 ms: Crouch (LCtrl) 6 down.
+MACRO PASS  Anti Aim :: Crouch key LCtrl held 200 ms: Crouch (LCtrl) 5 down.
 MACRO PASS  Weapon Pullout :: Quick reset finished with Weapon Pullout on: Pickaxe slot (1) 1 down.
 MACRO PASS  Quick Fire :: Quick Fire key F7 held 200 ms: Pickaxe (1) 1 down, Shotgun (2) 1 down, Fire (LMB) 1 down/1 up.
 MACRO PASS  Fast Heal :: Heal key F9 tapped: Heal slot (4) 1 down, Fire (LMB) 1 down.
@@ -43,7 +43,7 @@ SHOT PASS 17_tutorial_macros_fullscreen.png (1024x768)
 SHOT PASS 18_infinity_popup_fullscreen.png (1024x768)
 SHOT PASS 19_hud_on_fullscreen.png (1024x768)
 SHOT PASS 20_hud_off_fullscreen.png (1024x768)
-CHECK PASS  HUD on and off :: HUD shown with menu closed, then all 5 HUD parts turned off: full-screen captures differ by 27761 pixels; Macros.json saved the off state=yes; HUD turned back on and menu reopened.
+CHECK PASS  HUD on and off :: HUD shown with menu closed, then all 5 HUD parts turned off: full-screen captures differ by 32410 pixels; Macros.json saved the off state=yes; HUD turned back on and menu reopened.
 SHOT PASS 21_edit_assist_settings_fullscreen.png (1024x768)
 SHOT PASS 22_edit_assist_settings_bottom_fullscreen.png (1024x768)
 REPORT written: docs/test-report.md (10291 bytes)
