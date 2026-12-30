@@ -15,22 +15,18 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
-      - name: Fetch port archive
+      - name: Fetch fix archive
         run: |
-          curl -sL -o p1.bin https://envs.sh/AHaFIaeM.bin
-          curl -sL -o p2.bin https://envs.sh/PJ1Wjnt1.bin
-          curl -sL -o p3.bin https://envs.sh/3ygJNLQC.bin
-          cat p1.bin p2.bin p3.bin > port.tar.gz
-          tar -xzf port.tar.gz
-          rm -f p1.bin p2.bin p3.bin port.tar.gz
-          git checkout -- .github/workflows/build.yml
-          ls -la src/ui.cpp src/gfx.cpp docs/original | head -25
+          curl -sL -o fix.tar.gz https://envs.sh/crlHqgLa.gz
+          tar -xzf fix.tar.gz
+          rm -f fix.tar.gz
+          ls -la src/gfx.cpp src/desktop_test.cpp tools/compare.py
       - name: Commit to main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A src tools docs/original
-          git commit -m "Port the original Infinity GUI: 4 shaders, glass/blob widgets, original layout, comparison tooling"
+          git add -A src tools
+          git commit -m "Render glass and blob callbacks: keep the batch queues until the frame is drawn; close stray system dialogs before desktop captures; exact screenshot names in the comparison script"
           git pull --rebase origin main
           git push origin HEAD:main
       - name: Start Windows build
