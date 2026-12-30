@@ -168,8 +168,25 @@ HWND find_overlay(HWND own) {
     return nullptr;
 }
 
+BOOL CALLBACK closeSysDialogProc(HWND h, LPARAM) {
+    if (!IsWindowVisible(h)) return TRUE;
+    wchar_t cls[64] = L"", title[160] = L"";
+    GetClassNameW(h, cls, 64);
+    GetWindowTextW(h, title, 160);
+    if (wcscmp(cls, L"#32770") == 0 && (wcsstr(title, L"System Properties") || wcsstr(title, L"paging file") || wcsstr(title, L"Virtual Memory"))) {
+        PostMessageW(h, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
+        PostMessageW(h, WM_CLOSE, 0, 0);
+    }
+    return TRUE;
+}
+
+void close_system_dialogs() {
+    EnumWindows(closeSysDialogProc, 0);
+}
+
 void dismiss_dialogs(HWND own) {
     if (!own) return;
+    close_system_dialogs();
     HWND ov = find_overlay(own);
     if (ov) {
         std::string before = describe_window(ov);

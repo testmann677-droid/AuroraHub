@@ -21,22 +21,22 @@ CARD = (104, 105, 920, 662)      # x0, y0, x1, y1 of the original menu card on 1
 THRESHOLD = 24                    # a pixel counts as different when any channel differs by more than this
 
 ROWS = [
-    # id, title, original reference, crop, rebuild candidates (first existing wins)
-    ("01_editing", "Editing", "orig_01_editing.png", "card", ["*_editing_fullscreen.png", "01_editing.png"]),
-    ("02_building", "Building", "orig_02_building.png", "card", ["*_building_fullscreen.png", "02_building.png"]),
-    ("03_movement", "Movement", "orig_03_movement.png", "card", ["*_movement_fullscreen.png", "03_movement.png"]),
-    ("04_utility", "Utility", "orig_04_utility.png", "card", ["*_utility_fullscreen.png", "04_utility.png"]),
-    ("05_aim", "Aim", "orig_05_aim.png", "card", ["*_aim_fullscreen.png", "05_aim.png"]),
-    ("06_keys", "Keys", "orig_06_keys.png", "card", ["*_keys_fullscreen.png", "06_keys.png"]),
-    ("07_colours", "Colours", "orig_colours.png", "card", ["*_colours_fullscreen.png", "07_colours.png"]),
-    ("08_profiles", "Profiles", "orig_profiles.png", "card", ["*_profiles_fullscreen.png", "08_profiles.png"]),
-    ("09_visuals", "Visuals over the game", "orig_visuals.png", "card", ["*_visuals_fullscreen.png", "09_visuals.png"]),
-    ("10_settings", "Settings", "orig_settings.png", "card", ["*_settings_fullscreen.png", "10_settings.png"]),
+    # id, title, original reference, crop, rebuild candidates (exact names, first existing wins)
+    ("01_editing", "Editing", "orig_01_editing.png", "card", ["01_editing_fullscreen.png", "01_editing.png"]),
+    ("02_building", "Building", "orig_02_building.png", "card", ["02_building_fullscreen.png", "02_building.png"]),
+    ("03_movement", "Movement", "orig_03_movement.png", "card", ["03_movement_fullscreen.png", "03_movement.png"]),
+    ("04_utility", "Utility", "orig_04_utility.png", "card", ["04_utility_fullscreen.png", "04_utility.png"]),
+    ("05_aim", "Aim", "orig_05_aim.png", "card", ["05_aim_fullscreen.png", "05_aim.png"]),
+    ("06_keys", "Keys", "orig_06_keys.png", "card", ["06_keys_fullscreen.png", "06_keys.png"]),
+    ("07_colours", "Colours", "orig_colours.png", "card", ["08_colours_fullscreen.png", "07_colours.png"]),
+    ("08_profiles", "Profiles", "orig_profiles.png", "card", ["07_profiles_fullscreen.png", "08_profiles.png"]),
+    ("09_visuals", "Visuals over the game", "orig_visuals.png", "card", ["11_visuals_fullscreen.png", "09_visuals.png"]),
+    ("10_settings", "Settings", "orig_settings.png", "card", ["13_settings_fullscreen.png", "10_settings.png"]),
     ("11_grid", "Grid overview", "orig_grid.png", "full", ["16_grid.png"]),
     ("12_detail", "Detail view (Drag edit)", "orig_detail.png", "card", ["15_detail_drag.png"]),
-    ("hud", "HUD", "orig_hud.png", "full", ["*_hud_on_fullscreen.png"]),
-    ("popup", "Popup (Infinity menu)", "orig_popup.png", "card", ["*_infinity_popup_fullscreen.png", "17_popup.png"]),
-    ("tutorial", "Tutorial", "orig_tutorial.png", "card", ["*_tutorial_welcome_fullscreen.png", "12_tutorial_welcome.png"]),
+    ("hud", "HUD", "orig_hud.png", "full", ["23_hud_on_fullscreen.png"]),
+    ("popup", "Popup (Infinity menu)", "orig_popup.png", "card", ["22_infinity_popup_fullscreen.png", "17_popup.png"]),
+    ("tutorial", "Tutorial", "orig_tutorial.png", "card", ["16_tutorial_welcome_fullscreen.png", "12_tutorial_welcome.png"]),
 ]
 
 

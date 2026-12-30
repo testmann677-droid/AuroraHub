@@ -772,8 +772,6 @@ void gfx_ui_frame_begin(Gfx* g, int w, int h) {
 void gfx_frame(Gfx* g, App& app, bool drawBackground, float bgLevel) {
     if (!g || !g->ctx || !g->rtv) return;
     if (g->w != g->fxW || g->h != g->fxH) make_targets(g, g->w, g->h);
-    g->glassQ.clear(); g->blobQ.clear(); g->cmdQ.clear();
-    g_pending.active = false;
 
     g->frameNo++;
 
@@ -799,6 +797,10 @@ void gfx_frame(Gfx* g, App& app, bool drawBackground, float bgLevel) {
 
     ImGui::Render();
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
+
+    // The glass / blob callbacks of this frame ran during RenderDrawData; the queues can be reused next frame.
+    g->glassQ.clear(); g->blobQ.clear(); g->cmdQ.clear();
+    g_pending.active = false;
 
     // Keep this frame as the blur source for the next frame (soft / sharp backdrop of the glass).
     if (g->prevTex && g->frameNo > 1) {
