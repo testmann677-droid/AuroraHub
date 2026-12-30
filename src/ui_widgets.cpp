@@ -258,6 +258,11 @@ bool w_dropdown(int id, ImVec2 pos, float w, float h, const std::vector<std::str
     rrect(dl, pos, pos + ImVec2(w, h), 9 * gU, A(T.white, hov || open ? 20 : 12), open ? T.accent : T.cardLine);
     int cur = *value;
     if (cur < 0 || cur >= (int)opts.size()) cur = 0;
+    if (open && !U->popupSet) {
+        U->popupSet = true; U->popupId = id;
+        U->popupPos = ImVec2(pos.x, pos.y + h + 4 * gU); U->popupW = w;
+        U->popupItems = opts; U->popupDest = value; U->popupCur = cur;
+    }
     std::string s = opts.empty() ? std::string() : opts[cur];
     float maxW = w - 40 * gU;
     if (txt_w(FnRegular(), 13.5f * gU, s) > maxW) {
@@ -283,6 +288,7 @@ bool w_dropdown(int id, ImVec2 pos, float w, float h, const std::vector<std::str
 void draw_dropdown_popup(UiFrame& f) {
     if (!f.popupSet || f.popupId < 0) return;
     App& app = *f.app;
+    if (ImGui::IsKeyPressed(ImGuiKey_Escape, false)) { app.openDropdown = -1; f.popupSet = false; return; }
     ImDrawList* dl = f.dl;
     int n = (int)f.popupItems.size();
     if (n <= 0) { app.openDropdown = -1; f.popupSet = false; return; }
