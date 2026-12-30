@@ -17,16 +17,16 @@ jobs:
           fetch-depth: 0
       - name: Fetch fix archive
         run: |
-          curl -sL -o fix.tar.gz https://envs.sh/2T65iOwG.gz
+          curl -sL -o fix.tar.gz https://envs.sh/aLn9uz9y.gz
           tar -xzf fix.tar.gz
           rm -f fix.tar.gz
-          ls -la src/ui.cpp src/ui_more.cpp src/ui_widgets.cpp src/desktop_test.cpp tools/compare.py
+          ls -la src/ui.cpp src/app.h src/gfx.cpp src/desktop_test.cpp src/desktop_test_macros.cpp
       - name: Commit to main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A src tools
-          git commit -m "Match the original layout metrics: 60 px rows, opaque dark glass and liquid panels, 35 px keys, original popup geometry, grid overview columns, opaque dialogs cleanup"
+          git commit -m "Match original grid layout, keys hint and legend, make desktop test waits robust"
           git pull --rebase origin main
           git push origin HEAD:main
       - name: Start Windows build
