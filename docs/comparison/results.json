@@ -1,0 +1,152 @@
+[
+  {
+    "id": "01_editing",
+    "title": "Editing",
+    "original": "docs/original\\orig_01_editing.png",
+    "rebuild": "docs/screenshots\\01_editing_fullscreen.png",
+    "mismatch_pct": 10.91,
+    "mean_abs_diff": 10.66,
+    "width": 816,
+    "height": 557
+  },
+  {
+    "id": "02_building",
+    "title": "Building",
+    "original": "docs/original\\orig_02_building.png",
+    "rebuild": "docs/screenshots\\02_building_fullscreen.png",
+    "mismatch_pct": 6.67,
+    "mean_abs_diff": 7.14,
+    "width": 816,
+    "height": 557
+  },
+  {
+    "id": "03_movement",
+    "title": "Movement",
+    "original": "docs/original\\orig_03_movement.png",
+    "rebuild": "docs/screenshots\\03_movement_fullscreen.png",
+    "mismatch_pct": 7.89,
+    "mean_abs_diff": 8.14,
+    "width": 816,
+    "height": 557
+  },
+  {
+    "id": "04_utility",
+    "title": "Utility",
+    "original": "docs/original\\orig_04_utility.png",
+    "rebuild": "docs/screenshots\\04_utility_fullscreen.png",
+    "mismatch_pct": 9.28,
+    "mean_abs_diff": 9.25,
+    "width": 816,
+    "height": 557
+  },
+  {
+    "id": "05_aim",
+    "title": "Aim",
+    "original": "docs/original\\orig_05_aim.png",
+    "rebuild": "docs/screenshots\\05_aim_fullscreen.png",
+    "mismatch_pct": 10.12,
+    "mean_abs_diff": 9.33,
+    "width": 816,
+    "height": 557
+  },
+  {
+    "id": "06_keys",
+    "title": "Keys",
+    "original": "docs/original\\orig_06_keys.png",
+    "rebuild": "docs/screenshots\\06_keys_fullscreen.png",
+    "mismatch_pct": 28.7,
+    "mean_abs_diff": 22.77,
+    "width": 816,
+    "height": 557
+  },
+  {
+    "id": "07_colours",
+    "title": "Colours",
+    "original": "docs/original\\orig_colours.png",
+    "rebuild": "docs/screenshots\\08_colours_fullscreen.png",
+    "mismatch_pct": 14.28,
+    "mean_abs_diff": 16.25,
+    "width": 816,
+    "height": 557
+  },
+  {
+    "id": "08_profiles",
+    "title": "Profiles",
+    "original": "docs/original\\orig_profiles.png",
+    "rebuild": "docs/screenshots\\07_profiles_fullscreen.png",
+    "mismatch_pct": 11.67,
+    "mean_abs_diff": 13.39,
+    "width": 816,
+    "height": 557
+  },
+  {
+    "id": "09_visuals",
+    "title": "Visuals over the game",
+    "original": "docs/original\\orig_visuals.png",
+    "rebuild": "docs/screenshots\\11_visuals_fullscreen.png",
+    "mismatch_pct": 27.43,
+    "mean_abs_diff": 25.55,
+    "width": 816,
+    "height": 557
+  },
+  {
+    "id": "10_settings",
+    "title": "Settings",
+    "original": "docs/original\\orig_settings.png",
+    "rebuild": "docs/screenshots\\13_settings_fullscreen.png",
+    "mismatch_pct": 9.43,
+    "mean_abs_diff": 12.11,
+    "width": 816,
+    "height": 557
+  },
+  {
+    "id": "11_grid",
+    "title": "Grid overview",
+    "original": "docs/original\\orig_grid.png",
+    "rebuild": "docs/screenshots\\16_grid.png",
+    "mismatch_pct": 10.1,
+    "mean_abs_diff": 9.16,
+    "width": 1024,
+    "height": 768
+  },
+  {
+    "id": "12_detail",
+    "title": "Detail view (Drag edit)",
+    "original": "docs/original\\orig_detail.png",
+    "rebuild": "docs/screenshots\\15_detail_drag.png",
+    "mismatch_pct": 16.89,
+    "mean_abs_diff": 17.33,
+    "width": 816,
+    "height": 557
+  },
+  {
+    "id": "hud",
+    "title": "HUD",
+    "original": "docs/original\\orig_hud.png",
+    "rebuild": "docs/screenshots\\23_hud_on_fullscreen.png",
+    "mismatch_pct": 7.05,
+    "mean_abs_diff": 3.43,
+    "width": 1024,
+    "height": 768
+  },
+  {
+    "id": "popup",
+    "title": "Popup (Infinity menu)",
+    "original": "docs/original\\orig_popup.png",
+    "rebuild": "docs/screenshots\\22_infinity_popup_fullscreen.png",
+    "mismatch_pct": 12.33,
+    "mean_abs_diff": 14.77,
+    "width": 816,
+    "height": 557
+  },
+  {
+    "id": "tutorial",
+    "title": "Tutorial",
+    "original": "docs/original\\orig_tutorial.png",
+    "rebuild": "docs/screenshots\\16_tutorial_welcome_fullscreen.png",
+    "mismatch_pct": 9.36,
+    "mean_abs_diff": 17.6,
+    "width": 816,
+    "height": 557
+  }
+]
