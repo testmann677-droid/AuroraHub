@@ -142,11 +142,16 @@ void start_shot_wall(Engine& e, const char* id, int kind, double now) {
     int shots = std::max(1, (int)f.val("shots"));
     double delay = f.val("delay");
     Job& j = add_job(e, fi, kind, now);
+    const double TAP = 30.0, GAP = 14.0;
     double t = 0;
-    for (int i = 0; i < shots; ++i) { press(j, t, a->binds[B_Fire], 14); t += 30; }
-    t = t - 30 + delay;
-    press(j, t, a->binds[B_Wall], 16);
-    press(j, t + 20, a->binds[B_Place], 18);
+    for (int i = 0; i < shots; ++i) { press(j, t, a->binds[B_Fire], TAP); t += TAP + GAP; }
+    t -= GAP;
+    if (kind == JK_RETAKE) {
+        t += GAP; press(j, t, a->binds[B_Wall], TAP); t += TAP + delay;
+    } else {
+        t += delay; press(j, t, a->binds[B_Wall], TAP); t += TAP + GAP;
+    }
+    press(j, t, a->binds[B_Place], TAP);
 }
 
 void start_quickfire(Engine& e, double now, int holdBind) {
@@ -198,7 +203,7 @@ void start_pickup(Engine& e, double now, int holdBind) {
 void start_antiaim(Engine& e, double now) {
     int fi = fidx(e, "antiaim");
     if (fi < 0) return;
-    for (auto& j : e.jobs) if (j.active && j.kind == JK_MANTLE && j.feat == fi) return;
+    for (auto& j : e.jobs) if (j.active && j.kind == JK_MANTLE && j.feat == fi) return; // reuse kind for a simple loop
     double d = std::max(25.0, (double)e.app->feats[fi].val("delay"));
     Job& j = add_job(e, fi, JK_MANTLE, now + 1, d, B_Crouch);
     press(j, 0, e.app->binds[B_Crouch], 12);
@@ -214,8 +219,8 @@ void start_combo(Engine& e, double now, int holdBind, int comboIdx) {
     bool whileHeld = f.val("repeat") < 0.5f;
     double lastT = 0;
     for (const auto& ev : a->combo) lastT = std::max(lastT, (double)ev.t * k);
-    double loop = whileHeld ? lastT + f.val("pause") + 30.0 : 0;
-    Job& j = add_job(e, fi, JK_COMBO, now, loop, holdBind);
+    double loop = lastT + std::max(0.0, (double)f.val("pause")) + 30.0;
+    Job& j = add_job(e, fi, JK_COMBO, now, loop, whileHeld ? holdBind : -2);
     for (const auto& ev : a->combo) step(j, ev.t * k, ev.down ? 0 : 1, ev.code);
 }
 
@@ -257,7 +262,7 @@ void drag_start(Engine& e, double now) {
                (f.val("shootAfter") > 0.5f ? 4 : 0) | (f.val("sprintAfter") > 0.5f ? 8 : 0);
     if (d.extras & 1) {
         Job& j = add_job(e, fi, 0, now);
-        press(j, 0, a->binds[B_Reset], 8);
+        press(j, 0, a->binds[B_Reset], 12);
     }
 }
 
@@ -392,7 +397,7 @@ void engine_key(Engine& e, int code, bool d, double now) {
         // ---- per-feature triggers
         bool dragOn = false, singleOn = false, dblOn = false, simpleOn = false;
         int fi;
-        if ((fi = fidx(e, "drag")) >= 0 && a->feats[fi].on && code == a->binds[B_Edit]) dragOn = !e.drag.active;
+        if ((fi = fidx(e, "drag")) >= 0 && a->feats[fi].on && code == a->binds[B_Edit] && a->binds[B_Edit] != 0) dragOn = !e.drag.active;
         if (!dragOn && (fi = fidx(e, "single")) >= 0 && a->feats[fi].on) {
             int k = a->binds[B_SingleKey]; if (k == 0) k = a->binds[B_Edit];
             if (k == code && (a->binds[B_SingleKey] != 0 || !a->feats[fidx(e, "drag")].on)) singleOn = true;
@@ -417,13 +422,13 @@ void engine_key(Engine& e, int code, bool d, double now) {
                 bool already = false; for (auto& j : e.jobs) if (j.active && j.kind == JK_SIMPLE) already = true;
                 if (!already) start_simple(e, now, hb);
             }
-            if ((fi = fidx(e, "quickreset")) >= 0 && a->feats[fi].on && code == a->binds[B_QuickResetKey] && !e.drag.active) start_quickreset(e, now);
-            if ((fi = fidx(e, "prefire")) >= 0 && a->feats[fi].on && code == a->binds[B_PrefireKey]) start_shot_wall(e, "prefire", JK_PREFIRE, now);
-            if ((fi = fidx(e, "retake")) >= 0 && a->feats[fi].on && code == a->binds[B_RetakeKey]) start_shot_wall(e, "retake", JK_RETAKE, now);
-            if ((fi = fidx(e, "mantle")) >= 0 && a->feats[fi].on && code == a->binds[B_MantleKey]) start_mantle(e, now, B_MantleKey);
+            if ((fi = fidx(e, "quickreset")) >= 0 && a->feats[fi].on && code == a->binds[B_QuickResetKey] && !e.drag.active && a->binds[B_QuickResetKey] != 0) start_quickreset(e, now);
+            if ((fi = fidx(e, "prefire")) >= 0 && a->feats[fi].on && code == a->binds[B_PrefireKey] && a->binds[B_PrefireKey] != 0) start_shot_wall(e, "prefire", JK_PREFIRE, now);
+            if ((fi = fidx(e, "retake")) >= 0 && a->feats[fi].on && code == a->binds[B_RetakeKey] && a->binds[B_RetakeKey] != 0) start_shot_wall(e, "retake", JK_RETAKE, now);
+            if ((fi = fidx(e, "mantle")) >= 0 && a->feats[fi].on && code == a->binds[B_MantleKey] && a->binds[B_MantleKey] != 0) start_mantle(e, now, B_MantleKey);
             if ((fi = fidx(e, "pickup")) >= 0 && a->feats[fi].on && code == a->binds[B_PickupKey] && code != 0) start_pickup(e, now, B_PickupKey);
-            if ((fi = fidx(e, "fastheal")) >= 0 && a->feats[fi].on && code == a->binds[B_HealKey]) start_fastheal(e, now);
-            if ((fi = fidx(e, "quickfire")) >= 0 && a->feats[fi].on && code == a->binds[B_QuickFireKey]) {
+            if ((fi = fidx(e, "fastheal")) >= 0 && a->feats[fi].on && code == a->binds[B_HealKey] && a->binds[B_HealKey] != 0) start_fastheal(e, now);
+            if ((fi = fidx(e, "quickfire")) >= 0 && a->feats[fi].on && code == a->binds[B_QuickFireKey] && a->binds[B_QuickFireKey] != 0) {
                 bool already = false; for (auto& j : e.jobs) if (j.active && j.kind == JK_QF) already = true;
                 if (!already) start_quickfire(e, now, B_QuickFireKey);
             }
@@ -489,16 +494,22 @@ void engine_tick(Engine& e, double now) {
             if (s.act == 0) down(e, s.code); else up(e, s.code);
         }
         if (j.next >= j.steps.size()) {
-            bool loop = j.loop > 0 && j.holdBind >= 0 && e.trigDown[j.holdBind] && still_on(e, j.feat);
+            bool loop = false;
+            if (j.loop > 0 && still_on(e, j.feat)) {
+                if (j.holdBind == -2) loop = true;
+                else if (j.holdBind >= 0) loop = e.trigDown[j.holdBind];
+            }
             if (loop) {
                 j.next = 0;
-                j.start = std::max(now, j.start + j.loop);
-                if (j.start > now + 1) j.start = now;
+                j.start = j.start + j.loop;
+                if (j.start < now) j.start = now;
             } else {
                 j.active = false;
-                int kind = j.kind;
+                int kind = j.kind, f = j.feat;
                 if (kind == JK_SINGLE || kind == JK_QR || kind == JK_DOUBLE) {
                     if (!(kind == JK_DOUBLE && e.trigDown[B_DoubleKey])) schedule_pullout(e, now + 30);
+                } else if (kind == JK_PULLOUT) {
+                    (void)f;
                 }
             }
         }
@@ -547,6 +558,7 @@ void sound_build() {
         double v = std::sin(2.0 * 3.14159265358979 * f * t) + 0.25 * std::sin(4.0 * 3.14159265358979 * f * t);
         pcm[i] = (short)(std::max(-1.0, std::min(1.0, v * 0.32 * env)) * 32767.0);
     }
+    // WAV header + PCM
     auto put32 = [](std::vector<unsigned char>& b, unsigned v) { for (int i = 0; i < 4; ++i) b.push_back((v >> (8 * i)) & 0xFF); };
     auto put16 = [](std::vector<unsigned char>& b, unsigned v) { b.push_back(v & 0xFF); b.push_back((v >> 8) & 0xFF); };
     std::vector<unsigned char> w;
