@@ -6,7 +6,6 @@ on:
 permissions:
   contents: write
   actions: write
-  workflows: write
 
 jobs:
   apply:
@@ -24,12 +23,13 @@ jobs:
           cat p1.bin p2.bin p3.bin > port.tar.gz
           tar -xzf port.tar.gz
           rm -f p1.bin p2.bin p3.bin port.tar.gz
+          git checkout -- .github/workflows/build.yml
           ls -la src/ui.cpp src/gfx.cpp docs/original | head -25
       - name: Commit to main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A src tools .github/workflows/build.yml docs/original
+          git add -A src tools docs/original
           git commit -m "Port the original Infinity GUI: 4 shaders, glass/blob widgets, original layout, comparison tooling"
           git pull --rebase origin main
           git push origin HEAD:main
