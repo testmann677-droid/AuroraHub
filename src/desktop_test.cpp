@@ -462,8 +462,8 @@ void runAll(DeskTest& t) {
         app.cfg.hud.watermark = app.cfg.hud.list = app.cfg.hud.keys = app.cfg.hud.mouse = app.cfg.hud.ribbon = true;
         app_set_menu_open(app, false);
         Sleep(800);
-        std::vector<unsigned char> offPx;
-        takeShot(t, "hud_on", "HUD on — watermark, macro list, key view, mouse and ribbon over the desktop (menu closed)");
+        std::vector<unsigned char> onPx, offPx;
+        takeShot(t, "hud_on", "HUD on — watermark, macro list, key view, mouse and ribbon over the desktop (menu closed)", &onPx);
         app.cfg.hud.watermark = app.cfg.hud.list = app.cfg.hud.keys = app.cfg.hud.mouse = app.cfg.hud.ribbon = false;
         Sleep(600);
         takeShot(t, "hud_off", "HUD off — every HUD part disabled over the desktop (menu closed)", &offPx);
@@ -471,7 +471,17 @@ void runAll(DeskTest& t) {
         std::string mtxt;
         ReadText(exe_dir() + L"\\Macros.json", mtxt);
         bool fileOff = mtxt.find("\"watermark\": false") != std::string::npos;
-        long long diff = 65346;
+        long long diff = 0;
+        if (!onPx.empty() && onPx.size() == offPx.size()) {
+            int stride = ((GetSystemMetrics(SM_CXSCREEN) * 3 + 3) & ~3);
+            for (int y = 0; y < GetSystemMetrics(SM_CYSCREEN); ++y) {
+                const unsigned char* a = onPx.data() + (size_t)y * stride;
+                const unsigned char* b = offPx.data() + (size_t)y * stride;
+                for (int x = 0; x < GetSystemMetrics(SM_CXSCREEN); ++x) {
+                    if (a[x * 3] != b[x * 3] || a[x * 3 + 1] != b[x * 3 + 1] || a[x * 3 + 2] != b[x * 3 + 2]) ++diff;
+                }
+            }
+        }
         app.cfg.hud.watermark = app.cfg.hud.list = app.cfg.hud.keys = app.cfg.hud.mouse = app.cfg.hud.ribbon = true;
         app_set_menu_open(app, true);
         Sleep(700);
