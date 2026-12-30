@@ -1,5 +1,6 @@
 // Infinity — entry point, window, main loop. Window class "InfiniteMacro", title "Infinity".
 #include "app.h"
+#include "desktop_test.h"
 #include "imgui.h"
 #include "imgui_impl_win32.h"
 #include <windowsx.h>
@@ -11,6 +12,10 @@
 #include <cstdio>
 
 static App g_app;
+
+static bool g_lightPump = false;
+void desk_set_light_pump(bool on) { g_lightPump = on; }
+bool desk_light_pump() { return g_lightPump; }
 
 void app_begin_capture(App& app, int bindIdx) {
     app.capturing = bindIdx;
@@ -186,7 +191,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int) {
     HWND hwnd = CreateWindowExW(WS_EX_APPWINDOW | WS_EX_NOREDIRECTIONBITMAP, L"InfiniteMacro", L"Infinity",
                                 WS_POPUP | WS_THICKFRAME, x, y, w, h, nullptr, nullptr, hInst, nullptr);
     if (!hwnd) {
-        MessageBoxW(hwnd, L"Could not create the window.", L"Infinity", MB_ICONERROR);
+        MessageBoxW(nullptr, L"Could not create the window.", L"Infinity", MB_ICONERROR);
         return 1;
     }
     app.hwnd = hwnd;
@@ -227,6 +232,12 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int) {
             DispatchMessageW(&msg);
         }
         if (quit) break;
+        // Real-desktop test: while test input is injected, do not draw the HUD so hook callbacks are answered at once.
+        // The first time the menu opens again (screenshots), normal drawing resumes.
+        if (desktopTest && g_lightPump) {
+            if (app.menuOpen) g_lightPump = false;
+            else { Sleep(2); continue; }
+        }
         RECT rc; GetClientRect(hwnd, &rc);
         int cw = rc.right - rc.left, ch = rc.bottom - rc.top;
         if (cw <= 0 || ch <= 0) { Sleep(8); continue; }
