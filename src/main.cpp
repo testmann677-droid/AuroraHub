@@ -33,7 +33,7 @@ void app_apply_hud_window(App& app) {
         int w = app.cfg.winW > 0 ? app.cfg.winW : 1280;
         int h = app.cfg.winH > 0 ? app.cfg.winH : 820;
         int x = app.cfg.winX >= 0 ? (int)app.cfg.winX : (GetSystemMetrics(SM_CXSCREEN) - w) / 2;
-        int y = app.cfg.winY >= 0 ? (int)app.cfg.winY : (GetSystemMetrics(SM_CXSCREEN) - h) / 2;
+        int y = app.cfg.winY >= 0 ? (int)app.cfg.winY : (GetSystemMetrics(SM_CYSCREEN) - h) / 2;
         SetWindowPos(hwnd, HWND_NOTOPMOST, x, y, w, h, SWP_SHOWWINDOW);
         SetForegroundWindow(hwnd);
         SetFocus(hwnd);
