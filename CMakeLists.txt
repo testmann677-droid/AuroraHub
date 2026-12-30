@@ -19,7 +19,7 @@ else()
 endif()
 
 include(FetchContent)
-# Dear ImGui - same version as the original app (1.93.2 WIP, pin 34e18a4).
+# Dear ImGui — same version as the original app (1.93.2 WIP, pin 34e18a4).
 FetchContent_Declare(imgui
     GIT_REPOSITORY https://github.com/ocornut/imgui.git
     GIT_TAG 34e18a4b854a19f7fe8bb4e1185d3e332ab0950f
@@ -42,6 +42,9 @@ endif()
 add_executable(Infinity WIN32
     src/main.cpp
     src/ui.cpp
+    src/ui_widgets.cpp
+    src/ui_root.cpp
+    src/ui_more.cpp
     src/ui_pages.cpp
     src/hud.cpp
     src/gfx.cpp
