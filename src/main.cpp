@@ -33,7 +33,8 @@ void app_apply_hud_window(App& app) {
         int w = app.cfg.winW > 0 ? app.cfg.winW : 1280;
         int h = app.cfg.winH > 0 ? app.cfg.winH : 820;
         int x = app.cfg.winX >= 0 ? (int)app.cfg.winX : (GetSystemMetrics(SM_CXSCREEN) - w) / 2;
-        int y = app.cfg.winY >= 0 ? (int)app.cfg.winY : (GetSystemMetrics(SM_CYSCREEN) - h) / 2;
+        int sh = GetSystemMetrics(SM_CYSCREEN);
+        int y = app.cfg.winY >= 0 ? (int)app.cfg.winY : (sh - h) / 2;
         SetWindowPos(hwnd, HWND_NOTOPMOST, x, y, w, h, SWP_SHOWWINDOW);
         SetForegroundWindow(hwnd);
         SetFocus(hwnd);
@@ -186,7 +187,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int) {
     HWND hwnd = CreateWindowExW(WS_EX_APPWINDOW | WS_EX_NOREDIRECTIONBITMAP, L"InfiniteMacro", L"Infinity",
                                 WS_POPUP | WS_THICKFRAME, x, y, w, h, nullptr, nullptr, hInst, nullptr);
     if (!hwnd) {
-        MessageBoxW(nullptr, L"Could not create the window.", L"Infinity", MB_ICONERROR);
+        MessageBoxW(hwnd, L"Could not create the window.", L"Infinity", MB_ICONERROR);
         return 1;
     }
     app.hwnd = hwnd;
