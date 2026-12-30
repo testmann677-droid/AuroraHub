@@ -136,44 +136,71 @@ std::string describe_window(HWND h) {
                   r.left, r.top, r.right, r.bottom, IsWindowVisible(h) ? 1 : 0);
 }
 
-std::string probe_windows(HWND own) {
-    std::string diag;
-    HWND fg = GetForegroundWindow();
-    diag += " fg=" + describe_window(fg);
-    int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN);
-    const POINT pts[4] = { { sw / 2, sh / 2 }, { sw / 2, sh / 3 }, { sw / 3, sh / 2 }, { sw / 2, sh / 4 } };
-    for (int i = 0; i < 4; ++i) {
+std::string g_winDiag;
+
+HWND find_overlay(HWND own) {
+    if (!own) return nullptr;
+    RECT r{};
+    if (!GetWindowRect(own, &r)) return nullptr;
+    const POINT pts[5] = {
+        { (r.left + r.right) / 2, (r.top + r.bottom) / 2 },
+        { (r.left + r.right) / 2, r.top + 80 },
+        { (r.left + r.right) / 2, r.top + 160 },
+        { r.left + 60, (r.top + r.bottom) / 2 },
+        { r.right - 60, (r.top + r.bottom) / 2 },
+    };
+    DWORD myPid = GetCurrentProcessId();
+    for (int i = 0; i < 5; ++i) {
         HWND h = WindowFromPoint(pts[i]);
-        HWND root = h ? GetAncestor(h, GA_ROOT) : nullptr;
-        diag += dt_fmt(" p%d=%ls", i, describe_window(root ? root : h).c_str());
-    }
-    struct Ctx { HWND own; std::string* d; int n; } ctx{ own, &diag, 0 };
-    EnumWindows([](HWND h, LPARAM lp) -> BOOL {
-        Ctx* c = (Ctx*)lp;
-        if (!IsWindowVisible(h) || h == c->own || c->n >= 24) return TRUE;
+        if (!h) continue;
+        HWND root = GetAncestor(h, GA_ROOT);
+        if (!root) root = h;
+        if (root == own) continue;
         DWORD pid = 0;
-        GetWindowThreadProcessId(h, &pid);
-        if (pid == GetCurrentProcessId() || pid == 0) return TRUE;
+        GetWindowThreadProcessId(root, &pid);
+        if (pid == myPid || pid == 0) continue;
         wchar_t cls[128] = L"";
-        GetClassNameW(h, cls, 128);
-        if (is_desktop_class(cls)) return TRUE;
-        RECT r{};
-        GetWindowRect(h, &r);
-        if ((r.right - r.left) * (r.bottom - r.top) < 40000) return TRUE;
-        *c->d += " w=" + describe_window(h);
-        ++c->n;
-        return TRUE;
-    }, (LPARAM)&ctx);
-    return diag;
+        GetClassNameW(root, cls, 128);
+        if (is_desktop_class(cls)) continue;
+        if (!IsWindowVisible(root)) continue;
+        return root;
+    }
+    return nullptr;
 }
 
 void dismiss_dialogs(HWND own) {
-    if (own) SetForegroundWindow(own);
+    if (!own) return;
+    HWND ov = find_overlay(own);
+    if (ov) {
+        std::string before = describe_window(ov);
+        POINT old{};
+        GetCursorPos(&old);
+        int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN);
+        SetCursorPos(sw - 8, sh / 2); // free desktop wallpaper, right of the app window
+        Sleep(40);
+        INPUT mi[2]{};
+        mi[0].type = INPUT_MOUSE; mi[0].mi.dwFlags = MOUSEEVENTF_LEFTDOWN; mi[0].mi.dwExtraInfo = kTestTag;
+        mi[1] = mi[0]; mi[1].mi.dwFlags = MOUSEEVENTF_LEFTUP;
+        SendInput(2, mi, sizeof(INPUT));
+        Sleep(350);
+        SetCursorPos(old.x, old.y);
+        Sleep(60);
+        HWND after = find_overlay(own);
+        if (after == ov) {
+            // Non-blocking fallbacks: hide the stray window, move it off-screen, or raise our own window.
+            ShowWindowAsync(ov, SW_HIDE);
+            SetWindowPos(ov, nullptr, sw + 64, 0, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS);
+            Sleep(200);
+            SetWindowPos(own, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        }
+        g_winDiag = "OUTSIDE CLICK for stray overlay " + before + (after == ov ? " (still there, hide fallback)" : " (dismissed)");
+    }
+    SetForegroundWindow(own);
 }
 
 bool takeShot(DeskTest& t, const std::string& label, const std::string& desc, std::vector<unsigned char>* rgb = nullptr) {
     if (t.app && t.app->hwnd) dismiss_dialogs(t.app->hwnd);
-    if (t.shotNo == 0 && t.app && t.app->hwnd) t.out("WINDOWS" + probe_windows(t.app->hwnd));
+    if (!g_winDiag.empty()) { t.out(g_winDiag); g_winDiag.clear(); }
     Sleep(380);
     char name[220];
     snprintf(name, sizeof(name), "%02d_%s_fullscreen.png", ++t.shotNo, label.c_str());
@@ -386,6 +413,7 @@ void runAll(DeskTest& t) {
     if (app.hwnd) GetWindowRect(app.hwnd, &wr);
     t.out(dt_fmt("Window visible=%d rect=(%ld,%ld)-(%ld,%ld)", app.hwnd && IsWindowVisible(app.hwnd) ? 1 : 0, wr.left, wr.top, wr.right, wr.bottom));
 
+    // Clear any shell flyout that may have opened before the test.
     if (app.hwnd) dismiss_dialogs(app.hwnd);
     Sleep(200);
 
