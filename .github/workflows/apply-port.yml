@@ -17,7 +17,7 @@ jobs:
           fetch-depth: 0
       - name: Fetch fix archive
         run: |
-          curl -sL -o fix.tar.gz https://envs.sh/Fb1yOI6W.gz
+          curl -sL -o fix.tar.gz https://envs.sh/Duc8mWT4.gz
           tar -xzf fix.tar.gz
           rm -f fix.tar.gz
           ls -la src/ui.cpp
@@ -26,7 +26,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A src tools
-          git commit -m "Grid overview: original backdrop gradient behind the cards"
+          git commit -m "Round A: original typography, rows, toggles, header, keys page, popup, locked footer state"
           git pull --rebase origin main
           git push origin HEAD:main
       - name: Start Windows build
