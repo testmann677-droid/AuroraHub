@@ -1,13 +1,12 @@
 name: Apply GUI port
 
 on:
-  push:
-    branches: [ apply-port ]
   workflow_dispatch:
 
 permissions:
   contents: write
   actions: write
+  workflows: write
 
 jobs:
   apply:
@@ -32,6 +31,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A src tools .github/workflows/build.yml docs/original
           git commit -m "Port the original Infinity GUI: 4 shaders, glass/blob widgets, original layout, comparison tooling"
+          git pull --rebase origin main
           git push origin HEAD:main
       - name: Start Windows build
         env:
