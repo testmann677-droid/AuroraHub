@@ -178,7 +178,6 @@ void desk_macro_tests(DeskTest& t) {
     pauseEngine(t);
 
     // ---- Editing ----------------------------------------------------------
-
     {
         prep(t, "drag");
         desk_key(0x2E, true); Sleep(70); desk_key(0x2E, false); Sleep(140);
@@ -262,7 +261,7 @@ void desk_macro_tests(DeskTest& t) {
                     ((st1.lastOutDx > 0) == (st1.lastInDx > 0)) && st1.lastScalePct == 135 && away == 0 && after == 0;
         std::string tr = desk_trace_summary();
         t.macro(titleOf(app, "assist"), pass,
-            dt_fmt("Drag edit key C held over a blue 96x96 test tile at (%d,%d): tile finder saw %d tile(s); 3 real moves of -8,0 px toward the tile gave %d scaled mouse moves, last %d,%d -> %d,%d px (scale %d %%, boost 35 %%%); 2 moves away and 1 after release gave %d and %d scaled moves. Output trace: %s",
+            dt_fmt("Drag edit key C held over a blue 96x96 test tile at (%d,%d): tile finder saw %d tile(s); 3 real moves of -8,0 px toward the tile gave %d scaled mouse moves, last %d,%d -> %d,%d px (scale %d %%, boost 35 %%); 2 moves away and 1 after release gave %d and %d scaled moves. Output trace: %s",
                    tileX, tileY, st0.tilesSeen, toward, st1.lastInDx, st1.lastInDy, st1.lastOutDx, st1.lastOutDy, st1.lastScalePct, away, after, tr.c_str()));
     }
 
