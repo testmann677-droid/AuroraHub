@@ -45,29 +45,43 @@ jobs:
           using System.Text;
           public class OrigNative {
             [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L,T,R,B; }
+            [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X,Y; }
             [StructLayout(LayoutKind.Sequential)] public struct KEYBDINPUT { public ushort wVk; public ushort wScan; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
-            [StructLayout(LayoutKind.Explicit)] public struct INPUT { [FieldOffset(0)] public uint type; [FieldOffset(8)] public KEYBDINPUT ki; }
+            [StructLayout(LayoutKind.Sequential)] public struct MOUSEINPUT { public int dx, dy; public uint mouseData, dwFlags, time; public IntPtr dwExtraInfo; }
+            [StructLayout(LayoutKind.Explicit)] public struct INPUT { [FieldOffset(0)] public uint type; [FieldOffset(8)] public KEYBDINPUT ki; [FieldOffset(8)] public MOUSEINPUT mi; }
             [DllImport("user32.dll", SetLastError=true)] public static extern uint SendInput(uint n, INPUT[] inputs, int size);
             [DllImport("user32.dll", CharSet=CharSet.Unicode, SetLastError=true)] public static extern IntPtr FindWindowW(string cls, IntPtr title);
             [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
-            [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
             [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
             [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
             [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassNameW(IntPtr h, StringBuilder sb, int n);
-            [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
-            [DllImport("user32.dll")] public static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extra);
+            [DllImport("user32.dll")] public static extern IntPtr WindowFromPoint(POINT p);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+            [DllImport("user32.dll")] public static extern IntPtr GetWindowLongPtrW(IntPtr h, int idx);
+            [DllImport("user32.dll")] public static extern IntPtr SendMessageW(IntPtr h, uint msg, IntPtr w, IntPtr l);
+            [DllImport("user32.dll")] public static extern bool PostMessageW(IntPtr h, uint msg, IntPtr w, IntPtr l);
             public static void Key(ushort scan, bool ext, bool up) {
               INPUT[] a = new INPUT[1]; a[0].type = 1; a[0].ki.wScan = scan; a[0].ki.dwFlags = 0x0008u | (ext ? 0x0001u : 0u) | (up ? 0x0002u : 0u);
               SendInput(1, a, Marshal.SizeOf(typeof(INPUT)));
             }
-            public static void Click(int x, int y) {
-              SetCursorPos(x, y);
-              System.Threading.Thread.Sleep(120);
-              mouse_event(2, 0, 0, 0, UIntPtr.Zero);
-              System.Threading.Thread.Sleep(80);
-              mouse_event(4, 0, 0, 0, UIntPtr.Zero);
+            public static void ClickAbs(int x, int y, int sw, int sh) {
+              INPUT[] a = new INPUT[1];
+              a[0].type = 0; a[0].mi.dx = x * 65535 / (sw - 1); a[0].mi.dy = y * 65535 / (sh - 1); a[0].mi.dwFlags = 0x8001u;
+              SendInput(1, a, Marshal.SizeOf(typeof(INPUT)));
+              System.Threading.Thread.Sleep(150);
+              a[0].mi.dx = 0; a[0].mi.dy = 0; a[0].mi.dwFlags = 0x0002u; SendInput(1, a, Marshal.SizeOf(typeof(INPUT)));
+              System.Threading.Thread.Sleep(90);
+              a[0].mi.dwFlags = 0x0004u; SendInput(1, a, Marshal.SizeOf(typeof(INPUT)));
             }
-            public static void Move(int x, int y) { SetCursorPos(x, y); }
+            public static void PostClick(IntPtr h, int x, int y) {
+              IntPtr lp = (IntPtr)((y << 16) | (x & 0xffff));
+              PostMessageW(h, 0x0200, IntPtr.Zero, lp);
+              System.Threading.Thread.Sleep(60);
+              PostMessageW(h, 0x0201, (IntPtr)1, lp);
+              System.Threading.Thread.Sleep(80);
+              PostMessageW(h, 0x0202, IntPtr.Zero, lp);
+            }
+            public static string Cls(IntPtr h) { StringBuilder sb = new StringBuilder(256); GetClassNameW(h, sb, 256); return sb.ToString(); }
           }
           "@
           function Save-Shot($name, $rect) {
@@ -90,27 +104,24 @@ jobs:
           $h = [OrigNative]::FindWindowW("InfiniteMacro", [IntPtr]::Zero)
           $r = New-Object OrigNative+RECT
           [void][OrigNative]::GetWindowRect($h, [ref]$r)
-          $c = New-Object OrigNative+RECT
-          [void][OrigNative]::GetClientRect($h, [ref]$c)
-          $log += "hwnd=$h visible=$([OrigNative]::IsWindowVisible($h)) window=$($r.L),$($r.T),$($r.R),$($r.B) client=$($c.R)x$($c.B)"
-          Save-Shot "01_modal.png" $full
-          [OrigNative]::Click(683, 260)
+          $log += "hwnd=$h class=$([OrigNative]::Cls($h)) visible=$([OrigNative]::IsWindowVisible($h)) window=$($r.L),$($r.T),$($r.R),$($r.B) exstyle=0x$('{0:X}' -f [OrigNative]::GetWindowLongPtrW($h,-20).ToInt64())"
+          $fg = [OrigNative]::GetForegroundWindow()
+          $log += "foreground=$($fg) class=$([OrigNative]::Cls($fg))"
+          $pt = New-Object OrigNative+POINT
+          $pt.X = 683; $pt.Y = 260
+          $wp = [OrigNative]::WindowFromPoint($pt)
+          $log += "windowfrompoint(683,260)=$($wp) class=$([OrigNative]::Cls($wp))"
+          [void][OrigNative]::SetForegroundWindow($h)
+          Start-Sleep -Milliseconds 300
+          [OrigNative]::ClickAbs(683, 260, $bounds.Width, $bounds.Height)
           Start-Sleep -Milliseconds 900
-          Save-Shot "03_editing.png" $full
-          [OrigNative]::Click(410, 141); Start-Sleep -Milliseconds 700; Save-Shot "04_building.png" $full
-          [OrigNative]::Click(499, 141); Start-Sleep -Milliseconds 700; Save-Shot "05_movement.png" $full
-          [OrigNative]::Click(581, 141); Start-Sleep -Milliseconds 700; Save-Shot "06_utility.png" $full
-          [OrigNative]::Click(643, 141); Start-Sleep -Milliseconds 700; Save-Shot "07_aim.png" $full
-          [OrigNative]::Click(703, 141); Start-Sleep -Milliseconds 700; Save-Shot "08_keys.png" $full
-          [OrigNative]::Click(150, 141); Start-Sleep -Milliseconds 800; Save-Shot "09_popup_logo.png" $full
-          [OrigNative]::Click(500, 700); Start-Sleep -Milliseconds 700
-          [OrigNative]::Click(886, 141); Start-Sleep -Milliseconds 800; Save-Shot "10_popup_grid.png" $full
-          [OrigNative]::Click(500, 700); Start-Sleep -Milliseconds 700
-          [OrigNative]::Key(0x52, $true, $false)
-          Start-Sleep -Milliseconds 120
-          [OrigNative]::Key(0x52, $true, $true)
-          Start-Sleep -Milliseconds 1500
-          Save-Shot "11_hud.png" $full
+          Save-Shot "03_click_abs.png" $full
+          [OrigNative]::PostClick($h, 683, 260)
+          Start-Sleep -Milliseconds 900
+          Save-Shot "04_click_post.png" $full
+          [OrigNative]::PostClick($h, 410, 141)
+          Start-Sleep -Milliseconds 900
+          Save-Shot "05_click_post_building.png" $full
           $log | Set-Content (Join-Path $out "log.txt")
           $log | ForEach-Object { Write-Host $_ }
           if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
@@ -118,5 +129,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: orig-pages
+          name: orig-diag
           path: C:\orig\shots\*
