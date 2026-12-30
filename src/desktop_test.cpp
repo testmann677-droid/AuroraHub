@@ -2,6 +2,7 @@
 #include "app.h"
 #include "desktop_test.h"
 #include <wincodec.h>
+#include <windows.h>
 #include <objbase.h>
 #include <cstdarg>
 #include <cstring>
@@ -112,8 +113,24 @@ bool capture_screen_png(const std::wstring& path, int* outW, int* outH, std::vec
     return ok;
 }
 
+void dismiss_dialogs(HWND own) {
+    struct Ctx { DWORD pid; HWND own; } ctx{ GetCurrentProcessId(), own };
+    EnumWindows([](HWND h, LPARAM lp) -> BOOL {
+        Ctx* c = (Ctx*)lp;
+        if (!IsWindowVisible(h) || h == c->own) return TRUE;
+        DWORD pid = 0;
+        GetWindowThreadProcessId(h, &pid);
+        if (pid == c->pid) return TRUE;
+        wchar_t cls[64] = L"";
+        GetClassNameW(h, cls, 64);
+        if (wcscmp(cls, L"#32770") == 0) PostMessageW(h, WM_CLOSE, 0, 0);
+        return TRUE;
+    }, (LPARAM)&ctx);
+}
+
 bool takeShot(DeskTest& t, const std::string& label, const std::string& desc, std::vector<unsigned char>* rgb = nullptr) {
-    Sleep(320);
+    if (t.app && t.app->hwnd) dismiss_dialogs(t.app->hwnd);
+    Sleep(380);
     char name[220];
     snprintf(name, sizeof(name), "%02d_%s_fullscreen.png", ++t.shotNo, label.c_str());
     std::wstring path = t.dir + L"\\screenshots\\" + Widen(name);
@@ -265,7 +282,7 @@ void functionalChecks(DeskTest& t, const std::vector<int>& initBinds) {
         bool bad = read_share_code(app, "infinity-profile:not-a-real-code", &err2);
         t.check("Share code", same && !bad,
             dt_fmt("Share code made (%zu chars, starts with infinity-profile:); after clearing state it restored Drag edit on / delay 44 ms / Single key K / 2 combo events=%s; a bad code was rejected=%s.",
-                   code.size(), same ? "yes" : "no", bad ? "no" : "yes (BUG)"));
+                   code.size(), same ? "yes" : "no", bad ? "no (BUG)" : "yes"));
         for (auto& f : app.feats) f.on = false;
         app.binds = initBinds;
         app.combo.clear();
@@ -357,7 +374,7 @@ void runAll(DeskTest& t) {
         setPage(app, PG_COLOURS);
         Sleep(520);
         takeShot(t, "colours", "Colours — accent colour and background effect");
-        app.scroll[PG_COLOURS] = 70.0f;
+        app.scroll[PG_COLOURS] = 215.0f;
         Sleep(420);
         app.openDropdown = 600501;
         Sleep(480);
