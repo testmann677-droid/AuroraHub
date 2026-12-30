@@ -77,7 +77,7 @@ def main():
         n = Image.open(new_path).convert("RGB")
         box = CARD if crop == "card" else (0, 0, 1024, 768)
         o = o.crop(box)
-        n = n.crop((0, 0, min(n.width, o.width), min(n.height, o.height)))
+        n = n.crop(box)
         if n.size != o.size:
             canvas = Image.new("RGB", o.size, (0, 0, 0))
             canvas.paste(n, (0, 0))

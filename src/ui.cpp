@@ -129,21 +129,21 @@ static void draw_feature_tooltip(App& app, ImDrawList* dl, float W, float H) {
 // ---------------------------------------------------------------- feature row (original card)
 static float feature_row(App& app, ImDrawList* dl, float x0, float y, float w, int fi, float clipTop, float clipBottom, bool drawOnly = false) {
     FeatureDef& f = app.feats[fi];
-    float h = 48 * gU;
-    if (y + h < clipTop - 4 * gU || y > clipBottom + 4 * gU) return y + h + 7 * gU;
+    float h = 60 * gU;
+    if (y + h < clipTop - 4 * gU || y > clipBottom + 4 * gU) return y + h + 8 * gU;
     float x1 = x0 + w;
     bool hov = inside(U->mouse, ImVec2(x0, y), ImVec2(w, h)) && U->mouse.x > -1e5f;
-    blob_panel(dl, x0, y, x1, y + h, 10 * gU, hov ? IM_COL32(31, 33, 39, 255) : IM_COL32(24, 25, 30, 255), 0.90f, 0.10f, 1);
-    rrect(dl, ImVec2(x0, y), ImVec2(x1, y + h), 10 * gU, 0, hov ? IM_COL32(58, 61, 70, 255) : IM_COL32(39, 42, 49, 255), 1.0f);
+    blob_panel(dl, x0, y, x1, y + h, 10 * gU, hov ? IM_COL32(31, 33, 39, 255) : IM_COL32(26, 27, 31, 255), 0.985f, 0.03f, 0);
+    rrect(dl, ImVec2(x0, y), ImVec2(x1, y + h), 10 * gU, 0, hov ? IM_COL32(60, 63, 70, 255) : IM_COL32(40, 43, 50, 255), 1.0f);
     // icon
     ui_icon(dl, feature_icon(f.id), ImVec2(x0 + 24 * gU, y + h * 0.5f), IM_COL32(214, 216, 220, 255));
     // title + short description
-    txt(dl, fCard(), 14.0f * gU, ImVec2(x0 + 50 * gU, y + 8 * gU), f.on ? CText() : IM_COL32(196, 198, 204, 255), f.title);
-    txt(dl, fSmall(), 12.5f * gU, ImVec2(x0 + 50 * gU, y + 26 * gU), IM_COL32(128, 131, 140, 255), f.shortDesc);
+    txt(dl, fCard(), 14.0f * gU, ImVec2(x0 + 50 * gU, y + 11 * gU), f.on ? CText() : IM_COL32(200, 202, 208, 255), f.title);
+    txt(dl, fSmall(), 12.5f * gU, ImVec2(x0 + 50 * gU, y + 30 * gU), IM_COL32(128, 131, 140, 255), f.shortDesc);
     // right keybind label
     std::string rl = feature_right_label(app, f);
     float tw = txt_w(fReg(), 13.0f * gU, rl);
-    txt(dl, fReg(), 13.0f * gU, ImVec2(x1 - 58 * gU - tw, y + h * 0.5f - 9.5f * gU), IM_COL32(124, 127, 136, 255), rl);
+    txt(dl, fReg(), 13.0f * gU, ImVec2(x1 - 64 * gU - tw, y + h * 0.5f - 9.5f * gU), IM_COL32(124, 127, 136, 255), rl);
     // toggle (blob switch) 32x18 at right
     float tgW = 32 * gU, tgH = 18 * gU;
     ImVec2 tp(x1 - 16 * gU - tgW, y + (h - tgH) * 0.5f);
@@ -163,7 +163,7 @@ static float feature_row(App& app, ImDrawList* dl, float x0, float y, float w, i
         if (f.id == "dynamic") engine_refresh_aim(app.eng);
         app_save_profile(app);
         g_hover_feat = -1;
-        return y + h + 7 * gU;
+        return y + h + 8 * gU;
     }
     if (!drawOnly) {
         bool rowClick = hit(310000 + fi, ImVec2(x0, y), ImVec2(w - 54 * gU, h));
@@ -177,7 +177,7 @@ static float feature_row(App& app, ImDrawList* dl, float x0, float y, float w, i
         }
         if (rowClick) { app.detailFeat = fi; app.scroll[app.page] = 0; }
     }
-    return y + h + 7 * gU;
+    return y + h + 8 * gU;
 }
 
 // ---------------------------------------------------------------- list pages
@@ -372,33 +372,23 @@ static float aim_page(App& app, ImDrawList* dl, float x0, float top, float w, fl
 namespace keys_page {
 struct KeyDef { const char* label; int x, y, w; int code; };
 static const KeyDef kKeys[] = {
-    // row 0
-    { "esc", 18, 6, 28, 0x01 }, { "F1", 66, 6, 28, 0x3B }, { "F2", 108, 6, 28, 0x3C }, { "F3", 150, 6, 28, 0x3D }, { "F4", 192, 6, 28, 0x3E },
-    { "F5", 235, 6, 28, 0x3F }, { "F6", 277, 6, 28, 0x40 }, { "F7", 319, 6, 28, 0x41 }, { "F8", 361, 6, 28, 0x42 }, { "F9", 403, 6, 28, 0x43 },
-    { "F10", 445, 6, 28, 0x44 }, { "F11", 487, 6, 28, 0x57 }, { "F12", 529, 6, 28, KEY_F12 }, { "ins", 571, 6, 28, 0x152 }, { "del", 617, 6, 28, 0x153 },
-    // row 1
-    { "`", 18, 37, 24, 0x29 }, { "1", 48, 37, 24, 0x02 }, { "2", 76, 37, 24, 0x03 }, { "3", 104, 37, 24, 0x04 }, { "4", 132, 37, 24, 0x05 },
-    { "5", 160, 37, 24, 0x06 }, { "6", 188, 37, 24, 0x07 }, { "7", 216, 37, 24, 0x08 }, { "8", 244, 37, 24, 0x09 }, { "9", 272, 37, 24, 0x0A },
-    { "0", 300, 37, 24, 0x0B }, { "-", 328, 37, 24, 0x0C }, { "=", 356, 37, 24, 0x0D }, { "back", 388, 37, 50, 0x0E },
-    { "home", 452, 37, 38, 0x147 }, { "", 496, 37, 38, 0x149 }, { "", 540, 37, 38, 0x14B }, { "", 584, 37, 38, 0x14D },
-    // row 2
-    { "tab", 18, 68, 36, 0x0F }, { "Q", 60, 68, 24, 0x10 }, { "W", 88, 68, 24, 0x11 }, { "E", 116, 68, 24, 0x12 }, { "R", 144, 68, 24, 0x13 },
-    { "T", 172, 68, 24, 0x14 }, { "Y", 200, 68, 24, 0x15 }, { "U", 228, 68, 24, 0x16 }, { "I", 256, 68, 24, 0x17 }, { "O", 284, 68, 24, 0x18 },
-    { "P", 312, 68, 24, 0x19 }, { "[", 340, 68, 24, 0x1A }, { "]", 368, 68, 24, 0x1B }, { "\\", 396, 68, 36, 0x2B },
-    { "pgup", 452, 68, 38, 0x149 },
-    // row 3
-    { "caps", 18, 99, 46, 0x3A }, { "A", 70, 99, 24, 0x1E }, { "S", 98, 99, 24, 0x1F }, { "D", 126, 99, 24, 0x20 }, { "F", 154, 99, 24, 0x21 },
-    { "G", 182, 99, 24, 0x22 }, { "H", 210, 99, 24, 0x23 }, { "J", 238, 99, 24, 0x24 }, { "K", 266, 99, 24, 0x25 }, { "L", 294, 99, 24, 0x26 },
-    { ";", 322, 99, 24, 0x27 }, { "'", 350, 99, 24, 0x28 }, { "enter", 378, 99, 58, 0x1C }, { "pgdn", 452, 99, 38, 0x151 },
-    // row 4
-    { "shift", 18, 130, 52, 0x2A }, { "Z", 76, 130, 24, 0x2C }, { "X", 104, 130, 24, 0x2D }, { "C", 132, 130, 24, 0x2E }, { "V", 160, 130, 24, 0x2F },
-    { "B", 188, 130, 24, 0x30 }, { "N", 216, 130, 24, 0x31 }, { "M", 244, 130, 24, 0x32 }, { ",", 272, 130, 24, 0x33 }, { ".", 300, 130, 24, 0x34 },
-    { "/", 328, 130, 24, 0x35 }, { "shift", 358, 130, 78, 0x36 }, { "", 452, 130, 38, 0x148 },
-    // row 5
-    { "ctrl", 18, 161, 36, 0x1D }, { "", 58, 161, 28, 0x15B }, { "alt", 90, 161, 36, 0x38 }, { "space", 130, 161, 152, 0x39 },
-    { "alt", 286, 161, 32, 0x138 }, { "ctrl", 322, 161, 44, 0x11D }, { "", 370, 161, 32, 0x14B }, { "", 406, 161, 32, 0x150 }, { "", 442, 161, 32, 0x14D },
+    { "esc", 49, 115, 35, 0x1 }, { "F1", 88, 115, 35, 0x3b }, { "F2", 127, 115, 35, 0x3c }, { "F3", 166, 115, 35, 0x3d }, { "F4", 205, 115, 35, 0x3e },
+    { "F5", 244, 115, 35, 0x3f }, { "F6", 283, 115, 35, 0x40 }, { "F7", 322, 115, 35, 0x41 }, { "F8", 361, 115, 35, 0x42 }, { "F9", 400, 115, 35, 0x43 },
+    { "F10", 439, 115, 35, 0x44 }, { "F11", 478, 115, 35, 0x57 }, { "F12", 517, 115, 35, KEY_F12 }, { "ins", 556, 115, 45, 0x152 }, { "del", 605, 115, 35, 0x153 },
+    { "`", 49, 148, 35, 0x29 }, { "1", 88, 148, 35, 0x2 }, { "2", 127, 148, 35, 0x3 }, { "3", 166, 148, 35, 0x4 }, { "4", 205, 148, 35, 0x5 },
+    { "5", 244, 148, 35, 0x6 }, { "6", 283, 148, 35, 0x7 }, { "7", 322, 148, 35, 0x8 }, { "8", 361, 148, 35, 0x9 }, { "9", 400, 148, 35, 0xa },
+    { "0", 439, 148, 35, 0xb }, { "-", 478, 148, 35, 0xc }, { "=", 517, 148, 35, 0xd }, { "back", 556, 148, 74, 0xe }, { "home", 634, 148, 35, 0x147 },
+    { "tab", 49, 181, 35, 0xf }, { "Q", 88, 181, 35, 0x10 }, { "W", 127, 181, 35, 0x11 }, { "E", 166, 181, 35, 0x12 }, { "R", 205, 181, 35, 0x13 },
+    { "T", 244, 181, 35, 0x14 }, { "Y", 283, 181, 35, 0x15 }, { "U", 322, 181, 35, 0x16 }, { "I", 361, 181, 35, 0x17 }, { "O", 400, 181, 35, 0x18 },
+    { "P", 439, 181, 35, 0x19 }, { "[", 478, 181, 35, 0x1a }, { "]", 517, 181, 35, 0x1b }, { "\\\\", 556, 181, 54, 0x2b }, { "pgup", 634, 181, 35, 0x149 },
+    { "caps", 49, 214, 45, 0x3a }, { "A", 98, 214, 35, 0x1e }, { "S", 137, 214, 35, 0x1f }, { "D", 176, 214, 35, 0x20 }, { "F", 215, 214, 35, 0x21 },
+    { "G", 254, 214, 35, 0x22 }, { "H", 293, 214, 35, 0x23 }, { "J", 332, 214, 35, 0x24 }, { "K", 371, 214, 35, 0x25 }, { "L", 410, 214, 35, 0x26 },
+    { ";", 449, 214, 35, 0x27 }, { "'", 488, 214, 35, 0x28 }, { "enter", 527, 214, 83, 0x1c }, { "pgdn", 634, 214, 35, 0x151 }, { "shift", 49, 247, 61, 0x2a },
+    { "Z", 117, 247, 35, 0x2c }, { "X", 156, 247, 35, 0x2d }, { "C", 195, 247, 35, 0x2e }, { "V", 234, 247, 35, 0x2f }, { "B", 273, 247, 35, 0x30 },
+    { "N", 312, 247, 35, 0x31 }, { "M", 351, 247, 35, 0x32 }, { ",", 390, 247, 35, 0x33 }, { ".", 429, 247, 35, 0x34 }, { "/", 468, 247, 35, 0x35 },
+    { "shift", 507, 247, 103, 0x36 }, { "end", 634, 247, 35, 0x148 }, { "ctrl", 49, 280, 35, 0x1d }, { "win", 88, 280, 35, 0x15b }, { "alt", 127, 280, 45, 0x38 },
+    { "space", 176, 280, 230, 0x39 }, { "alt", 410, 280, 45, 0x138 }, { "win", 459, 280, 35, 0x15c }, { "menu", 498, 280, 35, 0x15d }, { "ctrl", 537, 280, 73, 0x11d },
 };
-static const KeyDef kCtrl[2] = { { "", 58, 161, 28, 0 }, { "", 370, 161, 32, 0 } };
 
 static bool key_lit(const App& app, int code) {
     if (code == 0) return false;
@@ -412,31 +402,30 @@ static float keys_page_draw(App& app, ImDrawList* dl, float x0, float top, float
     std::string hint = "Lit keys start something. Drag an action to move it.";
     float hw = txt_w(fSmall(), 12.5f * gU, hint);
     txt(dl, fSmall(), 12.5f * gU, ImVec2(x0 + w - hw, y + 2 * gU), IM_COL32(124, 127, 136, 255), hint);
-    // keyboard + mouse panel
-    float kx = x0 + 6 * gU, ky = y + 28 * gU;
+    // keyboard + mouse panel (original geometry: 1u keys = 35x29, pitch 39x33, origin at card (49,115))
+    float ox = x0 - 30 * gU, kx = ox + 49 * gU, ky = startY + 5 * gU;
     for (const auto& k : kKeys) {
-        if (!k.label[0]) continue;
         bool lit = key_lit(app, k.code);
-        float px = kx + k.x * gU, py = ky + k.y * gU;
-        float kw = k.w * gU, kh = 24 * gU;
+        float px = ox + k.x * gU, py = ky + (k.y - 115) * gU;
+        float kw = k.w * gU, kh = 29 * gU;
         ImU32 base = lit ? T.accent : IM_COL32(38, 40, 47, 255);
-        blob_key(dl, px, py, kw, kh, base, lit ? 0.95f : 0.80f, lit, 4.0f * gU);
-        if (!lit) rrect(dl, ImVec2(px, py), ImVec2(px + kw, py + kh), 4.0f * gU, 0, IM_COL32(58, 61, 69, 255), 0.8f);
-        ImU32 tc = lit ? IM_COL32(22, 16, 12, 255) : (k.code == 0x39 ? IM_COL32(80, 83, 91, 255) : IM_COL32(214, 216, 221, 255));
-        float tw = txt_w(fSmallM(), 10.5f * gU, k.label);
-        txt(dl, fSmallM(), 10.5f * gU, ImVec2(px + (kw - tw) * 0.5f, py + kh * 0.5f - 7.5f * gU), tc, k.label);
+        blob_key(dl, px, py, kw, kh, base, lit ? 0.97f : 0.85f, lit, 6.0f * gU);
+        if (!lit) rrect(dl, ImVec2(px, py), ImVec2(px + kw, py + kh), 6.0f * gU, 0, IM_COL32(56, 59, 68, 255), 0.8f);
+        ImU32 tc = lit ? IM_COL32(24, 17, 12, 255) : (k.w > 60 ? IM_COL32(120, 123, 132, 255) : IM_COL32(196, 198, 205, 255));
+        float tw = txt_w(fSmallM(), 11.0f * gU, k.label);
+        txt(dl, fSmallM(), 11.0f * gU, ImVec2(px + (kw - tw) * 0.5f, py + kh * 0.5f - 7.8f * gU), tc, k.label);
     }
-    // mouse drawing (right of the keyboard)
+    // mouse drawing (right of the keyboard, original at local (710,190))
     {
-        ImVec2 c(kx + 748 * gU, ky + 98 * gU);
+        ImVec2 c(ox + 710 * gU, ky + 75 * gU);
         ImU32 line = IM_COL32(86, 89, 98, 255), fill = IM_COL32(34, 36, 42, 255);
-        dl->AddRectFilled(ImVec2(c.x - 38 * gU, c.y - 62 * gU), ImVec2(c.x + 38 * gU, c.y + 62 * gU), fill, 36 * gU);
-        dl->AddRect(ImVec2(c.x - 38 * gU, c.y - 62 * gU), ImVec2(c.x + 38 * gU, c.y + 62 * gU), line, 36 * gU, 0, 1.4f);
-        dl->AddLine(ImVec2(c.x + 0.0f, c.y - 62 * gU), ImVec2(c.x, c.y - 12 * gU), line, 1.2f);
-        dl->AddLine(ImVec2(c.x - 38 * gU, c.y - 14 * gU), ImVec2(c.x + 38 * gU, c.y - 14 * gU), line, 1.2f);
-        rrect(dl, ImVec2(c.x - 4 * gU, c.y - 46 * gU), ImVec2(c.x + 4 * gU, c.y - 24 * gU), 4 * gU, IM_COL32(60, 63, 71, 255), line, 1.0f);
-        rrect(dl, ImVec2(c.x - 46 * gU, c.y - 36 * gU), ImVec2(c.x - 38 * gU, c.y - 20 * gU), 3 * gU, IM_COL32(52, 55, 62, 255), line, 1.0f);
-        rrect(dl, ImVec2(c.x - 46 * gU, c.y - 14 * gU), ImVec2(c.x - 38 * gU, c.y + 2 * gU), 3 * gU, IM_COL32(52, 55, 62, 255), line, 1.0f);
+        dl->AddRectFilled(ImVec2(c.x - 38 * gU, c.y - 70 * gU), ImVec2(c.x + 38 * gU, c.y + 70 * gU), fill, 38 * gU);
+        dl->AddRect(ImVec2(c.x - 38 * gU, c.y - 70 * gU), ImVec2(c.x + 38 * gU, c.y + 70 * gU), line, 38 * gU, 0, 1.4f);
+        dl->AddLine(ImVec2(c.x + 0.0f, c.y - 70 * gU), ImVec2(c.x, c.y - 16 * gU), line, 1.2f);
+        dl->AddLine(ImVec2(c.x - 38 * gU, c.y - 18 * gU), ImVec2(c.x + 38 * gU, c.y - 18 * gU), line, 1.2f);
+        rrect(dl, ImVec2(c.x - 4 * gU, c.y - 52 * gU), ImVec2(c.x + 4 * gU, c.y - 28 * gU), 4 * gU, IM_COL32(60, 63, 71, 255), line, 1.0f);
+        rrect(dl, ImVec2(c.x - 46 * gU, c.y - 42 * gU), ImVec2(c.x - 38 * gU, c.y - 24 * gU), 3 * gU, IM_COL32(52, 55, 62, 255), line, 1.0f);
+        rrect(dl, ImVec2(c.x - 46 * gU, c.y - 18 * gU), ImVec2(c.x - 38 * gU, c.y + 0 * gU), 3 * gU, IM_COL32(52, 55, 62, 255), line, 1.0f);
     }
     // legend pills
     struct Pill { const char* label; int bind; };
@@ -449,7 +438,7 @@ static float keys_page_draw(App& app, ImDrawList* dl, float x0, float top, float
     lines.push_back({ "Macros", { { "Start / stop", B_Toggle }, { "Prefire", B_PrefireKey }, { "Wall retake", B_RetakeKey }, { "Zenn mantle", B_MantleKey }, { "Quick fire", B_QuickFireKey }, { "Fast heal", B_HealKey } } });
     lines.push_back({ "", { { "Pickup", B_PickupKey }, { "Own combo", B_ComboKey }, { "Dynamic sensitivity", B_AimKey }, { "Full turn finder", B_TurnKey }, { "Open menu", B_COUNT } } });
 
-    float ly = ky + 198 * gU;
+    float ly = ky + 225 * gU;
     for (size_t li = 0; li < lines.size(); ++li) {
         float lx = x0;
         if (lines[li].head[0]) {
@@ -464,17 +453,17 @@ static float keys_page_draw(App& app, ImDrawList* dl, float x0, float top, float
             std::string kn = code ? key_name(code) : std::string("None");
             bool lit = code != 0;
             float lw = txt_w(fSmall(), 12.5f * gU, p.label), kw = txt_w(fSmallM(), 12.0f * gU, kn);
-            float pw = 18 * gU + lw + 7 * gU + kw + 12 * gU, ph = 22 * gU;
+            float pw = 18 * gU + lw + 7 * gU + kw + 14 * gU, ph = 26 * gU;
             bool hov = inside(U->mouse, ImVec2(lx, ly), ImVec2(pw, ph));
             ImU32 base = hov ? IM_COL32(52, 55, 63, 255) : IM_COL32(36, 38, 45, 255);
-            blob_key(dl, lx, ly, pw, ph, base, 0.85f, false, 11 * gU);
-            rrect(dl, ImVec2(lx, ly), ImVec2(lx + pw, ly + ph), 11 * gU, 0, hov ? IM_COL32(80, 83, 92, 255) : IM_COL32(52, 55, 63, 255), 1.0f);
-            txt(dl, fSmall(), 12.5f * gU, ImVec2(lx + 11 * gU, ly + 3.0f * gU), IM_COL32(150, 153, 161, 255), p.label);
-            txt(dl, fSmallM(), 12.0f * gU, ImVec2(lx + 11 * gU + lw + 7 * gU, ly + 3.5f * gU), lit ? Mix(T.accent, CText(), 0.25f) : IM_COL32(120, 123, 132, 255), kn);
+            blob_panel(dl, lx, ly, lx + pw, ly + ph, 13 * gU, hov ? IM_COL32(44, 46, 54, 255) : IM_COL32(33, 35, 41, 255), 0.95f, 0.04f, 0);
+            rrect(dl, ImVec2(lx, ly), ImVec2(lx + pw, ly + ph), 13 * gU, 0, hov ? IM_COL32(80, 83, 92, 255) : IM_COL32(52, 55, 63, 255), 1.0f);
+            txt(dl, fSmall(), 12.5f * gU, ImVec2(lx + 11 * gU, ly + 5.0f * gU), IM_COL32(150, 153, 161, 255), p.label);
+            txt(dl, fSmallM(), 12.0f * gU, ImVec2(lx + 11 * gU + lw + 7 * gU, ly + 5.5f * gU), lit ? Mix(T.accent, CText(), 0.15f) : IM_COL32(120, 123, 132, 255), kn);
             if (hit(330000 + (int)(li * 20 + pi), ImVec2(lx, ly), ImVec2(pw, ph))) app_begin_capture(app, p.bind);
             lx += pw + 8 * gU;
         }
-        ly += 30 * gU;
+        ly += 34 * gU;
     }
     return ly + 4 * gU;
 }
@@ -541,8 +530,8 @@ static void draw_topbar(App& app, ImDrawList* dl, float cx, float cy, float cw, 
         bool active = !secondary && cur == t.page;
         bool hov = inside(U->mouse, a, ImVec2(tw, th));
         if (active) {
-            blob_panel(dl, a.x, a.y, b.x, b.y, 13 * gU, IM_COL32(58, 61, 69, 255), 0.92f, 0.10f, 1);
-            rrect(dl, a, b, 13 * gU, IM_COL32(70, 73, 82, 60), IM_COL32(74, 77, 86, 255), 0.8f);
+            blob_panel(dl, a.x, a.y, b.x, b.y, 13 * gU, IM_COL32(40, 42, 49, 255), 0.97f, 0.05f, 0);
+            rrect(dl, a, b, 13 * gU, 0, IM_COL32(62, 65, 74, 255), 0.8f);
         } else if (hov) {
             blob_key(dl, a.x, a.y, tw, th, IM_COL32(44, 46, 53, 255), 0.7f, false, 13 * gU);
         }
@@ -595,63 +584,65 @@ static void draw_secondary_header(App& app, ImDrawList* dl, float cx, float cy, 
 
 // ---------------------------------------------------------------- grid overview (original grid button)
 static void draw_grid(App& app, ImDrawList* dl, float W, float H) {
-    // The background shader fills the whole window under a full-screen glass.
-    glass(dl, 0, 0, W, H, 0.0f, 26.0f, 0.86f, 0.0f, 0.42f, 0.22f, 0);
-    struct Col { const char* title; int tab; float x, w, y, h; };
+    // Full-screen background effect under a light glass veil (original grid overview).
+    glass(dl, 0, 0, W, H, 0.0f, 26.0f, 0.55f, 0.0f, 0.36f, 0.06f, 0);
+    struct Col { const char* title; int tab; float x, w, h; };
     const Col cols[] = {
-        { "Editing", PG_EDIT, -34, 224, 112, 238 }, { "Building", PG_BUILD, 198, 190, 112, 198 },
-        { "Movement", PG_MOVE, 404, 228, 112, 238 }, { "Utility", PG_UTIL, 638, 178, 112, 238 }, { "Aim", PG_AIM, 812, 190, 112, 360 },
+        { "Editing", PG_EDIT, 0, 161, 209 }, { "Building", PG_BUILD, 163, 161, 123 },
+        { "Movement", PG_MOVE, 327, 161, 117 }, { "Utility", PG_UTIL, 492, 161, 157 }, { "Aim", PG_AIM, 657, 161, 283 },
     };
+    float topY = 33 * gU;
     for (const auto& c : cols) {
-        float x0 = c.x * gU, y0 = c.y * gU, x1 = (c.x + c.w) * gU, y1 = (c.y + c.h) * gU;
-        glass(dl, x0, y0, x1, y1, 12 * gU, 12.0f, 0.93f, 0.0f, 0.45f, 0.35f, 1);
-        rrect(dl, ImVec2(x0, y0), ImVec2(x1, y1), 12 * gU, 0, IM_COL32(46, 49, 57, 255), 1.0f);
-        txt(dl, fMed(), 13.5f * gU, ImVec2(x0 + 18 * gU, y0 + 22 * gU), CText(), c.title);
+        float x0 = c.x * gU, y0 = topY, x1 = (c.x + c.w) * gU, y1 = y0 + c.h * gU;
+        blob_panel(dl, x0, y0, x1, y1, 9 * gU, IM_COL32(20, 21, 25, 255), 0.97f, 0.04f, 0);
+        rrect(dl, ImVec2(x0, y0), ImVec2(x1, y1), 9 * gU, 0, IM_COL32(40, 43, 50, 255), 1.0f);
+        txt(dl, fSmallM(), 12.5f * gU, ImVec2(x0 + 14 * gU, y0 + 16 * gU), IM_COL32(226, 228, 232, 255), c.title);
         if (c.tab == PG_AIM) {
-            radar(dl, ImVec2((x0 + x1) * 0.5f, y0 + 190 * gU), 78 * gU, CText(), (float)(app.now / 1000.0));
-            w_button(920001, ImVec2(x0 + 18 * gU, y1 - 46 * gU), 88 * gU, 28 * gU, "Calibrate", 2);
-            w_button(920002, ImVec2(x0 + 112 * gU, y1 - 46 * gU), 78 * gU, 28 * gU, "Compare", 1);
+            radar(dl, ImVec2((x0 + x1) * 0.5f, y0 + 150 * gU), 58 * gU, CText(), (float)(app.now / 1000.0));
+            w_button(920001, ImVec2(x0 + 14 * gU, y1 - 42 * gU), 64 * gU, 26 * gU, "Calibrate", 2);
+            w_button(920002, ImVec2(x0 + 82 * gU, y1 - 42 * gU), 65 * gU, 26 * gU, "Compare", 1);
             continue;
         }
-        float ry = y0 + 48 * gU;
+        float ry = y0 + 42 * gU;
+        bool first = true;
         for (int i = 0; i < (int)app.feats.size(); ++i) {
             const FeatureDef& f = app.feats[i];
             if (f.tab != c.tab) continue;
-            bool hov = inside(U->mouse, ImVec2(x0, ry - 2 * gU), ImVec2(x1 - x0, 30 * gU));
-            bool sel = (i == 0 && c.tab == PG_EDIT);
-            if (hov) rrect(dl, ImVec2(x0, ry - 2 * gU), ImVec2(x1, ry + 28 * gU), 8 * gU, A(T.white, 14));
-            if (sel) dl->AddRectFilled(ImVec2(x0 + 2 * gU, ry + 2 * gU), ImVec2(x0 + 4 * gU, ry + 24 * gU), T.accent, 1.0f);
-            txt(dl, fReg(), 13.0f * gU, ImVec2(x0 + 18 * gU, ry + 3 * gU), sel ? T.accent : (hov ? CText() : CDim()), f.title);
+            bool hov = inside(U->mouse, ImVec2(x0, ry - 2 * gU), ImVec2(x1 - x0, 27 * gU));
+            bool sel = first && (c.tab == PG_EDIT || c.tab == PG_BUILD);
+            first = false;
+            if (hov) rrect(dl, ImVec2(x0 + 6 * gU, ry - 2 * gU), ImVec2(x1 - 6 * gU, ry + 25 * gU), 7 * gU, IM_COL32(32, 34, 40, 255));
+            if (sel) dl->AddRectFilled(ImVec2(x0 + 6 * gU, ry + 3 * gU), ImVec2(x0 + 8 * gU, ry + 20 * gU), T.accent, 1.0f);
+            txt(dl, fReg(), 11.5f * gU, ImVec2(x0 + 14 * gU, ry + 2 * gU), sel ? T.accent : (hov ? CText() : IM_COL32(184, 187, 194, 255)), f.title);
             std::string rl = feature_right_label(app, f);
             if (rl != "None" || f.trigger >= 0) {
-                float tw = txt_w(fReg(), 11.5f * gU, rl);
-                txt(dl, fReg(), 11.5f * gU, ImVec2(x1 - 18 * gU - tw, ry + 4 * gU), IM_COL32(112, 115, 124, 255), rl);
+                float tw = txt_w(fReg(), 10.5f * gU, rl);
+                txt(dl, fReg(), 10.5f * gU, ImVec2(x1 - 12 * gU - tw, ry + 3 * gU), IM_COL32(112, 115, 124, 255), rl);
             }
             if (hov) g_hover_feat = i;
-            if (hit(921000 + i, ImVec2(x0 + 4 * gU, ry - 2 * gU), ImVec2(x1 - x0 - 8 * gU, 30 * gU))) {
+            if (hit(921000 + i, ImVec2(x0 + 4 * gU, ry - 2 * gU), ImVec2(x1 - x0 - 8 * gU, 28 * gU))) {
                 app.gridOpen = false; app.page = c.tab; app.detailFeat = -1;
             }
-            ry += 30 * gU;
+            ry += 29 * gU;
         }
     }
     // bottom pill
-    float pw = 364 * gU, ph = 36 * gU, px = (W - pw) * 0.5f, py = H - 62 * gU;
-    glass(dl, px, py, px + pw, py + ph, 18 * gU, 10.0f, 0.94f, 0.0f, 0.45f, 0.4f, 1);
-    rrect(dl, ImVec2(px, py), ImVec2(px + pw, py + ph), 18 * gU, 0, IM_COL32(46, 49, 57, 255), 1.0f);
-    ui_logo(dl, ImVec2(px + 24 * gU, py + 18 * gU), 7.5f * gU, CText(), 1.8f);
-    txt(dl, fCard(), 13.5f * gU, ImVec2(px + 40 * gU, py + 8 * gU), CText(), "Infinity");
-    dl->AddLine(ImVec2(px + 95 * gU, py + 15 * gU), ImVec2(px + 98.5f * gU, py + 18.5f * gU), CDim(), 1.4f);
-    dl->AddLine(ImVec2(px + 98.5f * gU, py + 18.5f * gU), ImVec2(px + 102 * gU, py + 15 * gU), CDim(), 1.4f);
-    txt(dl, fReg(), 13.0f * gU, ImVec2(px + 114 * gU, py + 9 * gU), CDim(), Sf("%s opens and closes this menu.", key_name(app.menuKey).c_str()));
-    // search icon + grid icon
+    float pw = 358 * gU, ph = 38 * gU, px = (W - pw) * 0.5f, py = H - 64 * gU;
+    blob_panel(dl, px, py, px + pw, py + ph, 13 * gU, IM_COL32(20, 21, 25, 255), 0.97f, 0.05f, 0);
+    rrect(dl, ImVec2(px, py), ImVec2(px + pw, py + ph), 13 * gU, 0, IM_COL32(48, 51, 59, 255), 1.0f);
+    ui_logo(dl, ImVec2(px + 24 * gU, py + 19 * gU), 7.0f * gU, CText(), 1.8f * gU);
+    txt(dl, fCard(), 13.0f * gU, ImVec2(px + 40 * gU, py + 9 * gU), CText(), "Infinity");
+    dl->AddLine(ImVec2(px + 91 * gU, py + 15 * gU), ImVec2(px + 94.5f * gU, py + 18.5f * gU), CDim(), 1.4f);
+    dl->AddLine(ImVec2(px + 94.5f * gU, py + 18.5f * gU), ImVec2(px + 98 * gU, py + 15 * gU), CDim(), 1.4f);
+    txt(dl, fReg(), 12.5f * gU, ImVec2(px + 108 * gU, py + 10 * gU), CDim(), Sf("%s opens and closes this menu.", key_name(app.menuKey).c_str()));
     {
-        ImVec2 c(px + pw - 54 * gU, py + 18 * gU);
+        ImVec2 c(px + pw - 50 * gU, py + 19 * gU);
         dl->AddCircle(ImVec2(c.x - 1.5f * gU, c.y - 1.5f * gU), 4.2f * gU, CDim(), 18, 1.5f);
         dl->AddLine(ImVec2(c.x + 1.8f * gU, c.y + 1.8f * gU), ImVec2(c.x + 5 * gU, c.y + 5 * gU), CDim(), 1.5f);
         if (hit(930001, ImVec2(c.x - 13 * gU, c.y - 13 * gU), ImVec2(26 * gU, 26 * gU))) { app.gridOpen = false; app.focusSearch = true; app.search.clear(); }
     }
     {
-        ImVec2 c(px + pw - 22 * gU, py + 18 * gU);
+        ImVec2 c(px + pw - 20 * gU, py + 19 * gU);
         for (int i = 0; i < 2; ++i) for (int j = 0; j < 2; ++j) {
             ImVec2 a(c.x - 6 * gU + i * 7 * gU, c.y - 6 * gU + j * 7 * gU);
             dl->AddRect(a, ImVec2(a.x + 5 * gU, a.y + 5 * gU), CDim(), 1.2f * gU, 0, 1.4f);

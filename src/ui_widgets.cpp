@@ -53,7 +53,7 @@ void glass(ImDrawList* dl, float x0, float y0, float x1, float y1, float radius,
     c.dim = dim;
     c.glow = glow;
     c.lift = 0.0f;
-    c.tint = IM_COL32(13, 14, 16, 178);
+    c.tint = IM_COL32(12, 13, 16, 232);
     c.accent = T.accent;
     c.shadows = shadows;
     c.shadowLift = 0.62f;
@@ -66,13 +66,14 @@ void glass(ImDrawList* dl, float x0, float y0, float x1, float y1, float radius,
 }
 
 void blob_panel(ImDrawList* dl, float x0, float y0, float x1, float y1, float radius, ImU32 base, float alpha, float glow, int style) {
-    ui_blobs_style(dl, style, 0, base, 5.0f, glow, alpha);
+    (void)style; // original panels, rows and pills are dark liquid drops, nearly opaque
+    ui_blobs_style(dl, 0, 0, base, 4.0f, glow, alpha);
     UiBlobDef b;
     b.at = ImVec2((x0 + x1) * 0.5f, (y0 + y1) * 0.5f);
     b.size = ImVec2((x1 - x0) * 0.5f, (y1 - y0) * 0.5f);
     b.round = radius;
     b.tone = base;
-    b.fill = 0.0f;
+    b.fill = 0.84f;
     ui_blob(b);
     ui_blobs_flush(dl);
 }

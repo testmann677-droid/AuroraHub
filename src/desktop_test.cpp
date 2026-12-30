@@ -168,20 +168,27 @@ HWND find_overlay(HWND own) {
     return nullptr;
 }
 
-BOOL CALLBACK closeSysDialogProc(HWND h, LPARAM) {
-    if (!IsWindowVisible(h)) return TRUE;
-    wchar_t cls[64] = L"", title[160] = L"";
+BOOL CALLBACK closeSysDialogProc(HWND h, LPARAM lp) {
+    DWORD pid = 0;
+    GetWindowThreadProcessId(h, &pid);
+    if (pid == GetCurrentProcessId() || !IsWindowVisible(h)) return TRUE;
+    wchar_t cls[64] = L"";
     GetClassNameW(h, cls, 64);
-    GetWindowTextW(h, title, 160);
-    if (wcscmp(cls, L"#32770") == 0 && (wcsstr(title, L"System Properties") || wcsstr(title, L"paging file") || wcsstr(title, L"Virtual Memory"))) {
-        PostMessageW(h, WM_COMMAND, MAKEWPARAM(IDOK, BN_CLICKED), 0);
+    if (wcscmp(cls, L"#32770") == 0) {
+        PostMessageW(h, WM_COMMAND, MAKEWPARAM(IDCANCEL, BN_CLICKED), 0);
         PostMessageW(h, WM_CLOSE, 0, 0);
+        if (lp) ++*(int*)lp;
     }
     return TRUE;
 }
 
 void close_system_dialogs() {
-    EnumWindows(closeSysDialogProc, 0);
+    for (int i = 0; i < 3; ++i) {
+        int n = 0;
+        EnumWindows(closeSysDialogProc, (LPARAM)&n);
+        if (!n) break;
+        Sleep(220);
+    }
 }
 
 void dismiss_dialogs(HWND own) {
