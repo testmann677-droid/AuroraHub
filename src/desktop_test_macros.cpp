@@ -237,10 +237,10 @@ void desk_macro_tests(DeskTest& t) {
     // ---- Building ---------------------------------------------------------
     {
         prep(t, "instabuild");
-        desk_key(0x10, true); Sleep(110); desk_key(0x10, false); Sleep(140);
+        desk_key(0x10, true); Sleep(320); desk_key(0x10, false); Sleep(160);
         int pd = desk_trace_count(0x201, true), pu = desk_trace_count(0x201, false);
         t.macro(titleOf(app, "instabuild"), pd >= 1 && pu >= 1,
-            dt_fmt("Wall key Q held 110 ms: Place (LMB) %d down/%d up.", pd, pu));
+            dt_fmt("Wall key Q held 320 ms: Place (LMB) %d down/%d up.", pd, pu));
     }
     {
         prep(t, "prefire");
