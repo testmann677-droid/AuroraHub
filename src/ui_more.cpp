@@ -19,7 +19,7 @@ float page_profiles(App& app, ImDrawList* dl, ImVec2 o, float width, float y, fl
         if (y + h >= ct - 8 * gU && y <= cb + 8 * gU) {
             panel_card(dl, o, width, y, h, ct, cb);
             section_title(dl, o, width, y, "Current profile", "Changes are saved to this profile as you go.");
-            float nameW = txt_w(FnSerif(), 17 * gU, app.activeProfile);
+            float nameW = txt_w(FnSerif(), 17 * gU, "Current profile");
             ImVec2 pp(o.x + pad + nameW + 16 * gU, y + pad + 4 * gU);
             rrect(dl, pp, pp + ImVec2(64 * gU, 24 * gU), 12 * gU, A(T.accent, 40));
             txt(dl, FnMedium(), 11.5f * gU, ImVec2(pp.x + 14 * gU, pp.y + 4.5f * gU), T.accent, "Active");
