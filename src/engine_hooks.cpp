@@ -149,33 +149,60 @@ LRESULT CALLBACK ll_mouse(int nCode, WPARAM w, LPARAM l) {
         engine_post(app.eng, mc, d);
         return CallNextHookEx(g_ms, nCode, w, l);
     }
-    // Dynamic sensitivity: scale relative mouse movement while the aim key is held
-    if (w == WM_MOUSEMOVE && app.eng.aimActive) {
-        int fi = feature_index(app, "dynamic");
-        if (fi >= 0) {
-            const FeatureDef& f = app.feats[fi];
-            int aimKey = app.binds[B_AimKey];
-            bool keyHeld = false;
-            if (aimKey > 0) {
-                UINT vk = MapVirtualKeyW((UINT)(aimKey & 0xFF), MAPVK_VSC_TO_VK_EX);
-                if (vk) keyHeld = (GetAsyncKeyState((int)vk) & 0x8000) != 0;
+    if (w == WM_MOUSEMOVE) {
+        // Dynamic sensitivity: scale relative mouse movement while the aim key is held
+        if (app.eng.aimActive) {
+            int fi = feature_index(app, "dynamic");
+            if (fi >= 0) {
+                const FeatureDef& f = app.feats[fi];
+                int aimKey = app.binds[B_AimKey];
+                bool keyHeld = false;
+                if (aimKey > 0) {
+                    UINT vk = MapVirtualKeyW((UINT)(aimKey & 0xFF), MAPVK_VSC_TO_VK_EX);
+                    if (vk) keyHeld = (GetAsyncKeyState((int)vk) & 0x8000) != 0;
+                }
+                bool whereOk = (int)f.val("where") == 0 || foreground_is_game();
+                if (keyHeld && whereOk && app.eng.running && f.on) {
+                    POINT p = m->pt;
+                    if (!g_haveLastMouse) { g_lastMouse = p; g_haveLastMouse = true; return CallNextHookEx(g_ms, nCode, w, l); }
+                    long dx = p.x - g_lastMouse.x, dy = p.y - g_lastMouse.y;
+                    g_lastMouse = p;
+                    double strength = f.val("strength") / 100.0, mult = f.val("multiplier") / 100.0, vert = f.val("vertical") / 100.0;
+                    double kx = 1.0 + (mult - 1.0) * (1.0 + strength * 0.25);
+                    double ky = kx * vert;
+                    INPUT in{}; in.type = INPUT_MOUSE; in.mi.dwFlags = MOUSEEVENTF_MOVE;
+                    in.mi.dx = (LONG)std::lround(dx * kx); in.mi.dy = (LONG)std::lround(dy * ky);
+                    in.mi.dwExtraInfo = kMacrTag;
+                    SendInput(1, &in, sizeof(in));
+                    engine_trace_emit(0x2FF, true);
+                    return 1;
+                }
             }
-            bool whereOk = (int)f.val("where") == 0 || foreground_is_game();
-            if (keyHeld && whereOk && app.eng.running && f.on) {
-                POINT p = m->pt;
-                if (!g_haveLastMouse) { g_lastMouse = p; g_haveLastMouse = true; return CallNextHookEx(g_ms, nCode, w, l); }
-                long dx = p.x - g_lastMouse.x, dy = p.y - g_lastMouse.y;
-                g_lastMouse = p;
-                double strength = f.val("strength") / 100.0, mult = f.val("multiplier") / 100.0, vert = f.val("vertical") / 100.0;
-                double kx = 1.0 + (mult - 1.0) * (1.0 + strength * 0.25);
-                double ky = kx * vert;
-                INPUT in{}; in.type = INPUT_MOUSE; in.mi.dwFlags = MOUSEEVENTF_MOVE;
-                in.mi.dx = (LONG)std::lround(dx * kx); in.mi.dy = (LONG)std::lround(dy * ky);
-                in.mi.dwExtraInfo = kMacrTag;
-                SendInput(1, &in, sizeof(in));
-                engine_trace_emit(0x2FF, true);
-                return 1;
+        }
+        // Edit assist: scale the user's own relative move toward a tile while a drag edit is held.
+        if (assist_active(app)) {
+            POINT p = m->pt;
+            if (!g_haveLastMouse) { g_lastMouse = p; g_haveLastMouse = true; return CallNextHookEx(g_ms, nCode, w, l); }
+            long dx = p.x - g_lastMouse.x, dy = p.y - g_lastMouse.y;
+            if (dx != 0 || dy != 0) {
+                float scale = 1.0f; int dist = 0; bool braked = false;
+                bool chosen = assist_choose_move(app, (int)g_lastMouse.x, (int)g_lastMouse.y, (float)dx, (float)dy, &scale, &dist, &braked);
+                if (chosen && std::fabs(scale - 1.0f) > 0.001f) {
+                    long ox = (long)std::lround(dx * scale), oy = (long)std::lround(dy * scale);
+                    if (ox == 0 && dx != 0) ox = dx > 0 ? 1 : -1;
+                    if (oy == 0 && dy != 0) oy = dy > 0 ? 1 : -1;
+                    INPUT in{}; in.type = INPUT_MOUSE; in.mi.dwFlags = MOUSEEVENTF_MOVE;
+                    in.mi.dx = ox; in.mi.dy = oy; in.mi.dwExtraInfo = kMacrTag;
+                    SendInput(1, &in, sizeof(in));
+                    g_lastMouse.x += ox; g_lastMouse.y += oy;
+                    assist_note_move((int)dx, (int)dy, (int)ox, (int)oy, scale, dist, braked);
+                    engine_trace_emit(0x2FE, true);
+                    return 1;
+                }
+                assist_note_move((int)dx, (int)dy, (int)dx, (int)dy, 1.0f, dist, false);
             }
+            g_lastMouse = p; g_haveLastMouse = true;
+            return CallNextHookEx(g_ms, nCode, w, l);
         }
         g_lastMouse = m->pt; g_haveLastMouse = true;
     }
