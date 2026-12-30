@@ -226,7 +226,14 @@ static bool g_keepPopup = false;
 bool takeShot(DeskTest& t, const std::string& label, const std::string& desc, std::vector<unsigned char>* rgb = nullptr) {
     if (t.app && t.app->hwnd && !g_keepPopup) dismiss_dialogs(t.app->hwnd);
     if (!g_winDiag.empty()) { t.out(g_winDiag); g_winDiag.clear(); }
-    Sleep(380);
+    if (g_keepPopup) {
+        // The popup closes when the desktop gets a click; hold it open until a few frames are on screen.
+        int s0 = g_uiFrameSeq;
+        for (int i = 0; i < 80 && g_uiFrameSeq < s0 + 5; ++i) { t.app->menuPopupOpen = true; Sleep(20); }
+        Sleep(60);
+    } else {
+        Sleep(380);
+    }
     char name[220];
     snprintf(name, sizeof(name), "%02d_%s_fullscreen.png", ++t.shotNo, label.c_str());
     std::wstring path = t.dir + L"\\screenshots\\" + Widen(name);
@@ -535,9 +542,9 @@ void runAll(DeskTest& t) {
         setPage(app, PG_KEYS);
         SetCursorPos(1010, 430);
         Sleep(350);
+        g_keepPopup = true;
         app.menuPopupOpen = true;
         Sleep(350);
-        g_keepPopup = true;
         takeShot(t, "infinity_popup", "Infinity logo menu popup");
         g_keepPopup = false;
         app.menuPopupOpen = false;

@@ -696,9 +696,9 @@ static void draw_topbar(App& app, ImDrawList* dl, float cx, float cy, float cw, 
         // original logo: peach 2 px rounded-square outline with a dark inside and the white infinity glyph
         ImVec2 a(cx + 20 * gU, cy + 22 * gU), b(cx + 44 * gU, cy + 46 * gU);
         dl->AddRectFilled(a, b, IM_COL32(16, 16, 18, 255), 7 * gU);
-        dl->AddRect(a, b, IM_COL32(202, 164, 144, 255), 7 * gU, 0, 2.0f * gU);
-        ui_logo(dl, ImVec2(cx + 32 * gU, cy + 34 * gU), 7.4f * gU, IM_COL32(232, 233, 235, 255), 1.75f * gU);
-        txt(dl, fReg(), 13.0f * gU, ImVec2(cx + 51 * gU, cy + 28.5f * gU), CText(), "Infinity");
+        dl->AddRect(a, b, IM_COL32(214, 172, 147, 255), 7 * gU, 0, 2.1f * gU);
+        ui_logo(dl, ImVec2(cx + 32 * gU, cy + 34 * gU), 8.3f * gU, IM_COL32(240, 241, 243, 255), 2.0f * gU);
+        txt(dl, fReg(), 14.3f * gU, ImVec2(cx + 50 * gU, cy + 26.5f * gU), IM_COL32(236, 237, 239, 255), "Infinity");
         {
             float chx = cx + 105 * gU, chy = cy + 36 * gU;
             ImU32 cc = app.menuPopupOpen ? CText() : CDim();
@@ -718,8 +718,9 @@ static void draw_topbar(App& app, ImDrawList* dl, float cx, float cy, float cw, 
     };
     int cur = app.pageOverride >= 0 ? app.pageOverride : app.page;
     if (cur == PG_TUTORIAL || cur == PG_COLOURS || cur == PG_PROFILES || cur == PG_SETTINGS) cur = PG_EDIT;
-    // Original: the active pill shows only on the Editing tab (and while an Editing overlay is open).
-    int activeIdx = (cur == PG_EDIT) ? 0 : -1;
+    // Original: the active pill shows on the four main tabs and while an Editing overlay is open; not on Aim, Keys or Visuals.
+    int activeIdx = -1;
+    if (cur >= PG_EDIT && cur <= PG_UTIL) for (int i = 0; i < 6; ++i) if (tabs[i].page == cur) activeIdx = i;
     rrect(dl, ImVec2(cx + 182 * gU, cy + 15 * gU), ImVec2(cx + 633 * gU, cy + 55 * gU), 20 * gU, IM_COL32(21, 22, 26, 255));
     if (activeIdx >= 0) {
         float ac = tabs[activeIdx].c;
@@ -743,7 +744,7 @@ static void draw_topbar(App& app, ImDrawList* dl, float cx, float cy, float cw, 
     // search icon (center card-local 750.5, 35.5)
     {
         ImVec2 c(cx + 750.5f * gU, cy + 35.5f * gU);
-        ImU32 col = app.focusSearch ? CText() : CDim();
+        ImU32 col = app.focusSearch ? IM_COL32(236, 237, 239, 255) : IM_COL32(176, 179, 187, 255);
         dl->AddCircle(ImVec2(c.x - 0.5f * gU, c.y - 0.5f * gU), 4.6f * gU, col, 20, 1.5f * gU);
         dl->AddLine(ImVec2(c.x + 2.9f * gU, c.y + 2.9f * gU), ImVec2(c.x + 6.8f * gU, c.y + 6.8f * gU), col, 1.5f * gU);
         if (hit(900002, ImVec2(c.x - 14 * gU, c.y - 14 * gU), ImVec2(28 * gU, 28 * gU))) {
@@ -754,7 +755,7 @@ static void draw_topbar(App& app, ImDrawList* dl, float cx, float cy, float cw, 
     // table icon (card-local rect (781,30)-(791,39), rounded, two inner column bars)
     {
         ImVec2 a(cx + 781 * gU, cy + 30 * gU), b(cx + 792 * gU, cy + 40 * gU);
-        ImU32 col = CDim();
+        ImU32 col = IM_COL32(176, 179, 187, 255);
         dl->AddRect(a, b, col, 2.0f * gU, 0, 1.4f * gU);
         dl->AddLine(ImVec2(a.x + 4.0f * gU, a.y + 2.0f * gU), ImVec2(a.x + 4.0f * gU, b.y - 2.0f * gU), col, 1.3f * gU);
         dl->AddLine(ImVec2(a.x + 7.0f * gU, a.y + 2.0f * gU), ImVec2(a.x + 7.0f * gU, b.y - 2.0f * gU), col, 1.3f * gU);
