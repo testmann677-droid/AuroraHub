@@ -109,15 +109,28 @@ float page_visuals(App& app, ImDrawList* dl, ImVec2 o, float width, float y, flo
     // Preview panel (liquid glass scene: W A S D + space with a purple glow); abs (347,220)-(888,380)
     {
         float px0 = LX(243), py0 = LY(115), pw = 541 * gU, ph = 160 * gU;
-        dl->AddRectFilled(ImVec2(px0, py0), ImVec2(px0 + pw, py0 + ph), IM_COL32(94, 115, 135, 255), 10 * gU);
-        dl->PushClipRect(ImVec2(px0, py0 + 4 * gU), ImVec2(px0 + pw, py0 + ph - 4 * gU), false);
-        float midY = LY(200);
-        dl->AddRectFilledMultiColor(ImVec2(px0, py0), ImVec2(px0 + pw, midY),
-                                    IM_COL32(87, 114, 141, 255), IM_COL32(87, 114, 141, 255),
-                                    IM_COL32(123, 122, 116, 255), IM_COL32(123, 122, 116, 255));
-        dl->AddRectFilledMultiColor(ImVec2(px0, midY), ImVec2(px0 + pw, py0 + ph),
-                                    IM_COL32(123, 122, 116, 255), IM_COL32(123, 122, 116, 255),
-                                    IM_COL32(45, 52, 47, 255), IM_COL32(45, 52, 47, 255));
+        dl->AddRectFilled(ImVec2(px0, py0), ImVec2(px0 + pw, py0 + ph), IM_COL32(96, 122, 149, 255), 10 * gU);
+        float ysA[5] = { 220, 260, 300, 340, 379 };
+        ImU32 csA[5] = { IM_COL32(96, 122, 149, 255), IM_COL32(102, 117, 130, 255), IM_COL32(118, 120, 118, 255), IM_COL32(95, 96, 88, 255), IM_COL32(55, 61, 57, 255) };
+        dl->PushClipRect(ImVec2(px0, py0), ImVec2(px0 + pw, py0 + ph), false);
+        for (int b = 0; b < 4; ++b) {
+            float ya = LY(ysA[b] - 105.0f), yb = LY(ysA[b + 1] - 105.0f);
+            dl->AddRectFilledMultiColor(ImVec2(px0, ya), ImVec2(px0 + pw, yb), csA[b], csA[b], csA[b + 1], csA[b + 1]);
+        }
+        // round the four corners back to the card colour
+        auto cornerMask = [&](float ccx, float ccy, float a0, float a1) {
+            ImVec2 pts[10];
+            pts[0] = ImVec2(ccx, ccy);
+            for (int k = 0; k < 8; ++k) {
+                float a = a0 + (a1 - a0) * (float)k / 7.0f;
+                pts[1 + k] = ImVec2(ccx + std::cos(a) * 10 * gU, ccy + std::sin(a) * 10 * gU);
+            }
+            dl->AddConvexPolyFilled(pts, 10, IM_COL32(21, 22, 26, 255));
+        };
+        cornerMask(px0 + 10 * gU, py0 + 10 * gU, 3.14159265f, 4.71238898f);
+        cornerMask(px0 + pw - 10 * gU, py0 + 10 * gU, 4.71238898f, 6.28318531f);
+        cornerMask(px0 + pw - 10 * gU, py0 + ph - 10 * gU, 0.0f, 1.57079633f);
+        cornerMask(px0 + 10 * gU, py0 + ph - 10 * gU, 1.57079633f, 3.14159265f);
         auto AXv = [&](float v) { return LX(v - 104.0f); };
         auto AYv = [&](float v) { return LY(v - 105.0f); };
         // purple halo behind S and the space bar
@@ -134,11 +147,11 @@ float page_visuals(App& app, ImDrawList* dl, ImVec2 o, float width, float y, flo
                 txt(dl, FnMedium(), fs, ImVec2(AXv(ax0) + ((ax1 - ax0) * gU - tw) * 0.5f, AYv(ay0) + (ay1 - ay0) * gU * 0.5f - fs * 0.62f), tc, label);
             }
         };
-        pkc(552, 282, 594, 324, 12 * gU, IM_COL32(40, 44, 49, 255), IM_COL32(84, 88, 96, 150), "A", colWhite, 15.0f * gU);
-        pkc(644, 282, 686, 324, 12 * gU, IM_COL32(40, 44, 49, 255), IM_COL32(84, 88, 96, 150), "D", colWhite, 15.0f * gU);
-        pkc(598, 282, 640, 324, 12 * gU, IM_COL32(120, 100, 166, 255), IM_COL32(168, 150, 214, 130), "S", colWhite, 15.0f * gU);
-        pkc(598, 226, 640, 270, 12 * gU, IM_COL32(40, 44, 49, 255), IM_COL32(84, 88, 96, 150), "W", colWhite, 15.0f * gU);
-        pkc(552, 330, 684, 366, 14 * gU, IM_COL32(128, 108, 172, 245), IM_COL32(166, 148, 212, 120), "Space", IM_COL32(36, 28, 52, 255), 13.5f * gU);
+        pkc(552, 282, 594, 324, 12 * gU, IM_COL32(42, 44, 46, 255), IM_COL32(82, 85, 90, 150), "A", colWhite, 15.0f * gU);
+        pkc(644, 282, 686, 324, 12 * gU, IM_COL32(42, 44, 46, 255), IM_COL32(82, 85, 90, 150), "D", colWhite, 15.0f * gU);
+        pkc(598, 282, 640, 324, 12 * gU, IM_COL32(104, 87, 140, 255), IM_COL32(150, 132, 192, 130), "S", colWhite, 15.0f * gU);
+        pkc(598, 226, 640, 270, 12 * gU, IM_COL32(42, 44, 46, 255), IM_COL32(82, 85, 90, 150), "W", colWhite, 15.0f * gU);
+        pkc(552, 330, 684, 366, 14 * gU, IM_COL32(118, 100, 160, 245), IM_COL32(154, 138, 198, 120), "", colWhite, 13.5f * gU);
         ImVec2 sp[6] = { ImVec2(AXv(543), AYv(236)), ImVec2(AXv(645), AYv(206)), ImVec2(AXv(612), AYv(305)), ImVec2(AXv(540), AYv(318)), ImVec2(AXv(438), AYv(268)), ImVec2(AXv(676), AYv(246)) };
         ImU32 sc[6] = { IM_COL32(242, 169, 126, 225), IM_COL32(242, 169, 126, 225), IM_COL32(236, 237, 239, 190), IM_COL32(242, 169, 126, 190), IM_COL32(200, 202, 208, 150), IM_COL32(176, 156, 232, 190) };
         for (int i = 0; i < 6; ++i) dl->AddCircleFilled(sp[i], (i % 2 ? 1.5f : 2.0f) * gU, sc[i], 10);
@@ -305,7 +318,7 @@ void draw_tuning_modal(App& app, ImDrawList* dl, float W, float H, float cx, flo
     const ImU32 colDim = IM_COL32(154, 157, 165, 255);
     float mx = cx + 209 * gU, my = cy + 94 * gU, mw = 398 * gU, mh = 394 * gU;
     rrect(dl, ImVec2(mx, my), ImVec2(mx + mw, my + mh), 14 * gU, IM_COL32(28, 30, 35, 255), IM_COL32(41, 43, 48, 255), 1.0f);
-    txt(dl, FnMedium(), 17.0f * gU, ImVec2(mx + 26 * gU, my + 13 * gU), colWhite, "Automatic tuning");
+    txt(dl, FnMedium(), 16.0f * gU, ImVec2(mx + 23 * gU, my + 17 * gU), colWhite, "Automatic tuning");
     {
         ImVec2 c(mx + (mw - 26 * gU), my + 24 * gU);
         dl->AddLine(ImVec2(c.x - 4.5f * gU, c.y - 4.5f * gU), ImVec2(c.x + 4.5f * gU, c.y + 4.5f * gU), colDim, 1.7f * gU);
@@ -313,7 +326,7 @@ void draw_tuning_modal(App& app, ImDrawList* dl, float W, float H, float cx, flo
         if (hit(611000, ImVec2(c.x - 14 * gU, c.y - 14 * gU), ImVec2(28 * gU, 28 * gU))) app.page = PG_EDIT;
     }
     static bool fitOn = false;
-    txt(dl, FnRegular(), 15.5f * gU, ImVec2(mx + 26 * gU, my + 53 * gU), IM_COL32(196, 199, 205, 255), "Fit timing to my game");
+    txt(dl, FnRegular(), 16.0f * gU, ImVec2(mx + 23 * gU, my + 57 * gU), IM_COL32(196, 199, 205, 255), "Fit timing to my game");
     {
         ImVec2 tp(mx + 343 * gU, my + 58 * gU);
         float tw = 33 * gU, th = 17 * gU;
@@ -328,25 +341,25 @@ void draw_tuning_modal(App& app, ImDrawList* dl, float W, float H, float cx, flo
     }
 
     // Frame rate range slider
-    txt(dl, FnRegular(), 15.0f * gU, ImVec2(mx + 26 * gU, my + 95 * gU), IM_COL32(140, 143, 151, 255), "Frame rate");
+    txt(dl, FnRegular(), 15.5f * gU, ImVec2(mx + 23 * gU, my + 98 * gU), IM_COL32(140, 143, 151, 255), "Frame rate");
     {
-        float vw = txt_w(FnMedium(), 15.0f * gU, "60 - 144 fps");
-        txt(dl, FnMedium(), 15.0f * gU, ImVec2(mx + mw - 25 * gU - vw, my + 95 * gU), IM_COL32(140, 143, 151, 255), "60 - 144 fps");
+        float vw = txt_w(FnMedium(), 15.5f * gU, "60 - 144 fps");
+        txt(dl, FnMedium(), 15.5f * gU, ImVec2(mx + mw - 25 * gU - vw, my + 98 * gU), IM_COL32(140, 143, 151, 255), "60 - 144 fps");
     }
     {
-        float sx = mx + 27 * gU, sw = 344 * gU, sy = my + 141 * gU;
+        float sx = mx + 27 * gU, sw = 344 * gU, sy = my + 136 * gU;
         rrect(dl, ImVec2(sx, sy), ImVec2(sx + sw, sy + 4 * gU), 2.0f * gU, IM_COL32(33, 36, 41, 255));
-        float k1 = sx + 25 * gU, k2 = sx + 87 * gU;
+        float k1 = sx + 20 * gU, k2 = sx + 334 * gU;
         dl->AddRectFilled(ImVec2(k1, sy), ImVec2(k2, sy + 4 * gU), IM_COL32(116, 119, 126, 255));
         dl->AddCircleFilled(ImVec2(k1, sy + 2.0f * gU), 5.0f * gU, IM_COL32(150, 153, 160, 255), 20);
         dl->AddCircleFilled(ImVec2(k2, sy + 2.0f * gU), 5.0f * gU, IM_COL32(150, 153, 160, 255), 20);
     }
     // Ping slider
-    txt(dl, FnRegular(), 15.0f * gU, ImVec2(mx + 26 * gU, my + 176 * gU), IM_COL32(140, 143, 151, 255), "Ping");
+    txt(dl, FnRegular(), 15.5f * gU, ImVec2(mx + 23 * gU, my + 171 * gU), IM_COL32(140, 143, 151, 255), "Ping");
     {
-        float vw = txt_w(FnMedium(), 15.0f * gU, "Not used");
-        txt(dl, FnMedium(), 15.0f * gU, ImVec2(mx + mw - 25 * gU - vw, my + 176 * gU), IM_COL32(140, 143, 151, 255), "Not used");
-        float sx = mx + 27 * gU, sw = 344 * gU, sy = my + 219 * gU;
+        float vw = txt_w(FnMedium(), 15.5f * gU, "Not used");
+        txt(dl, FnMedium(), 15.5f * gU, ImVec2(mx + mw - 25 * gU - vw, my + 171 * gU), IM_COL32(140, 143, 151, 255), "Not used");
+        float sx = mx + 27 * gU, sw = 344 * gU, sy = my + 212 * gU;
         rrect(dl, ImVec2(sx, sy), ImVec2(sx + sw, sy + 4 * gU), 2.0f * gU, IM_COL32(33, 36, 41, 255));
         dl->AddCircleFilled(ImVec2(sx + 4 * gU, sy + 2.0f * gU), 5.0f * gU, IM_COL32(150, 153, 160, 255), 20);
     }
@@ -355,31 +368,31 @@ void draw_tuning_modal(App& app, ImDrawList* dl, float W, float H, float cx, flo
     const char* tuneVal[3] = { "Reliability", "Balance", "Speed" };
     static int dli = 0, ti = 0;
     for (int k = 0; k < 2; ++k) {
-        float ry = my + (258.0f + 41.0f * (float)k) * gU;
+        float ry = my + (248.0f + 41.0f * (float)k) * gU;
         const char* lab = k == 0 ? "Display limit (V-Sync)" : "Tune for";
         const char* val = k == 0 ? dlVal[dli] : tuneVal[ti];
-        txt(dl, FnRegular(), 15.0f * gU, ImVec2(mx + 26 * gU, ry), IM_COL32(140, 143, 151, 255), lab);
+        txt(dl, FnRegular(), 15.0f * gU, ImVec2(mx + 23 * gU, ry), IM_COL32(140, 143, 151, 255), lab);
         float vw = txt_w(FnMedium(), 15.0f * gU, val);
-        vis_chev(dl, mx + mw - 31 * gU, ry + 9 * gU, IM_COL32(140, 143, 150, 255));
-        txt(dl, FnMedium(), 15.0f * gU, ImVec2(mx + mw - 45 * gU - vw, ry), IM_COL32(140, 143, 151, 255), val);
+        vis_chev(dl, mx + mw - 30 * gU, ry + 9 * gU, IM_COL32(140, 143, 150, 255));
+        txt(dl, FnMedium(), 15.0f * gU, ImVec2(mx + mw - 43 * gU - vw, ry), IM_COL32(140, 143, 151, 255), val);
         if (hit(611010 + k, ImVec2(mx + 20 * gU, ry - 5 * gU), ImVec2(mw - 40 * gU, 26 * gU))) {
             if (k == 0) dli = (dli + 1) % 3; else ti = (ti + 1) % 3;
         }
     }
-    dl->AddLine(ImVec2(mx, my + 348 * gU), ImVec2(mx + mw, my + 348 * gU), IM_COL32(38, 41, 47, 255), 1.0f);
+    dl->AddLine(ImVec2(mx, my + 330 * gU), ImVec2(mx + mw, my + 330 * gU), IM_COL32(38, 41, 47, 255), 1.0f);
     {
         const char* foot = "Your own timing, unchanged";
         float fw = txt_w(FnRegular(), 14.0f * gU, foot);
-        txt(dl, FnRegular(), 14.0f * gU, ImVec2(mx + (mw - fw) * 0.5f, my + 361 * gU), IM_COL32(140, 143, 151, 255), foot);
+        txt(dl, FnRegular(), 14.0f * gU, ImVec2(mx + (mw - fw) * 0.5f, my + 337 * gU), IM_COL32(140, 143, 151, 255), foot);
     }
     // Help bubble to the right of the toggle
     {
-        float tx = mx + 353 * gU, ty = my + 91 * gU, tw = 253 * gU;
+        float tx = mx + 353 * gU, ty = my + 94 * gU, tw = 253 * gU;
         const char* l1 = "Only ever makes presses and waits";
         const char* l2 = "longer, never shorter than what you set.";
         float h = 46 * gU;
         rrect(dl, ImVec2(tx, ty), ImVec2(tx + tw, ty + h), 10 * gU, IM_COL32(28, 30, 35, 255), IM_COL32(41, 43, 48, 255), 1.0f);
-        txt(dl, FnRegular(), 14.0f * gU, ImVec2(tx + 11 * gU, ty + 6 * gU), IM_COL32(201, 202, 204, 255), l1);
-        txt(dl, FnRegular(), 14.0f * gU, ImVec2(tx + 11 * gU, ty + 23 * gU), IM_COL32(201, 202, 204, 255), l2);
+        txt(dl, FnRegular(), 14.5f * gU, ImVec2(tx + 11 * gU, ty + 6 * gU), IM_COL32(201, 202, 204, 255), l1);
+        txt(dl, FnRegular(), 14.5f * gU, ImVec2(tx + 11 * gU, ty + 23 * gU), IM_COL32(201, 202, 204, 255), l2);
     }
 }

@@ -214,16 +214,17 @@ void engine_thread(Engine* e) {
     LARGE_INTEGER qf; QueryPerformanceFrequency(&qf);
     while (e->threadRun) {
         double now = engine_now_ms();
-        LARGE_INTEGER q0, q1; QueryPerformanceCounter(&q0);
+        LARGE_INTEGER q0, q1;
         {
             std::lock_guard<std::mutex> lk(e->mu);
+            QueryPerformanceCounter(&q0);
             while (!e->queue.empty()) {
                 auto ev = e->queue.front(); e->queue.pop_front();
                 engine_key(*e, ev.first, ev.second, now);
             }
             engine_tick(*e, now);
+            QueryPerformanceCounter(&q1);
         }
-        QueryPerformanceCounter(&q1);
         double us = (double)(q1.QuadPart - q0.QuadPart) * 1e6 / (double)qf.QuadPart;
         double prev = g_respUs.load();
         g_respUs.store(prev <= 0.0 ? us : prev * 0.92 + us * 0.08);

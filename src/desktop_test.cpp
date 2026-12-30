@@ -222,8 +222,9 @@ void dismiss_dialogs(HWND own) {
     SetForegroundWindow(own);
 }
 
+static bool g_keepPopup = false;
 bool takeShot(DeskTest& t, const std::string& label, const std::string& desc, std::vector<unsigned char>* rgb = nullptr) {
-    if (t.app && t.app->hwnd) dismiss_dialogs(t.app->hwnd);
+    if (t.app && t.app->hwnd && !g_keepPopup) dismiss_dialogs(t.app->hwnd);
     if (!g_winDiag.empty()) { t.out(g_winDiag); g_winDiag.clear(); }
     Sleep(380);
     char name[220];
@@ -536,7 +537,9 @@ void runAll(DeskTest& t) {
         Sleep(350);
         app.menuPopupOpen = true;
         Sleep(350);
+        g_keepPopup = true;
         takeShot(t, "infinity_popup", "Infinity logo menu popup");
+        g_keepPopup = false;
         app.menuPopupOpen = false;
     }
 

@@ -217,9 +217,9 @@ bool hit(int id, ImVec2 pos, ImVec2 sz) {
 }
 
 void ui_logo(ImDrawList* dl, ImVec2 c, float r, ImU32 col, float th) {
-    float dx = r * 0.58f;
-    dl->AddCircle(ImVec2(c.x - dx, c.y), r * 0.80f, col, 28, th);
-    dl->AddCircle(ImVec2(c.x + dx, c.y), r * 0.80f, col, 28, th);
+    float dx = r * 0.50f;
+    dl->AddCircle(ImVec2(c.x - dx, c.y), r * 0.63f, col, 28, th);
+    dl->AddCircle(ImVec2(c.x + dx, c.y), r * 0.63f, col, 28, th);
 }
 
 void ui_icon(ImDrawList* dl, int idx, ImVec2 c, ImU32 col) {

@@ -72,9 +72,9 @@ void draw_infinity_popup(App& app, ImDrawList* dl, float W, float H) {
     rows[12] = { "Response", resp, 3, "" };
     rows[13] = { "Quit", "", 4, "" };
     float rowCy[14];
-    rowCy[0] = 26.0f; rowCy[1] = 62.0f;
-    for (int i = 2; i <= 12; ++i) rowCy[i] = 102.5f + (i - 2) * 36.0f;
-    rowCy[13] = 503.0f;
+    rowCy[0] = 28.0f; rowCy[1] = 68.5f;
+    for (int i = 2; i <= 12; ++i) rowCy[i] = 104.5f + (i - 2) * 36.2f;
+    rowCy[13] = 509.5f;
     auto chev = [&](float ax, float ay, ImU32 col, bool down) {
         float sc = gU;
         if (down) {
@@ -240,13 +240,13 @@ void draw_tutorial(App& app, ImDrawList* dl, float W, float H) {
     // Title + subtitle
     {
         float tw = txt_w(FnMedium(), 29.0f * gU, titles[step]);
-        txt(dl, FnMedium(), 29.0f * gU, ImVec2(tx + (cw - tw) * 0.5f, ty + 180 * gU), colWhite, titles[step]);
+        txt(dl, FnMedium(), 29.0f * gU, ImVec2(tx + (cw - tw) * 0.5f, ty + 182 * gU), colWhite, titles[step]);
         float sw = txt_w(FnRegular(), 16.5f * gU, subs[step]);
-        txt(dl, FnRegular(), 16.5f * gU, ImVec2(tx + (cw - sw) * 0.5f, ty + 217 * gU), colDim, subs[step]);
+        txt(dl, FnRegular(), 16.5f * gU, ImVec2(tx + (cw - sw) * 0.5f, ty + 219 * gU), colDim, subs[step]);
     }
     // Three numbered points: circles abs (331.5, 432.5/466.5/500.5) r11.5
     for (int i = 0; i < 3; ++i) {
-        float cyy = ty + (272.5f + 34.0f * (float)i) * gU;
+        float cyy = ty + (274.5f + 34.0f * (float)i) * gU;
         ImVec2 c(tx + 119.5f * gU, cyy);
         dl->AddCircleFilled(c, 11.5f * gU, T.accent, 28);
         char num[4]; snprintf(num, sizeof(num), "%d", i + 1);
@@ -260,8 +260,8 @@ void draw_tutorial(App& app, ImDrawList* dl, float W, float H) {
         bool hov = inside(U->mouse, a, ImVec2(b.x - a.x, b.y - a.y));
         rrect(dl, a, b, 17.5f * gU, hov ? IM_COL32(250, 184, 144, 255) : IM_COL32(242, 169, 126, 255));
         const char* lbl = step == 3 ? "Finish" : "Let's go";
-        float lw = txt_w(FnMedium(), 16.5f * gU, lbl);
-        txt(dl, FnMedium(), 16.5f * gU, ImVec2(a.x + (b.x - a.x - lw) * 0.5f, a.y + 9 * gU), IM_COL32(26, 22, 20, 255), lbl);
+        float lw = txt_w(FnMedium(), 16.0f * gU, lbl);
+        txt(dl, FnMedium(), 16.0f * gU, ImVec2(a.x + (b.x - a.x - lw) * 0.5f, a.y + 10 * gU), IM_COL32(26, 22, 20, 255), lbl);
         if (hit(970001, a, ImVec2(b.x - a.x, b.y - a.y))) {
             if (step >= 3) ui_tutorial_finish(app);
             else { app.tutorialStep = step + 1; config_save(app); }

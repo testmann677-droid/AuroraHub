@@ -157,8 +157,8 @@ static float feature_row(App& app, ImDrawList* dl, float x0, float y, float w, i
     // icon
     ui_icon(dl, feature_icon(f.id), ImVec2(x0 + 22.5f * gU, y + h * 0.5f + 1.5f * gU), f.on ? T.accent : IM_COL32(92, 95, 103, 255));
     // title + short description
-    txt(dl, fCard(), 17.0f * gU, ImVec2(x0 + 54 * gU, y + 8.0f * gU), f.on ? CText() : CDim(), f.title);
-    txt(dl, fSmall(), 14.0f * gU, ImVec2(x0 + 54 * gU, y + 28.0f * gU), f.on ? IM_COL32(137, 140, 148, 255) : IM_COL32(124, 127, 135, 255), f.shortDesc);
+    txt(dl, fCard(), 17.0f * gU, ImVec2(x0 + 54 * gU, y + 13.0f * gU), f.on ? CText() : CDim(), f.title);
+    txt(dl, fSmall(), 14.0f * gU, ImVec2(x0 + 54 * gU, y + 32.5f * gU), f.on ? IM_COL32(137, 140, 148, 255) : IM_COL32(124, 127, 135, 255), f.shortDesc);
     // right keybind label
     std::string rl = feature_right_label(app, f);
     float tw = txt_w(fReg(), 15.5f * gU, rl);
@@ -461,7 +461,7 @@ static float aim_page(App& app, ImDrawList* dl, float x0, float top, float w, fl
     // left visualizer card: abs (134,220)-(422,547)
     {
         rrect(dl, ImVec2(x0, y), ImVec2(x0 + 288 * gU, y + 327 * gU), 14 * gU, cardFill, cardLine, 1.0f);
-        ImVec2 c(x0 + 144 * gU, y + 148 * gU);
+        ImVec2 c(x0 + 144 * gU, y + 144 * gU);
         const float R = 80 * gU;
         ImU32 faint = IM_COL32(48, 50, 57, 255);
         float tt = (float)(app.now / 1000.0);
@@ -481,11 +481,11 @@ static float aim_page(App& app, ImDrawList* dl, float x0, float top, float w, fl
         const char* l1 = "Move the mouse to see what changes";
         const char* l2 = "Grey is your hand, colour is the result";
         float w1 = txt_w(fReg(), 15.0f * gU, l1), w2 = txt_w(fReg(), 15.0f * gU, l2);
-        txt(dl, fReg(), 15.0f * gU, ImVec2(x0 + 144 * gU - w1 * 0.5f, y + 290 * gU), IM_COL32(203, 206, 213, 255), l1);
-        txt(dl, fReg(), 15.0f * gU, ImVec2(x0 + 144 * gU - w2 * 0.5f, y + 308 * gU), IM_COL32(128, 131, 139, 255), l2);
+        txt(dl, fReg(), 15.0f * gU, ImVec2(x0 + 144 * gU - w1 * 0.5f, y + 288 * gU), IM_COL32(203, 206, 213, 255), l1);
+        txt(dl, fReg(), 15.0f * gU, ImVec2(x0 + 144 * gU - w2 * 0.5f, y + 306 * gU), IM_COL32(128, 131, 139, 255), l2);
     }
     float rx = x0 + 312 * gU, rw = 444 * gU;
-    txt(dl, fReg(), 14.5f * gU, ImVec2(rx, y + 3 * gU), IM_COL32(154, 157, 165, 255), "Not measured yet. Calibration takes about two minutes.");
+    txt(dl, fReg(), 15.0f * gU, ImVec2(rx, y + 3 * gU), IM_COL32(154, 157, 165, 255), "Not measured yet. Calibration takes about two minutes.");
     {
         ImVec2 a(rx, y + 28 * gU), b(rx + 218 * gU, y + 63 * gU);
         bool hov = inside(U->mouse, a, ImVec2(b.x - a.x, b.y - a.y));
@@ -514,12 +514,12 @@ static float aim_page(App& app, ImDrawList* dl, float x0, float top, float w, fl
         ImVec2 ra(rx, ry), rb(rx + rw, ry + 58 * gU);
         rrect(dl, ra, rb, 12 * gU, cardFill, cardLine, 1.0f);
         const char* icId = i == 0 ? "dynamic" : "learning";
-        ui_icon(dl, feature_icon(icId), ImVec2(rx + 25 * gU, ry + 29 * gU), IM_COL32(140, 143, 151, 255));
-        txt(dl, fReg(), 15.0f * gU, ImVec2(rx + 46 * gU, ry + 11 * gU), colWhite, rows[i].title);
-        txt(dl, fSmall(), 13.5f * gU, ImVec2(rx + 46 * gU, ry + 31 * gU), colDim, rows[i].desc);
+        ui_icon(dl, feature_icon(icId), ImVec2(rx + 27 * gU, ry + 28 * gU), IM_COL32(140, 143, 151, 255));
+        txt(dl, fReg(), 17.0f * gU, ImVec2(rx + 54 * gU, ry + 8 * gU), colWhite, rows[i].title);
+        txt(dl, fSmall(), 14.0f * gU, ImVec2(rx + 54 * gU, ry + 30 * gU), colDim, rows[i].desc);
         std::string vs = rows[i].val;
-        float vw = txt_w(fSmall(), 14.0f * gU, vs.c_str());
-        txt(dl, fSmall(), 14.0f * gU, ImVec2(rx + 382 * gU - vw, ry + 21 * gU), colDim, vs.c_str());
+        float vw = txt_w(fSmall(), 15.0f * gU, vs.c_str());
+        txt(dl, fSmall(), 15.0f * gU, ImVec2(rx + 373 * gU - vw, ry + 20 * gU), colDim, vs.c_str());
         ImVec2 tp(rx + 406 * gU, ry + 20 * gU);
         static float anim2[2] = { 0, 0 };
         float tgt = rows[i].on ? 1.0f : 0.0f;
@@ -533,16 +533,16 @@ static float aim_page(App& app, ImDrawList* dl, float x0, float top, float w, fl
     }
     {
         const char* links[3] = { "Copy curve", "Paste curve", "Start over" };
-        float lc[3] = { 70, 199, 326 };
+        float lc[3] = { 74, 203, 330 };
         for (int i = 0; i < 3; ++i) {
-            float tw = txt_w(fReg(), 15.0f * gU, links[i]);
-            ImVec2 p(rx + (lc[i] - 55) * gU, y + 219 * gU);
+            float tw = txt_w(fReg(), 16.0f * gU, links[i]);
+            ImVec2 p(rx + (lc[i] - 55) * gU, y + 214 * gU);
             bool hov = inside(U->mouse, p, ImVec2(110 * gU, 22 * gU));
-            txt(dl, fReg(), 15.0f * gU, ImVec2(rx + lc[i] * gU - tw * 0.5f, y + 221 * gU), hov ? colWhite : IM_COL32(203, 206, 213, 255), links[i]);
+            txt(dl, fReg(), 16.0f * gU, ImVec2(rx + lc[i] * gU - tw * 0.5f, y + 217 * gU), hov ? colWhite : IM_COL32(203, 206, 213, 255), links[i]);
             if (hit(615030 + i, p, ImVec2(110 * gU, 22 * gU))) app.setToast(Sf("%s: nothing measured yet.", links[i]));
         }
-        dl->PushClipRect(ImVec2(rx - 2 * gU, y + 239 * gU), ImVec2(rx + 452 * gU, y + 264 * gU), true);
-        txt(dl, fReg(), 15.0f * gU, ImVec2(rx, y + 242 * gU), IM_COL32(226, 122, 86, 255),
+        dl->PushClipRect(ImVec2(rx - 2 * gU, y + 246 * gU), ImVec2(rx + 453 * gU, y + 271 * gU), true);
+        txt(dl, fReg(), 15.0f * gU, ImVec2(rx, y + 249 * gU), IM_COL32(226, 122, 86, 255),
             "Windows' \"Enhance pointer precision\" is on and bends the curve on the desktop.");
         dl->PopClipRect();
     }
@@ -694,13 +694,13 @@ static void draw_topbar(App& app, ImDrawList* dl, float cx, float cy, float cw, 
     (void)cw;
     if (withLogo) {
         // original logo: peach 2 px rounded-square outline with a dark inside and the white infinity glyph
-        ImVec2 a(cx + 24 * gU, cy + 24 * gU), b(cx + 48 * gU, cy + 48 * gU);
-        dl->AddRectFilled(a, b, IM_COL32(22, 18, 17, 255), 7 * gU);
+        ImVec2 a(cx + 20 * gU, cy + 22 * gU), b(cx + 44 * gU, cy + 46 * gU);
+        dl->AddRectFilled(a, b, IM_COL32(16, 16, 18, 255), 7 * gU);
         dl->AddRect(a, b, IM_COL32(202, 164, 144, 255), 7 * gU, 0, 2.0f * gU);
-        ui_logo(dl, ImVec2(cx + 36 * gU, cy + 36 * gU), 6.8f * gU, IM_COL32(232, 233, 235, 255), 1.75f * gU);
-        txt(dl, fReg(), 14.0f * gU, ImVec2(cx + 54 * gU, cy + 28.0f * gU), CText(), "Infinity");
+        ui_logo(dl, ImVec2(cx + 32 * gU, cy + 34 * gU), 7.4f * gU, IM_COL32(232, 233, 235, 255), 1.75f * gU);
+        txt(dl, fReg(), 13.0f * gU, ImVec2(cx + 51 * gU, cy + 28.5f * gU), CText(), "Infinity");
         {
-            float chx = cx + 102 * gU, chy = cy + 36 * gU;
+            float chx = cx + 105 * gU, chy = cy + 36 * gU;
             ImU32 cc = app.menuPopupOpen ? CText() : CDim();
             dl->AddLine(ImVec2(chx - 3.5f * gU, chy - 2 * gU), ImVec2(chx, chy + 1.5f * gU), cc, 1.5f);
             dl->AddLine(ImVec2(chx, chy + 1.5f * gU), ImVec2(chx + 3.5f * gU, chy - 2 * gU), cc, 1.5f);
@@ -779,22 +779,35 @@ static void draw_secondary_header(App& app, ImDrawList* dl, float cx, float cy, 
 // ---------------------------------------------------------------- grid overview (original grid button)
 static void draw_grid(App& app, ImDrawList* dl, float W, float H) {
     // Original grid overview: full-screen backdrop effect, faint rings and five overlapping page cards.
-    dl->AddRectFilledMultiColor(ImVec2(0, 0), ImVec2(W, H), IM_COL32(22, 31, 42, 255), IM_COL32(28, 26, 42, 255), IM_COL32(50, 38, 58, 255), IM_COL32(25, 33, 46, 255));
-    for (int i = 0; i < 5; ++i) {
-        float r = (150.0f + 70.0f * (float)i) * gU;
-        dl->AddCircle(ImVec2(W * 0.78f, H * 0.86f), r, IM_COL32(255, 255, 255, 8), 96, 2.0f * gU);
+    static const int xs[9] = { 0, 128, 256, 384, 512, 640, 768, 896, 1023 };
+    static const int ys[10] = { 0, 56, 108, 490, 540, 600, 660, 700, 760, 767 };
+    static const int kMeshBg[10][9][3] = {
+        { {22,32,42}, {21,28,38}, {22,26,38}, {25,29,45}, {28,29,47}, {31,29,48}, {33,29,49}, {31,27,40}, {35,28,45} },
+        { {25,32,43}, {21,27,37}, {22,26,37}, {24,27,43}, {27,28,45}, {30,28,46}, {32,28,47}, {30,26,39}, {35,28,45} },
+        { {24,25,33}, {15,19,28}, {16,19,29}, {16,18,28}, {19,20,32}, {20,17,30}, {24,20,33}, {24,19,32}, {28,21,36} },
+        { {26,31,46}, {25,27,44}, {29,29,48}, {32,29,49}, {36,29,51}, {38,29,52}, {40,29,52}, {30,21,37}, {34,22,41} },
+        { {24,28,41}, {27,29,44}, {32,31,49}, {35,32,51}, {38,32,53}, {41,32,54}, {42,29,54}, {42,29,52}, {47,30,56} },
+        { {24,27,40}, {37,38,51}, {44,42,58}, {47,43,60}, {49,43,61}, {51,42,62}, {43,30,54}, {42,28,52}, {48,31,57} },
+        { {30,32,48}, {36,36,49}, {41,39,54}, {44,39,55}, {46,41,56}, {46,38,56}, {43,31,52}, {45,33,53}, {55,38,62} },
+        { {53,54,67}, {52,52,63}, {52,52,64}, {39,37,45}, {40,37,45}, {38,35,44}, {59,51,66}, {63,54,68}, {72,60,78} },
+        { {102,103,106}, {101,102,105}, {94,98,104}, {74,74,77}, {72,71,73}, {66,68,71}, {101,100,104}, {101,99,103}, {104,102,106} },
+        { {105,105,109}, {104,104,107}, {97,101,106}, {88,87,91}, {85,85,86}, {79,81,83}, {103,103,106}, {102,102,105}, {106,104,108} },
+    };
+    for (int r = 0; r < 9; ++r) for (int c = 0; c < 8; ++c) {
+        auto CC = [&](int rr, int cc) { return IM_COL32(kMeshBg[rr][cc][0], kMeshBg[rr][cc][1], kMeshBg[rr][cc][2], 255); };
+        dl->AddRectFilledMultiColor(ImVec2((float)xs[c], (float)ys[r]), ImVec2((float)xs[c + 1], (float)ys[r + 1]), CC(r, c), CC(r, c + 1), CC(r + 1, c + 1), CC(r + 1, c));
     }
     const ImU32 accent = IM_COL32(242, 169, 126, 255);
     const ImU32 colWhite = IM_COL32(232, 234, 238, 255);
     const ImU32 colText = IM_COL32(206, 209, 215, 255);
     const ImU32 colVal = IM_COL32(150, 153, 161, 255);
-    const ImU32 cardFill = IM_COL32(21, 22, 26, 255), cardLine = IM_COL32(48, 51, 58, 255);
+    const ImU32 cardFill = IM_COL32(21, 22, 26, 255), cardLine = IM_COL32(37, 40, 46, 255);
     auto card = [&](float x0, float y0, float x1, float y1) {
-        for (int i = 3; i >= 1; --i) {
-            float e = (float)i * 2.5f * gU;
-            dl->AddRectFilled(ImVec2(x0 - e, y0 - e + 2 * gU), ImVec2(x1 + e, y1 + e + 2 * gU), IM_COL32(0, 0, 0, 14), 12 * gU);
+        for (int i = 4; i >= 1; --i) {
+            float e = (float)i * 2.2f * gU;
+            dl->AddRectFilled(ImVec2(x0 - e, y0 - e + 2 * gU), ImVec2(x1 + e, y1 + e + 3 * gU), IM_COL32(0, 0, 0, 12), 12 * gU);
         }
-        rrect(dl, ImVec2(x0, y0), ImVec2(x1, y1), 10 * gU, cardFill, cardLine, 1.4f);
+        rrect(dl, ImVec2(x0, y0), ImVec2(x1, y1), 10 * gU, cardFill, cardLine, 1.2f);
     };
     struct Col { int tab; float x, y, x1, y1; const char* title; bool sel; };
     const Col cols[5] = {
@@ -821,22 +834,22 @@ static void draw_grid(App& app, ImDrawList* dl, float W, float H) {
                 txt(dl, fReg(), 13.5f * gU, ImVec2(x1 - 12 * gU - vw, ry + 1 * gU), colVal, vals[i]);
             }
             {
-                ImVec2 rc(x0 + 109 * gU, y0 + 202 * gU);
-                const float R = 48 * gU;
-                ImU32 faint = IM_COL32(46, 48, 55, 255);
-                dl->AddCircle(rc, 65 * gU, faint, 64, 1.2f * gU);
-                dl->AddCircle(rc, 32 * gU, faint, 48, 1.2f * gU);
-                dl->AddCircle(rc, 16 * gU, faint, 32, 1.2f * gU);
+                ImVec2 rc(x0 + 108.5f * gU, y0 + 208.5f * gU);
+                const float R = 45 * gU;
+                ImU32 faint = IM_COL32(48, 50, 57, 255);
+                dl->AddCircle(rc, 64 * gU, faint, 64, 1.2f * gU);
+                dl->AddCircle(rc, 30 * gU, faint, 48, 1.2f * gU);
+                dl->AddCircle(rc, 15 * gU, faint, 32, 1.2f * gU);
                 for (int i = 0; i < 8; ++i) {
                     float a = (float)i * 0.785398f;
-                    dl->AddLine(ImVec2(rc.x + std::cos(a) * 18 * gU, rc.y + std::sin(a) * 18 * gU), ImVec2(rc.x + std::cos(a) * 64 * gU, rc.y + std::sin(a) * 64 * gU), faint, 1.0f * gU);
+                    dl->AddLine(ImVec2(rc.x + std::cos(a) * 17 * gU, rc.y + std::sin(a) * 17 * gU), ImVec2(rc.x + std::cos(a) * 63 * gU, rc.y + std::sin(a) * 63 * gU), faint, 1.0f * gU);
                 }
-                dl->AddCircle(rc, R, IM_COL32(116, 119, 126, 255), 64, 1.8f * gU);
+                dl->AddCircle(rc, R, IM_COL32(110, 113, 120, 255), 64, 2.0f * gU);
                 for (int i = 0; i < 8; ++i) {
-                    float a = (float)i * 0.785398f;
-                    dl->AddCircleFilled(ImVec2(rc.x + std::cos(a) * R, rc.y + std::sin(a) * R), 5.2f * gU, IM_COL32(186, 189, 196, 255), 16);
+                    float a = (float)i * 0.785398f + 0.392699f;
+                    dl->AddCircleFilled(ImVec2(rc.x + std::cos(a) * R, rc.y + std::sin(a) * R), 4.4f * gU, IM_COL32(186, 189, 196, 255), 16);
                 }
-                dl->AddCircleFilled(rc, 3.0f * gU, IM_COL32(186, 189, 196, 220), 12);
+                dl->AddCircleFilled(rc, 2.6f * gU, IM_COL32(186, 189, 196, 220), 12);
             }
             {
                 rrect(dl, ImVec2(x0 + 15 * gU, y0 + 312 * gU), ImVec2(x0 + 106 * gU, y0 + 342 * gU), 9 * gU, accent);
@@ -890,13 +903,17 @@ static void draw_grid(App& app, ImDrawList* dl, float W, float H) {
     // bottom pill: abs (329,704)-(694,743)
     {
         float px = 329 * gU, py = 704 * gU, pw = 365 * gU, ph = 39 * gU;
-        for (int i = 3; i >= 1; --i) {
-            float e = (float)i * 2.5f * gU;
-            dl->AddRectFilled(ImVec2(px - e, py - e + 2 * gU), ImVec2(px + pw + e, py + ph + e + 2 * gU), IM_COL32(0, 0, 0, 18), 22 * gU);
+        for (int i = 8; i >= 1; --i) {
+            float e = (float)i * 2.4f * gU;
+            dl->AddRectFilled(ImVec2(px - e, py - e), ImVec2(px + pw + e, py + ph + e), IM_COL32(18, 17, 22, 26), 19.5f * gU + e);
         }
-        rrect(dl, ImVec2(px, py), ImVec2(px + pw, py + ph), 19.5f * gU, IM_COL32(28, 30, 35, 255), IM_COL32(42, 45, 52, 255), 1.0f);
+        for (int i = 5; i >= 1; --i) {
+            float e = (float)i * 1.6f * gU;
+            dl->AddRectFilled(ImVec2(px - e, py + ph * 0.35f - e), ImVec2(px + pw + e, py + ph + e + 3 * gU), IM_COL32(120, 118, 128, 10), 22 * gU + e);
+        }
+        rrect(dl, ImVec2(px, py), ImVec2(px + pw, py + ph), 19.5f * gU, IM_COL32(28, 30, 35, 255), IM_COL32(44, 47, 54, 255), 1.0f);
         rrect(dl, ImVec2(px + 12 * gU, py + 7 * gU), ImVec2(px + 36 * gU, py + 31 * gU), 7 * gU, IM_COL32(14, 15, 17, 255), IM_COL32(214, 168, 142, 255), 1.6f);
-        ui_logo(dl, ImVec2(px + 24 * gU, py + 19 * gU), 6.4f * gU, colWhite, 1.5f * gU);
+        ui_logo(dl, ImVec2(px + 24 * gU, py + 19 * gU), 7.6f * gU, colWhite, 1.7f * gU);
         txt(dl, fMed(), 14.5f * gU, ImVec2(px + 43 * gU, py + 10.5f * gU), colWhite, "Infinity");
         {
             ImVec2 c(px + 117 * gU, py + 19.5f * gU);
@@ -995,23 +1012,10 @@ void ui_draw(App& app) {
         gfx_set_backdrop_rect(app.gfx, 0, 0, W, H);
         dl->AddRectFilled(ImVec2(0, 0), ImVec2(W, H), IM_COL32(12, 13, 15, 255));
         // Original: the dimmed Editing page shows under the wizard panel.
-        dl->AddRectFilled(ImVec2(cx, cy), ImVec2(cx + cardW, cy + cardH), IM_COL32(14, 15, 17, 252), 16 * gU);
+        dl->AddRectFilled(ImVec2(cx, cy), ImVec2(cx + cardW, cy + cardH), IM_COL32(15, 16, 18, 255), 16 * gU);
         rrect(dl, ImVec2(cx, cy), ImVec2(cx + cardW, cy + cardH), 16 * gU, 0, IM_COL32(40, 43, 50, 255), 1.0f);
-        int tcur = app.pageOverride >= 0 ? app.pageOverride : app.page;
-        if (tcur == PG_TUTORIAL) tcur = PG_EDIT;
         draw_topbar(app, dl, cx, cy, cardW, true);
-        float tx0 = cx + 30 * gU, tcw = cardW - 60 * gU, ttop = cy + 76 * gU, tbottom = cy + cardH - 36 * gU;
-        txt(dl, fPage(), 22.0f * gU, ImVec2(tx0, ttop), CText(), kPageTitle[tcur]);
-        float tlist = ttop + 39 * gU;
-        dl->PushClipRect(ImVec2(tx0 - 6 * gU, tlist), ImVec2(tx0 + tcw + 10 * gU, tbottom), true);
-        int ton = 0;
-        for (const auto& ft : app.feats) if (ft.tab == tcur && ft.on) ++ton;
-        std::string tst = ton > 0 ? Sf("%d on", ton) : std::string("All off");
-        float tsw = txt_w(fReg(), 14.5f * gU, tst);
-        txt(dl, fReg(), 14.5f * gU, ImVec2(tx0 + tcw - tsw - 1 * gU, ttop + 4 * gU), CDim(), tst);
-        page_features(app, dl, tx0, tlist, tcw, tlist, tcur, tlist, tbottom);
-        dl->PopClipRect();
-        dl->AddRectFilled(ImVec2(0, 0), ImVec2(W, H), IM_COL32(0, 0, 0, 62));
+        dl->AddRectFilled(ImVec2(0, 0), ImVec2(W, H), IM_COL32(0, 0, 0, 40));
         draw_tutorial(app, dl, W, H);
         draw_dropdown_popup(f);
         if (app.capturing >= 0) draw_capture_overlay(app, dl, W, H);
@@ -1064,7 +1068,7 @@ void ui_draw(App& app) {
         for (const auto& ft : app.feats) if (ft.tab == PG_EDIT && ft.on) ++onCount;
         std::string st = onCount > 0 ? Sf("%d on", onCount) : std::string("All off");
         float sw2 = txt_w(fReg(), 14.5f * gU, st);
-        txt(dl, fReg(), 14.5f * gU, ImVec2(x0 + cw - sw2 - 1 * gU, top + 4 * gU), CDim(), st);
+        txt(dl, fReg(), 14.5f * gU, ImVec2(x0 + cw - sw2, top + 4 * gU), CDim(), st);
         float listTop = top + 39 * gU;
         dl->PushClipRect(ImVec2(x0 - 6 * gU, listTop), ImVec2(x0 + cw + 10 * gU, bottom), true);
         page_features(app, dl, x0, listTop, cw, listTop, PG_EDIT, listTop, bottom);
@@ -1126,7 +1130,7 @@ void ui_draw(App& app) {
         if (page < PG_AIM) st = onCount > 0 ? Sf("%d on", onCount) : std::string("All off");
         if (!st.empty()) {
             float sw2 = txt_w(fReg(), 14.5f * gU, st);
-            txt(dl, fReg(), 14.5f * gU, ImVec2(x0 + cw - sw2 - 1 * gU, top + 4 * gU), CDim(), st);
+            txt(dl, fReg(), 14.5f * gU, ImVec2(x0 + cw - sw2, top + 4 * gU), CDim(), st);
         }
         float listTop = top + 39 * gU;
         float startY = listTop - scroll, endY = startY;
@@ -1157,7 +1161,7 @@ void ui_draw(App& app) {
         else if (app.eng.running) hint = Sf("%s is running. %s opens and closes this menu.", key_name(app.binds[B_Toggle]).c_str(), key_name(app.menuKey).c_str());
         else hint = Sf("%s opens and closes this menu.", key_name(app.menuKey).c_str());
         float hw = txt_w(fReg(), 15.0f * gU, hint);
-        txt(dl, fReg(), 15.0f * gU, ImVec2(cx + cardW * 0.5f - hw * 0.5f, cy + cardH - 32 * gU), CDim(), hint);
+        txt(dl, fReg(), 15.0f * gU, ImVec2(cx + cardW * 0.5f - hw * 0.5f, cy + cardH - 33 * gU), CDim(), hint);
     }
 
     if (overlayPage) {

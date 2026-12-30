@@ -47,8 +47,8 @@ void hud_draw(App& app, float W, float H) {
     if (hs.watermark) {
         float x = 19 * S, y = 20 * S, h = 33 * S;
         rrect(dl, ImVec2(x, y), ImVec2(x + 312 * S, y + h), 16.5f * S, IM_COL32(22, 21, 30, 200), IM_COL32(92, 96, 112, 120), 1.0f * S);
-        rrect(dl, ImVec2(x + 5 * S, y + 4 * S), ImVec2(x + 29 * S, y + 28 * S), 7.5f * S, IM_COL32(14, 15, 17, 255), IM_COL32(214, 168, 142, 255), 1.8f * S);
-        ui_logo(dl, ImVec2(x + 17 * S, y + 16 * S), 6.6f * S, IM_COL32(236, 237, 239, 255), 1.6f * S);
+        rrect(dl, ImVec2(x + 5 * S, y + 4 * S), ImVec2(x + 29 * S, y + 28 * S), 7.5f * S, IM_COL32(66, 68, 72, 200), IM_COL32(160, 164, 170, 255), 1.8f * S);
+        ui_logo(dl, ImVec2(x + 17 * S, y + 16 * S), 7.6f * S, IM_COL32(240, 241, 243, 255), 1.9f * S);
         std::string resp = Sf("%.0f \xc2\xb5s", engine_resp_us());
         SYSTEMTIME st; GetLocalTime(&st);
         std::string clock = Sf("%02d:%02d", (int)st.wHour, (int)st.wMinute);
@@ -80,14 +80,16 @@ void hud_draw(App& app, float W, float H) {
             return n;
         };
         std::vector<MR> mrs;
-        const char* order[] = { "instant", "crouch", "drag", "single", "double", "simple", "quickreset", "assist", "prefire", "wall", "sprint", "mantle", "antiaim", "pullout", "quickfire", "heal", "pickup", "combo", "learning", "dynamic" };
+        const char* order[] = { "instabuild", "crouchpeek", "drag", "single", "double", "simple", "quickreset", "assist", "prefire", "retake", "clicksprint", "mantle", "antiaim", "pullout", "quickfire", "fastheal", "pickup", "combo", "dynamic" };
         for (const char* id : order) {
             for (const auto& ft : app.feats) {
                 if (!ft.on || ft.id != id) continue;
                 MR r; r.title = ft.title;
-                if (ft.id == "instant") {
+                if (ft.id == "instabuild") {
                     const int bs[4] = { B_Wall, B_Stairs, B_Floor, B_Cone };
                     for (int b : bs) { std::string k = keyLabel(app.binds[b]); if (!k.empty()) r.keys.push_back(k); }
+                } else if (ft.id == "crouchpeek") {
+                    r.keys.push_back("LMB");
                 } else if (ft.id == "drag") {
                     int t = ft.trigger >= 0 ? app.binds[ft.trigger] : app.binds[B_Edit];
                     std::string k = keyLabel(t);
@@ -127,8 +129,8 @@ void hud_draw(App& app, float W, float H) {
 
     // ---------------- key + mouse cluster (bottom-left, anchored at H - 257)
     if (hs.keys || hs.mouse) {
-        float x = 17 * S, y = H - 257 * S;
-        float ks = 38 * S, gap = 8 * S;
+        float x = 17 * S, y = H - 266 * S;
+        float ks = 37 * S, vgap = 8 * S, hgap = 3 * S;
         auto key = [&](float kx, float ky, float kw, float kh, const char* label, bool down, float fs) {
             rrect(dl, ImVec2(kx, ky), ImVec2(kx + kw, ky + kh), 9 * S, down ? IM_COL32(62, 58, 82, 240) : IM_COL32(25, 27, 38, 235), IM_COL32(74, 77, 92, 160), 1.2f * S);
             dl->AddLine(ImVec2(kx + 5 * S, ky + 1.8f * S), ImVec2(kx + kw - 5 * S, ky + 1.8f * S), IM_COL32(132, 136, 156, 80), 1.0f * S);
@@ -138,13 +140,13 @@ void hud_draw(App& app, float W, float H) {
             }
         };
         const float kfs = 15.0f * S;
-        key(x, y, ks, ks, "W", key_down(0x11), kfs);
-        key(x, y + ks + gap, ks, ks, "A", key_down(0x1E), kfs);
-        key(x + ks + gap, y + ks + gap, ks, ks, "S", key_down(0x1F), kfs);
-        key(x + 2 * (ks + gap), y + ks + gap, ks, ks, "D", key_down(0x20), kfs);
-        key(x, y + 2 * (ks + gap), 108 * S, ks, "", key_down(0x39), kfs);
+        key(x + ks + hgap, y, ks, ks, "W", key_down(0x11), kfs);
+        key(x, y + ks + vgap, ks, ks, "A", key_down(0x1E), kfs);
+        key(x + ks + hgap, y + ks + vgap, ks, ks, "S", key_down(0x1F), kfs);
+        key(x + 2 * (ks + hgap), y + ks + vgap, ks, ks, "D", key_down(0x20), kfs);
+        key(x, y + 2 * (ks + vgap), 108 * S, ks, "", key_down(0x39), kfs);
         if (hs.mouse) {
-            float mx = x + 92 * S, my = y + 13 * S, mw = 63 * S, mh = 83 * S;
+            float mx = x + 92 * S, my = y + 22 * S, mw = 63 * S, mh = 83 * S;
             // body: slightly translucent so the D key reads through
             rrect(dl, ImVec2(mx, my), ImVec2(mx + mw, my + mh), 28 * S, IM_COL32(22, 23, 29, 200), IM_COL32(88, 91, 104, 190), 1.4f * S);
             dl->AddLine(ImVec2(mx + mw * 0.5f, my + 5 * S), ImVec2(mx + mw * 0.5f, my + 32 * S), IM_COL32(92, 95, 108, 170), 1.3f * S);
@@ -152,8 +154,8 @@ void hud_draw(App& app, float W, float H) {
             rrect(dl, ImVec2(mx + mw * 0.5f - 4 * S, my + 11 * S), ImVec2(mx + mw * 0.5f + 4 * S, my + 29 * S), 4 * S, IM_COL32(30, 31, 39, 230), IM_COL32(104, 107, 120, 200), 1.2f * S);
             rrect(dl, ImVec2(mx - 5 * S, my + 20 * S), ImVec2(mx + 2 * S, my + 38 * S), 3.5f * S, IM_COL32(22, 23, 29, 220), IM_COL32(88, 91, 104, 190), 1.2f * S);
             rrect(dl, ImVec2(mx - 5 * S, my + 43 * S), ImVec2(mx + 2 * S, my + 61 * S), 3.5f * S, IM_COL32(22, 23, 29, 220), IM_COL32(88, 91, 104, 190), 1.2f * S);
-            dl->AddCircleFilled(ImVec2(x + 131 * S, y + 62 * S), 10.5f * S, acc, 32);
-            txt(dl, FnRegular(), 13.5f * S, ImVec2(x + 111 * S, y + 101 * S), IM_COL32(236, 237, 239, 255), "0 cps");
+            dl->AddCircleFilled(ImVec2(x + 131 * S, y + 71 * S), 10.5f * S, acc, 32);
+            txt(dl, FnRegular(), 13.5f * S, ImVec2(x + 110 * S, y + 110 * S), IM_COL32(236, 237, 239, 255), "0 cps");
         }
     }
 
