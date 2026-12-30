@@ -198,10 +198,10 @@ void desk_macro_tests(DeskTest& t) {
             af.sv["show"] = 1.0f; af.sv["skipMe"] = 1.0f;
         }
         int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN);
-        int tileX = sw - 424, tileY = sh / 2 - 84, tileS = 96; // 1024x768 -> (600, 300)
+        int tileX = 300, tileY = sh / 2 - 84, tileS = 96; // 1024x768 -> (300, 300), left of the crosshair so "away" is to the right where no blue tiles sit
         HWND tile = make_test_tile(tileX, tileY, tileS, tileS);
         Sleep(180);
-        int startX = sw - 544, startY = tileY + tileS / 2; // (480, 348)
+        int startX = tileX + 180, startY = tileY + tileS / 2; // (480, 348)
         SetCursorPos(startX, startY);
         Sleep(120);
         desk_move_rel(1, 0); Sleep(70); desk_move_rel(-1, 0); Sleep(100);
@@ -211,12 +211,12 @@ void desk_macro_tests(DeskTest& t) {
         Sleep(260);
         AssistStatsView st0; assist_stats(&st0);
         int before = desk_trace_count(0x2FE, true);
-        for (int i = 0; i < 3; ++i) { desk_move_rel(8, 0); Sleep(45); }
+        for (int i = 0; i < 3; ++i) { desk_move_rel(-8, 0); Sleep(45); }
         Sleep(120);
         int toward = desk_trace_count(0x2FE, true) - before;
         AssistStatsView st1; assist_stats(&st1);
         int beforeAway = desk_trace_count(0x2FE, true);
-        desk_move_rel(-8, 0); Sleep(60); desk_move_rel(-8, 0); Sleep(90);
+        desk_move_rel(8, 0); Sleep(60); desk_move_rel(8, 0); Sleep(90);
         int away = desk_trace_count(0x2FE, true) - beforeAway;
         desk_key(0x2E, false);
         Sleep(240);
@@ -229,7 +229,7 @@ void desk_macro_tests(DeskTest& t) {
                     st1.lastScalePct == 135 && away == 0 && after == 0;
         std::string tr = desk_trace_summary();
         t.macro(titleOf(app, "assist"), pass,
-            dt_fmt("Drag edit key C held over a blue 96x96 test tile at (%d,%d): tile finder saw %d tile(s); 3 real moves of +8,0 px toward the tile gave %d scaled mouse moves, last %d,%d -> %d,%d px (scale %d %%, boost 35 %%); 2 moves away and 1 after release gave %d and %d scaled moves. Output trace: %s",
+            dt_fmt("Drag edit key C held over a blue 96x96 test tile at (%d,%d): tile finder saw %d tile(s); 3 real moves of -8,0 px toward the tile gave %d scaled mouse moves, last %d,%d -> %d,%d px (scale %d %%, boost 35 %%); 2 moves away and 1 after release gave %d and %d scaled moves. Output trace: %s",
                    tileX, tileY, st0.tilesSeen, toward, st1.lastInDx, st1.lastInDy, st1.lastOutDx, st1.lastOutDy, st1.lastScalePct, away, after, tr.c_str()));
     }
 
