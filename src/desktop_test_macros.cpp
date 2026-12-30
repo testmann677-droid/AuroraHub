@@ -121,6 +121,33 @@ LRESULT CALLBACK tile_wnd_proc(HWND h, UINT m, WPARAM w, LPARAM l) {
     return DefWindowProcW(h, m, w, l);
 }
 
+LRESULT CALLBACK pad_wnd_proc(HWND h, UINT m, WPARAM w, LPARAM l) {
+    if (m == WM_PAINT) {
+        PAINTSTRUCT ps; HDC dc = BeginPaint(h, &ps);
+        HBRUSH br = CreateSolidBrush(RGB(40, 40, 40));
+        FillRect(dc, &ps.rcPaint, br);
+        DeleteObject(br);
+        EndPaint(h, &ps);
+        return 0;
+    }
+    if (m == WM_ERASEBKGND) return 1;
+    return DefWindowProcW(h, m, w, l);
+}
+
+HWND make_click_pad(int x, int y, int w, int h) {
+    static bool reg = false;
+    HINSTANCE hi = GetModuleHandleW(nullptr);
+    if (!reg) {
+        WNDCLASSEXW wc{}; wc.cbSize = sizeof(wc);
+        wc.lpfnWndProc = pad_wnd_proc; wc.hInstance = hi; wc.lpszClassName = L"InfinityDeskPad";
+        RegisterClassExW(&wc); reg = true;
+    }
+    HWND hw = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, L"InfinityDeskPad", L"", WS_POPUP | WS_VISIBLE,
+                              x, y, w, h, nullptr, nullptr, hi, nullptr);
+    if (hw) { ShowWindow(hw, SW_SHOWNOACTIVATE); UpdateWindow(hw); }
+    return hw;
+}
+
 HWND make_test_tile(int x, int y, int w, int h) {
     static bool reg = false;
     HINSTANCE hi = GetModuleHandleW(nullptr);
@@ -142,7 +169,11 @@ void desk_macro_tests(DeskTest& t) {
     App& app = *t.app;
     g_defBinds = app.binds;
     const int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN);
-    SetCursorPos(sw - 16, 200); // park the cursor on the wallpaper, outside the window
+    // A plain dark click pad under the parked cursor: synthetic clicks land on our own harmless window,
+    // not on desktop icons, desktop menus or other windows.
+    HWND pad = make_click_pad(sw - 136, 160, 96, 96);
+    Sleep(80);
+    SetCursorPos(sw - 88, 208); // inside the click pad, outside the app window content
     Sleep(150);
     desk_trace_start();
     engine_set_running(app, true);
@@ -224,6 +255,7 @@ void desk_macro_tests(DeskTest& t) {
         desk_move_rel(8, 0); Sleep(90);
         int after = desk_trace_count(0x2FE, true) - beforeAfter;
         if (tile) DestroyWindow(tile);
+        SetCursorPos(sw - 88, 208); // back onto the click pad for the click tests that follow
         Sleep(120);
         bool pass = st0.tilesSeen >= 1 && toward >= 2 && std::abs(st1.lastOutDx) > std::abs(st1.lastInDx) &&
                     std::abs(st1.lastOutDy) == std::abs(st1.lastInDy) &&
@@ -237,10 +269,13 @@ void desk_macro_tests(DeskTest& t) {
     // ---- Building ---------------------------------------------------------
     {
         prep(t, "instabuild");
-        desk_key(0x10, true); Sleep(320); desk_key(0x10, false); Sleep(160);
+        desk_key(0x10, true);
+        for (int i = 0; i < 40 && desk_trace_count(0x201, true) == 0; ++i) Sleep(25);
+        Sleep(80);
+        desk_key(0x10, false); Sleep(180);
         int pd = desk_trace_count(0x201, true), pu = desk_trace_count(0x201, false);
         t.macro(titleOf(app, "instabuild"), pd >= 1 && pu >= 1,
-            dt_fmt("Wall key Q held 320 ms: Place (LMB) %d down/%d up.", pd, pu));
+            dt_fmt("Wall key Q held until Place went down: Place (LMB) %d down/%d up.", pd, pu));
     }
     {
         prep(t, "prefire");
@@ -359,6 +394,7 @@ void desk_macro_tests(DeskTest& t) {
     app.combo.clear();
     engine_refresh_aim(app.eng);
     desk_trace_clear();
+    if (pad) DestroyWindow(pad);
     SetCursorPos(sw - 16, 200);
     Sleep(120);
 }
