@@ -65,6 +65,7 @@ bool w_slider(int id, ImVec2 pos, float w, float* v, float mn, float mx, float s
 bool w_button(int id, ImVec2 pos, float w, float h, const std::string& label, int kind);
 bool w_keycap(int id, ImVec2 pos, float w, float h, int bindIdx);
 bool w_dropdown(int id, ImVec2 pos, float w, float h, const std::vector<std::string>& opts, int* value);
+bool w_colour(int id, ImVec2 pos, float w, float* v);
 bool w_swatch(int id, ImVec2 pos, ImU32 col, bool selected);
 void w_input(App& app, const char* idstr, ImVec2 pos, float w, const char* hint, std::string* value, bool* enter = nullptr);
 void w_input_buf(const char* idstr, ImVec2 pos, float w, char* buf, size_t cap, const char* hint, bool* enter = nullptr);
