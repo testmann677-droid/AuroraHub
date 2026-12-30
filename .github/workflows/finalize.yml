@@ -1,0 +1,85 @@
+name: Finalize v2.1.0 release
+
+on:
+  workflow_run:
+    workflows: ["Build Windows"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Build Windows run id (optional)"
+        required: false
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: finalize-v210
+  cancel-in-progress: false
+
+jobs:
+  finalize:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Pull latest docs
+        shell: pwsh
+        run: git pull --rebase origin main
+      - name: Compare with the original
+        shell: pwsh
+        run: |
+          python -m pip install --quiet pillow numpy
+          python tools/compare.py docs/original docs/screenshots docs/comparison
+      - name: Commit comparison
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/comparison
+          if (-not (git diff --cached --quiet)) {
+            git commit -m "Add original vs rebuild comparison images and mismatch report [skip ci]"
+            for ($i = 0; $i -lt 3; $i++) {
+              git pull --rebase origin main
+              git push
+              if ($LASTEXITCODE -eq 0) { break }
+              Start-Sleep -Seconds 5
+            }
+          }
+      - name: Get exe and publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          INPUT_RUN_ID: ${{ inputs.run_id }}
+        run: |
+          $runId = $env:RUN_ID
+          if (-not $runId) { $runId = $env:INPUT_RUN_ID }
+          if (-not $runId) { $runId = gh run list --workflow=build.yml --branch=main --status=success --limit 1 --json databaseId --jq '.[0].databaseId' }
+          Write-Host "build run: $runId"
+          New-Item -ItemType Directory -Force dist/exe | Out-Null
+          gh run download $runId -n Infinity-windows-x64 -D dist/exe
+          $now = (Get-Date).ToUniversalTime()
+          $stamp = $now.ToString("yyyy-MM-dd-HHmm")
+          $pretty = $now.ToString("yyyy-MM-dd HH:mm")
+          $tag = "infinity-v2.1.0-$stamp"
+          $exe = "Infinity-v2.1.0-$stamp.exe"
+          $zip = "infinity-v2.1.0-$stamp-screenshots.zip"
+          Copy-Item dist/exe/Infinity.exe "dist/$exe"
+          Remove-Item -Recurse -Force pack -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force pack | Out-Null
+          Copy-Item docs/comparison/*.png pack
+          Copy-Item docs/comparison/report.md pack
+          Copy-Item docs/comparison/results.json pack
+          Copy-Item docs/original/*.png pack
+          Copy-Item docs/test-report.md pack
+          foreach ($f in Get-ChildItem docs/screenshots/*.png) { Copy-Item $f.FullName (Join-Path pack $f.Name) }
+          if (Test-Path docs/screenshots/screenshots_zip) { Get-ChildItem docs/screenshots -Filter *.zip | ForEach-Object { Copy-Item $_.FullName pack } }
+          Compress-Archive -Path pack/* -DestinationPath "dist/$zip"
+          $notes = "GUI port of the original Infinity.exe: all four shaders (background, blur, glass A/B and ui_geometry blobs), rebuilt glass/blob widgets, original layout, comparison images and mismatch report.`n`nSee docs/comparison/report.md for the mismatch percentage per page. Screenshots zip contains the side-by-side images, difference images, original reference frames and the real-desktop test screenshots."
+          gh release create $tag "dist/$exe" "dist/$zip" --title "Infinity v2.1.0 - $pretty" --notes $notes
+          Write-Host "RELEASE $tag"
