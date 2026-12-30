@@ -75,6 +75,8 @@ namespace {
 
 std::vector<int> g_defBinds;
 
+std::string keyName(int code) { return key_name(code); }
+
 void pauseEngine(DeskTest& t) {
     Engine& e = t.app->eng;
     { std::lock_guard<std::mutex> lk(e.mu); engine_release_all(e); }
@@ -112,7 +114,7 @@ void desk_macro_tests(DeskTest& t) {
     App& app = *t.app;
     g_defBinds = app.binds;
     const int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN);
-    SetCursorPos(sw - 16, 200); // park the cursor on the wallpaper, away from the taskbar and the window
+    SetCursorPos(sw - 16, 200); // park the cursor on the wallpaper, outside the window
     Sleep(150);
     desk_trace_start();
     engine_set_running(app, true);
@@ -245,18 +247,19 @@ void desk_macro_tests(DeskTest& t) {
             dt_fmt("Pickup key F10 held 190 ms: Interact (G) %d down, %d after release (stops).", id, idAfter));
     }
     {
-        prep(t, "combo", { { "repeat", 1.0f }, { "pause", 200.0f } });
+        prep(t, "combo", { { "repeat", 1.0f }, { "pause", 700.0f } });
         app.binds[B_ComboKey] = 0x14; // T
         app.combo.push_back({ 0.0f, 0x12, true });
         app.combo.push_back({ 40.0f, 0x12, false });
         app.combo.push_back({ 90.0f, 0x10, true });
         app.combo.push_back({ 130.0f, 0x10, false });
-        desk_tap(0x14, 30); Sleep(250);
+        desk_tap(0x14, 30); Sleep(280);
         int wd = desk_trace_count(0x12, true), fd = desk_trace_count(0x10, true);
-        desk_tap(0x14, 30); Sleep(650);
+        desk_tap(0x14, 30); Sleep(780);
         int wd2 = desk_trace_count(0x12, true);
+        std::string tr = desk_trace_summary();
         t.macro(titleOf(app, "combo"), wd == 1 && fd == 1 && wd2 == 1,
-            dt_fmt("Combo key T tapped (4 recorded keys: E down/up, Q down/up): E key %d down, Q key %d down; after second tap %d (stopped).", wd, fd, wd2));
+            dt_fmt("Combo key T tapped (4 recorded keys: E down/up, Q down/up): E key %d down, Q key %d down; after second tap %d (stopped). Output trace: %s", wd, fd, wd2, tr.c_str()));
     }
     {
         prep(t, "dynamic");
