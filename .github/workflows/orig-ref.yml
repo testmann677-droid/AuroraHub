@@ -41,7 +41,6 @@ jobs:
           Add-Type @"
           using System;
           using System.Runtime.InteropServices;
-          using System.Text;
           public class OrigNative {
             [StructLayout(LayoutKind.Sequential)] public struct KEYBDINPUT { public ushort wVk; public ushort wScan; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
             [StructLayout(LayoutKind.Sequential)] public struct MOUSEINPUT { public int dx, dy; public uint mouseData, dwFlags, time; public IntPtr dwExtraInfo; }
@@ -49,6 +48,7 @@ jobs:
             [DllImport("user32.dll", SetLastError=true)] public static extern uint SendInput(uint n, INPUT[] inputs, int size);
             [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowW(string cls, IntPtr title);
             [DllImport("user32.dll")] public static extern bool PostMessageW(IntPtr h, uint msg, IntPtr w, IntPtr l);
+            [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
             public static void Key(ushort scan, bool ext, bool up) {
               INPUT[] a = new INPUT[1]; a[0].type = 1; a[0].ki.wScan = scan; a[0].ki.dwFlags = 0x0008u | (ext ? 0x0001u : 0u) | (up ? 0x0002u : 0u);
               SendInput(1, a, Marshal.SizeOf(typeof(INPUT)));
@@ -80,17 +80,31 @@ jobs:
             $bmp.Save((Join-Path $out $name), [System.Drawing.Imaging.ImageFormat]::Png)
             $bmp.Dispose()
           }
+          function Test-Open() {
+            $bmp = New-Object System.Drawing.Bitmap 1, 1
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen(300, 600, 0, 0, (New-Object System.Drawing.Size 1, 1))
+            $g.Dispose()
+            $c = $bmp.GetPixel(0, 0); $bmp.Dispose()
+            return (($c.R + $c.G + $c.B) -lt 150)
+          }
           $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
           $full = New-Object System.Drawing.Rectangle 0, 0, $bounds.Width, $bounds.Height
           $log = @()
           Set-Content -Path C:\orig\Macros.json -Value '{"tutorial": -1}' -Encoding ascii
           $p = Start-Process -FilePath "C:\orig\Infinity.exe" -WorkingDirectory "C:\orig" -PassThru
-          Start-Sleep -Seconds 4
-          [OrigNative]::Key(0x52, $true, $false); Start-Sleep -Milliseconds 120; [OrigNative]::Key(0x52, $true, $true)
-          Start-Sleep -Seconds 3
+          Start-Sleep -Seconds 5
           $h = [OrigNative]::FindWindowW("InfiniteMacro", [IntPtr]::Zero)
+          $opened = $false
+          for ($i = 0; $i -lt 8 -and -not $opened; $i++) {
+            [OrigNative]::Key(0x52, $true, $false); Start-Sleep -Milliseconds 120; [OrigNative]::Key(0x52, $true, $true)
+            Start-Sleep -Milliseconds 1800
+            $opened = Test-Open
+            $log += "insert try $i opened=$opened"
+          }
+          [void][OrigNative]::SetForegroundWindow($h); Start-Sleep -Milliseconds 400
           [OrigNative]::ClickAbs(683, 260, $bounds.Width, $bounds.Height)
-          Start-Sleep -Milliseconds 1000
+          Start-Sleep -Milliseconds 1200
           Save-Shot "01_editing.png" $full
           [OrigNative]::PostClick($h, 410, 141); Start-Sleep -Milliseconds 800; Save-Shot "02_building.png" $full
           [OrigNative]::PostClick($h, 499, 141); Start-Sleep -Milliseconds 800; Save-Shot "03_movement.png" $full
@@ -110,16 +124,22 @@ jobs:
           Start-Sleep -Milliseconds 800
           Set-Content -Path C:\orig\Macros.json -Value '{"tutorial": 0}' -Encoding ascii
           $p2 = Start-Process -FilePath "C:\orig\Infinity.exe" -WorkingDirectory "C:\orig" -PassThru
-          Start-Sleep -Seconds 4
-          [OrigNative]::Key(0x52, $true, $false); Start-Sleep -Milliseconds 120; [OrigNative]::Key(0x52, $true, $true)
-          Start-Sleep -Seconds 3
-          Save-Shot "11_tutorial.png" $full
-          if (-not $p2.HasExited) { Stop-Process -Id $p2.Id -Force }
-          $log += "done"
+          Start-Sleep -Seconds 6
+          Save-Shot "11_tutorial_start.png" $full
+          $h2 = [OrigNative]::FindWindowW("InfiniteMacro", [IntPtr]::Zero)
+          $opened2 = $false
+          for ($i = 0; $i -lt 8 -and -not $opened2; $i++) {
+            [OrigNative]::Key(0x52, $true, $false); Start-Sleep -Milliseconds 120; [OrigNative]::Key(0x52, $true, $true)
+            Start-Sleep -Milliseconds 1800
+            $opened2 = Test-Open
+            $log += "tutorial insert try $i opened=$opened2"
+            if ($opened2) { Save-Shot "12_tutorial_open.png" $full }
+          }
           $log | Set-Content (Join-Path $out "log.txt")
+          if (-not $p2.HasExited) { Stop-Process -Id $p2.Id -Force }
       - name: Upload
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: orig-all
+          name: orig-pages
           path: C:\orig\shots\*
