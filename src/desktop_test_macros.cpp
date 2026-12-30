@@ -7,6 +7,8 @@
 
 static std::mutex g_tmu;
 static std::vector<std::pair<int, bool>> g_tr;
+static int g_lastKeySend = 0;
+static int g_lastMouseSend = 0;
 
 static void tr_cb(int code, bool down) {
     std::lock_guard<std::mutex> lk(g_tmu);
@@ -42,7 +44,7 @@ void desk_key(int code, bool down) {
     in.ki.wScan = (WORD)(code & 0xFF);
     in.ki.dwFlags = KEYEVENTF_SCANCODE | ((code & 0x100) ? KEYEVENTF_EXTENDEDKEY : 0) | (down ? 0 : KEYEVENTF_KEYUP);
     in.ki.dwExtraInfo = kTestTag;
-    SendInput(1, &in, sizeof(in));
+    g_lastKeySend = (int)SendInput(1, &in, sizeof(in));
 }
 
 void desk_tap(int code, int holdMs) {
@@ -56,7 +58,7 @@ void desk_mouse_btn(bool down) {
     in.type = INPUT_MOUSE;
     in.mi.dwFlags = down ? MOUSEEVENTF_LEFTDOWN : MOUSEEVENTF_LEFTUP;
     in.mi.dwExtraInfo = kTestTag;
-    SendInput(1, &in, sizeof(in));
+    g_lastMouseSend = (int)SendInput(1, &in, sizeof(in));
 }
 
 void desk_move_abs(int x, int y) { SetCursorPos(x, y); }
@@ -169,8 +171,9 @@ void desk_macro_tests(DeskTest& t) {
     App& app = *t.app;
     g_defBinds = app.binds;
     const int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN);
-    const int parkX = sw - 160, parkY = 300; // empty wallpaper, right of the icons and above the taskbar
-    SetCursorPos(parkX, parkY);
+    const int parkX = sw - 160, parkY = 300;   // empty wallpaper for the quick reset click
+    const int clickX = sw - 24, clickY = 420;  // right wallpaper strip, clear of shell flyouts and icons
+    SetCursorPos(clickX, clickY);
     Sleep(150);
     desk_trace_start();
     engine_set_running(app, true);
@@ -238,6 +241,7 @@ void desk_macro_tests(DeskTest& t) {
         desk_trace_clear();
         assist_stats_reset();
         desk_key(0x2E, true); // real Edit key C down through the hook: drag edit starts
+        int cSend = g_lastKeySend;
         Sleep(260);
         AssistStatsView st0; assist_stats(&st0);
         int before = desk_trace_count(0x2FE, true);
@@ -254,15 +258,18 @@ void desk_macro_tests(DeskTest& t) {
         desk_move_rel(8, 0); Sleep(90);
         int after = desk_trace_count(0x2FE, true) - beforeAfter;
         if (tile) DestroyWindow(tile);
-        SetCursorPos(parkX, parkY); // back to the empty wallpaper spot for the click tests that follow
+        SetCursorPos(clickX, clickY); // right wallpaper strip for the click tests that follow
         Sleep(120);
         bool pass = st0.tilesSeen >= 1 && toward >= 2 && std::abs(st1.lastOutDx) > std::abs(st1.lastInDx) &&
                     std::abs(st1.lastOutDy) == std::abs(st1.lastInDy) &&
                     ((st1.lastOutDx > 0) == (st1.lastInDx > 0)) && st1.lastScalePct == 135 && away == 0 && after == 0;
         std::string tr = desk_trace_summary();
+        int dgi = feature_index(app, "drag");
         t.macro(titleOf(app, "assist"), pass,
-            dt_fmt("Drag edit key C held over a blue 96x96 test tile at (%d,%d): tile finder saw %d tile(s); 3 real moves of -8,0 px toward the tile gave %d scaled mouse moves, last %d,%d -> %d,%d px (scale %d %%, boost 35 %%); 2 moves away and 1 after release gave %d and %d scaled moves. Output trace: %s",
-                   tileX, tileY, st0.tilesSeen, toward, st1.lastInDx, st1.lastInDy, st1.lastOutDx, st1.lastOutDy, st1.lastScalePct, away, after, tr.c_str()));
+            dt_fmt("Drag edit key C held over a blue 96x96 test tile at (%d,%d): tile finder saw %d tile(s); 3 real moves of -8,0 px toward the tile gave %d scaled mouse moves, last %d,%d -> %d,%d px (scale %d %%, boost 35 %%); 2 moves away and 1 after release gave %d and %d scaled moves. Output trace: %s [dbg run=%d dragOn=%d edit=0x%X cap=%d rec=%d send=%d fgOwn=%d]",
+                   tileX, tileY, st0.tilesSeen, toward, st1.lastInDx, st1.lastInDy, st1.lastOutDx, st1.lastOutDy, st1.lastScalePct, away, after, tr.c_str(),
+                   app.eng.running ? 1 : 0, dgi >= 0 && app.feats[dgi].on ? 1 : 0, app.binds[B_Edit], app.capturing, app.recordingCombo ? 1 : 0, cSend,
+                   GetForegroundWindow() == app.hwnd ? 1 : 0));
     }
 
     // ---- Building ---------------------------------------------------------
