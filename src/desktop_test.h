@@ -33,3 +33,7 @@ void desk_mouse_btn(bool down);
 void desk_move_abs(int x, int y);
 void desk_move_rel(int dx, int dy);
 void desk_macro_tests(DeskTest& t);
+
+// main.cpp helpers used by the macro tests
+void desk_set_light_pump(bool on);
+bool desk_light_pump();
