@@ -52,7 +52,10 @@ add_executable(Infinity WIN32
     src/keys.cpp
     src/features.cpp
     src/engine.cpp
+    src/engine_hooks.cpp
     src/capture.cpp
+    src/desktop_test.cpp
+    src/desktop_test_macros.cpp
     src/shaders_embed.h
     src/app.rc
     ${IMGUI_DIR}/imgui.cpp

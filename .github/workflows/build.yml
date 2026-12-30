@@ -52,6 +52,29 @@ jobs:
           if ($p.ExitCode -ne 0) { Write-Host "screenshots exit code: $($p.ExitCode)"; exit $p.ExitCode }
           Get-ChildItem "docs/screenshots" | Select-Object Name, Length | Format-Table | Out-String | Write-Host
 
+      - name: Prepare desktop
+        shell: pwsh
+        run: ./tools/prepare-desktop.ps1
+
+      - name: Desktop test
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path ".\build\Infinity.exe").Path
+          $docs = Join-Path $PWD "docs"
+          $p = Start-Process -FilePath $exe -ArgumentList "--desktop-test", "`"$docs`"" -PassThru
+          if (-not $p.WaitForExit(420000)) {
+            try { $p.Kill() } catch {}
+            Write-Host "desktop test timed out"
+            if (Test-Path "docs/desktop_test.log") { Get-Content "docs/desktop_test.log" | Write-Host }
+            exit 1
+          }
+          Write-Host "desktop test exit code: $($p.ExitCode)"
+          if (Test-Path "docs/desktop_test.log") { Get-Content "docs/desktop_test.log" | Write-Host }
+          $pngs = @(Get-ChildItem "docs/screenshots/*_fullscreen.png" -ErrorAction SilentlyContinue)
+          Write-Host "full-screen shots: $($pngs.Count)"
+          if ($p.ExitCode -ne 0) { exit $p.ExitCode }
+          if ($pngs.Count -lt 20) { Write-Host "too few full-screen shots"; exit 1 }
+
       - name: Upload app
         uses: actions/upload-artifact@v4
         with:
@@ -62,14 +85,17 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: screenshots
-          path: docs/screenshots/*.png
+          path: |
+            docs/screenshots/*.png
+            docs/test-report.md
+            docs/desktop_test.log
 
-      - name: Commit screenshots
+      - name: Commit screenshots and report
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/screenshots
-          if (git diff --cached --quiet) { Write-Host "No screenshot changes."; exit 0 }
-          git commit -m "Update screenshots [skip ci]"
+          git add docs/screenshots docs/test-report.md docs/desktop_test.log
+          if (git diff --cached --quiet) { Write-Host "No screenshot or report changes."; exit 0 }
+          git commit -m "Update screenshots and desktop test report [skip ci]"
           git push
