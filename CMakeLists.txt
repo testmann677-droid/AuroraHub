@@ -76,6 +76,6 @@ target_link_libraries(Infinity PRIVATE
 
 if(MSVC)
     target_compile_options(Infinity PRIVATE /EHsc)
-    set_property(TARGET Infinity PROPERTY LINK_FLAGS "/SUBSYSTEM:WINDOWS /ENTRY:WinMainCRTStartup")
+    set_property(TARGET Infinity PROPERTY LINK_FLAGS "/SUBSYSTEM:WINDOWS /ENTRY:WinMainCRTStartup /MANIFEST:NO")
     set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT Infinity)
 endif()
