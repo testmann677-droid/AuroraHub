@@ -48,7 +48,7 @@ jobs:
             [StructLayout(LayoutKind.Sequential)] public struct KEYBDINPUT { public ushort wVk; public ushort wScan; public uint dwFlags; public uint time; public IntPtr dwExtraInfo; }
             [StructLayout(LayoutKind.Explicit)] public struct INPUT { [FieldOffset(0)] public uint type; [FieldOffset(8)] public KEYBDINPUT ki; }
             [DllImport("user32.dll", SetLastError=true)] public static extern uint SendInput(uint n, INPUT[] inputs, int size);
-            [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowW(string cls, string title);
+            [DllImport("user32.dll", CharSet=CharSet.Unicode, SetLastError=true)] public static extern IntPtr FindWindowW(string cls, IntPtr title);
             [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
             [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
             [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
@@ -62,11 +62,12 @@ jobs:
             }
             public static void Click(int x, int y) {
               SetCursorPos(x, y);
-              System.Threading.Thread.Sleep(100);
+              System.Threading.Thread.Sleep(120);
               mouse_event(2, 0, 0, 0, UIntPtr.Zero);
-              System.Threading.Thread.Sleep(70);
+              System.Threading.Thread.Sleep(80);
               mouse_event(4, 0, 0, 0, UIntPtr.Zero);
             }
+            public static void Move(int x, int y) { SetCursorPos(x, y); }
           }
           "@
           function Save-Shot($name, $rect) {
@@ -77,32 +78,39 @@ jobs:
             $bmp.Save((Join-Path $out $name), [System.Drawing.Imaging.ImageFormat]::Png)
             $bmp.Dispose()
           }
+          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $full = New-Object System.Drawing.Rectangle 0, 0, $bounds.Width, $bounds.Height
           $log = @()
           $p = Start-Process -FilePath "C:\orig\Infinity.exe" -WorkingDirectory "C:\orig" -PassThru
           Start-Sleep -Seconds 4
-          $log += "alive before insert: $(-not $p.HasExited)"
           [OrigNative]::Key(0x52, $true, $false)
           Start-Sleep -Milliseconds 120
           [OrigNative]::Key(0x52, $true, $true)
           Start-Sleep -Seconds 3
-          $h = [OrigNative]::FindWindowW("InfiniteMacro", $null)
+          $h = [OrigNative]::FindWindowW("InfiniteMacro", [IntPtr]::Zero)
           $r = New-Object OrigNative+RECT
           [void][OrigNative]::GetWindowRect($h, [ref]$r)
           $c = New-Object OrigNative+RECT
           [void][OrigNative]::GetClientRect($h, [ref]$c)
           $log += "hwnd=$h visible=$([OrigNative]::IsWindowVisible($h)) window=$($r.L),$($r.T),$($r.R),$($r.B) client=$($c.R)x$($c.B)"
-          $fg = [OrigNative]::GetForegroundWindow()
-          $sb = New-Object System.Text.StringBuilder 256
-          [void][OrigNative]::GetClassNameW($fg, $sb, 256)
-          $log += "foreground class=$($sb.ToString())"
-          $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-          $log += "screen=$($bounds.Width)x$($bounds.Height) session=$((Get-Process -Id $PID).SessionId)"
-          Save-Shot "01_after_insert_fullscreen.png" (New-Object System.Drawing.Rectangle 0, 0, $bounds.Width, $bounds.Height)
-          if ($r.R -gt $r.L -and $r.B -gt $r.T) {
-            $wr = New-Object System.Drawing.Rectangle $r.L, $r.T, ($r.R - $r.L), ($r.B - $r.T)
-            Save-Shot "02_window.png" $wr
-            $log += "saved window shot $($wr.Width)x$($wr.Height)"
-          }
+          Save-Shot "01_modal.png" $full
+          [OrigNative]::Click(683, 260)
+          Start-Sleep -Milliseconds 900
+          Save-Shot "03_editing.png" $full
+          [OrigNative]::Click(410, 141); Start-Sleep -Milliseconds 700; Save-Shot "04_building.png" $full
+          [OrigNative]::Click(499, 141); Start-Sleep -Milliseconds 700; Save-Shot "05_movement.png" $full
+          [OrigNative]::Click(581, 141); Start-Sleep -Milliseconds 700; Save-Shot "06_utility.png" $full
+          [OrigNative]::Click(643, 141); Start-Sleep -Milliseconds 700; Save-Shot "07_aim.png" $full
+          [OrigNative]::Click(703, 141); Start-Sleep -Milliseconds 700; Save-Shot "08_keys.png" $full
+          [OrigNative]::Click(150, 141); Start-Sleep -Milliseconds 800; Save-Shot "09_popup_logo.png" $full
+          [OrigNative]::Click(500, 700); Start-Sleep -Milliseconds 700
+          [OrigNative]::Click(886, 141); Start-Sleep -Milliseconds 800; Save-Shot "10_popup_grid.png" $full
+          [OrigNative]::Click(500, 700); Start-Sleep -Milliseconds 700
+          [OrigNative]::Key(0x52, $true, $false)
+          Start-Sleep -Milliseconds 120
+          [OrigNative]::Key(0x52, $true, $true)
+          Start-Sleep -Milliseconds 1500
+          Save-Shot "11_hud.png" $full
           $log | Set-Content (Join-Path $out "log.txt")
           $log | ForEach-Object { Write-Host $_ }
           if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
@@ -110,5 +118,5 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: orig-ref
+          name: orig-pages
           path: C:\orig\shots\*
