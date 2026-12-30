@@ -48,7 +48,7 @@ int         key_parse(const std::string& text);
 bool        key_valid(int code, bool isMenu);
 
 // ---------------------------------------------------------------- features
-enum class SKind { Toggle, Slider, Drop, Key, Button };
+enum class SKind { Toggle, Slider, Drop, Key, Button, Colour };
 
 struct SettingDef {
     std::string key;          // JSON setting name
@@ -326,6 +326,25 @@ void engine_trace_emit(int code, bool down);
 void sound_build();
 void sound_play(App& app, bool start);
 bool foreground_is_game();
+
+// ---------------------------------------------------------------- assist.cpp
+struct AssistTileView { float x0 = 0, y0 = 0, x1 = 0, y1 = 0, cx = 0, cy = 0; };
+struct AssistStatsView {
+    int tilesSeen = 0, scaledMoves = 0;
+    int lastInDx = 0, lastInDy = 0, lastOutDx = 0, lastOutDy = 0;
+    int lastScalePct = 100, lastDist = 0, lastBraked = 0;
+    int captures = 0, lastFoundRaw = 0;
+    double lastCaptureMs = 0;
+};
+void assist_start(App& app);
+void assist_stop();
+void assist_reset_drag();
+bool assist_active(const App& app);
+bool assist_choose_move(App& app, int curX, int curY, float dx, float dy, float* outScale, int* outDist, bool* outBraked);
+void assist_note_move(int inDx, int inDy, int outDx, int outDy, float scale, int dist, bool braked);
+int  assist_copy_active(AssistTileView* out, int maxOut);
+void assist_stats(AssistStatsView* o);
+void assist_stats_reset();
 
 // ---------------------------------------------------------------- gfx.cpp
 bool gfx_init(Gfx*& out, HWND hwnd, int w, int h, bool headless, std::string* err);
