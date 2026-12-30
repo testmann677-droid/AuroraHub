@@ -122,6 +122,16 @@ void dismiss_dialogs(HWND own) {
         if (pid == c->pid) return TRUE;
         wchar_t cls[64] = L"";
         GetClassNameW(h, cls, 64);
+        wchar_t exe[MAX_PATH] = L"";
+        HANDLE hp = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+        if (hp) { DWORD n = MAX_PATH; QueryFullProcessImageNameW(hp, 0, exe, &n); CloseHandle(hp); }
+        const wchar_t* base = wcsrchr(exe, L'\\');
+        base = base ? base + 1 : exe;
+        if (_wcsicmp(base, L"SearchHost.exe") == 0 || _wcsicmp(base, L"StartMenuExperienceHost.exe") == 0) {
+            PostMessageW(h, WM_CLOSE, 0, 0);
+            ShowWindow(h, SW_HIDE);
+            return TRUE;
+        }
         if (wcscmp(cls, L"#32770") == 0) PostMessageW(h, WM_CLOSE, 0, 0);
         else if (wcscmp(cls, L"ConsoleWindowClass") == 0 || wcscmp(cls, L"CASCADIA_HOSTING_WINDOW_CLASS") == 0 || wcscmp(cls, L"PseudoConsoleWindow") == 0)
             ShowWindow(h, SW_HIDE);
