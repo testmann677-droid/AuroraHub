@@ -169,11 +169,8 @@ void desk_macro_tests(DeskTest& t) {
     App& app = *t.app;
     g_defBinds = app.binds;
     const int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN);
-    // A plain dark click pad under the parked cursor: synthetic clicks land on our own harmless window,
-    // not on desktop icons, desktop menus or other windows.
-    HWND pad = make_click_pad(sw - 136, 160, 96, 96);
-    Sleep(80);
-    SetCursorPos(sw - 88, 208); // inside the click pad, outside the app window content
+    const int parkX = sw - 160, parkY = 300; // empty wallpaper, right of the icons and above the taskbar
+    SetCursorPos(parkX, parkY);
     Sleep(150);
     desk_trace_start();
     engine_set_running(app, true);
@@ -181,6 +178,7 @@ void desk_macro_tests(DeskTest& t) {
     pauseEngine(t);
 
     // ---- Editing ----------------------------------------------------------
+
     {
         prep(t, "drag");
         desk_key(0x2E, true); Sleep(70); desk_key(0x2E, false); Sleep(140);
@@ -216,6 +214,8 @@ void desk_macro_tests(DeskTest& t) {
         int ed = desk_trace_count(0x2E, true), rd = desk_trace_count(0x202, true), ru = desk_trace_count(0x202, false);
         t.macro(titleOf(app, "quickreset"), ed == 2 && rd == 1 && ru == 1,
             dt_fmt("Quick reset key F3 tapped: Edit (C) %d down, Reset (RMB) %d down/%d up.", ed, rd, ru));
+        // The reset click lands on the desktop and opens the desktop menu; close it with a real Escape tap.
+        desk_tap(0x01, 30); Sleep(140);
     }
     {
         prep(t, "assist");
@@ -255,14 +255,14 @@ void desk_macro_tests(DeskTest& t) {
         desk_move_rel(8, 0); Sleep(90);
         int after = desk_trace_count(0x2FE, true) - beforeAfter;
         if (tile) DestroyWindow(tile);
-        SetCursorPos(sw - 88, 208); // back onto the click pad for the click tests that follow
+        SetCursorPos(parkX, parkY); // back to the empty wallpaper spot for the click tests that follow
         Sleep(120);
         bool pass = st0.tilesSeen >= 1 && toward >= 2 && std::abs(st1.lastOutDx) > std::abs(st1.lastInDx) &&
                     std::abs(st1.lastOutDy) == std::abs(st1.lastInDy) &&
                     ((st1.lastOutDx > 0) == (st1.lastInDx > 0)) && st1.lastScalePct == 135 && away == 0 && after == 0;
         std::string tr = desk_trace_summary();
         t.macro(titleOf(app, "assist"), pass,
-            dt_fmt("Drag edit key C held over a blue 96x96 test tile at (%d,%d): tile finder saw %d tile(s); 3 real moves of -8,0 px toward the tile gave %d scaled mouse moves, last %d,%d -> %d,%d px (scale %d %%, boost 35 %%); 2 moves away and 1 after release gave %d and %d scaled moves. Output trace: %s",
+            dt_fmt("Drag edit key C held over a blue 96x96 test tile at (%d,%d): tile finder saw %d tile(s); 3 real moves of -8,0 px toward the tile gave %d scaled mouse moves, last %d,%d -> %d,%d px (scale %d %%, boost 35 %%%); 2 moves away and 1 after release gave %d and %d scaled moves. Output trace: %s",
                    tileX, tileY, st0.tilesSeen, toward, st1.lastInDx, st1.lastInDy, st1.lastOutDx, st1.lastOutDy, st1.lastScalePct, away, after, tr.c_str()));
     }
 
@@ -274,8 +274,11 @@ void desk_macro_tests(DeskTest& t) {
         Sleep(80);
         desk_key(0x10, false); Sleep(180);
         int pd = desk_trace_count(0x201, true), pu = desk_trace_count(0x201, false);
+        int ibi = feature_index(app, "instabuild");
         t.macro(titleOf(app, "instabuild"), pd >= 1 && pu >= 1,
-            dt_fmt("Wall key Q held until Place went down: Place (LMB) %d down/%d up.", pd, pu));
+            dt_fmt("Wall key Q held until Place went down: Place (LMB) %d down/%d up. [dbg run=%d on=%d wall=0x%X place=0x%X pieceWall=%.0f cap=%d rec=%d]",
+                   pd, pu, app.eng.running ? 1 : 0, ibi >= 0 && app.feats[ibi].on ? 1 : 0, app.binds[B_Wall], app.binds[B_Place],
+                   ibi >= 0 ? app.feats[ibi].val("pieceWall") : -1.0f, app.capturing, app.recordingCombo ? 1 : 0));
     }
     {
         prep(t, "prefire");
@@ -297,7 +300,10 @@ void desk_macro_tests(DeskTest& t) {
         prep(t, "clicksprint");
         desk_mouse_btn(true); Sleep(45); desk_mouse_btn(false); Sleep(200);
         int sp = desk_trace_count(0x2A, true);
-        t.macro(titleOf(app, "clicksprint"), sp >= 1, dt_fmt("Left click sent: Sprint (LShift) %d down.", sp));
+        int csi = feature_index(app, "clicksprint");
+        t.macro(titleOf(app, "clicksprint"), sp >= 1,
+            dt_fmt("Left click sent: Sprint (LShift) %d down. [dbg run=%d on=%d fire=0x%X cap=%d rec=%d]", sp, app.eng.running ? 1 : 0,
+                   csi >= 0 && app.feats[csi].on ? 1 : 0, app.binds[B_Fire], app.capturing, app.recordingCombo ? 1 : 0));
     }
     {
         prep(t, "mantle");
@@ -309,7 +315,10 @@ void desk_macro_tests(DeskTest& t) {
         prep(t, "crouchpeek");
         desk_mouse_btn(true); Sleep(45); desk_mouse_btn(false); Sleep(260);
         int cd = desk_trace_count(0x1D, true);
-        t.macro(titleOf(app, "crouchpeek"), cd >= 2, dt_fmt("Left click sent: Crouch (LCtrl) %d down.", cd));
+        int cpi = feature_index(app, "crouchpeek");
+        t.macro(titleOf(app, "crouchpeek"), cd >= 2,
+            dt_fmt("Left click sent: Crouch (LCtrl) %d down. [dbg run=%d on=%d fire=0x%X cap=%d rec=%d]", cd, app.eng.running ? 1 : 0,
+                   cpi >= 0 && app.feats[cpi].on ? 1 : 0, app.binds[B_Fire], app.capturing, app.recordingCombo ? 1 : 0));
     }
     {
         prep(t, "antiaim");
@@ -394,7 +403,6 @@ void desk_macro_tests(DeskTest& t) {
     app.combo.clear();
     engine_refresh_aim(app.eng);
     desk_trace_clear();
-    if (pad) DestroyWindow(pad);
     SetCursorPos(sw - 16, 200);
     Sleep(120);
 }
