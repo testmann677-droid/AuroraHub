@@ -1,4 +1,4 @@
-name: Finalize v2.1.0 release
+name: Finalize v2.2.0 release
 
 on:
   workflow_run:
@@ -15,7 +15,7 @@ permissions:
   actions: read
 
 concurrency:
-  group: finalize-v210
+  group: finalize-v220
   cancel-in-progress: false
 
 jobs:
@@ -80,9 +80,9 @@ jobs:
           $now = (Get-Date).ToUniversalTime()
           $stamp = $now.ToString("yyyy-MM-dd-HHmm")
           $pretty = $now.ToString("yyyy-MM-dd HH:mm")
-          $tag = "infinity-v2.1.0-$stamp"
-          $exe = "Infinity-v2.1.0-$stamp.exe"
-          $zip = "infinity-v2.1.0-$stamp-screenshots.zip"
+          $tag = "infinity-v2.2.0-$stamp"
+          $exe = "Infinity-v2.2.0-$stamp.exe"
+          $zip = "infinity-v2.2.0-$stamp-screenshots.zip"
           Copy-Item dist/exe/Infinity.exe "dist/$exe"
           Remove-Item -Recurse -Force pack -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Force pack | Out-Null
@@ -95,5 +95,5 @@ jobs:
           foreach ($f in Get-ChildItem docs/screenshots/*.png) { Copy-Item $f.FullName (Join-Path pack $f.Name) }
           Compress-Archive -Path pack/* -DestinationPath "dist/$zip"
           $notes = "GUI port of the original Infinity.exe: all four shaders (background, blur, glass A/B and ui_geometry blobs), rebuilt glass/blob widgets, original layout, comparison images and mismatch report.`n`nSee docs/comparison/report.md for the mismatch percentage per page. The screenshots zip contains the side-by-side images, difference images, original reference frames and the real-desktop test screenshots."
-          gh release create $tag "dist/$exe" "dist/$zip" --title "Infinity v2.1.0 - $pretty" --notes $notes
+          gh release create $tag "dist/$exe" "dist/$zip" --title "Infinity v2.2.0 - $pretty" --notes $notes
           Write-Host "RELEASE $tag"
