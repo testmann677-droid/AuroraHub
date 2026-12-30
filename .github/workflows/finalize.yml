@@ -35,14 +35,28 @@ jobs:
         run: |
           python -m pip install --quiet pillow numpy
           python tools/compare.py docs/original docs/screenshots docs/comparison
-      - name: Commit comparison
+      - name: Remove stale screenshots
+        shell: pwsh
+        run: |
+          $keep = @{}
+          foreach ($line in Get-Content docs/desktop_test.log) {
+            if ($line -match '^SHOT (PASS|FAIL) (\S+)') { $keep[$Matches[2]] = $true }
+          }
+          $headless = @('01_editing.png','02_building.png','03_movement.png','04_utility.png','05_aim.png','06_keys.png','07_colours.png','08_profiles.png','09_visuals.png','10_settings.png','11_search.png','12_tutorial_welcome.png','13_tutorial_keys.png','14_tutorial_macros.png','15_detail_drag.png','16_grid.png','17_popup.png','hud.png')
+          foreach ($h in $headless) { $keep[$h] = $true }
+          $removed = 0
+          foreach ($f in Get-ChildItem docs/screenshots -Filter *.png) {
+            if (-not $keep.ContainsKey($f.Name)) { Remove-Item $f.FullName; $removed++ }
+          }
+          Write-Host "kept $($keep.Count) screenshots, removed $removed stale files"
+      - name: Commit comparison and cleaned screenshots
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/comparison
+          git add -A docs/comparison docs/screenshots
           if (-not (git diff --cached --quiet)) {
-            git commit -m "Add original vs rebuild comparison images and mismatch report [skip ci]"
+            git commit -m "Add original vs rebuild comparison images, mismatch report and cleaned screenshots [skip ci]"
             for ($i = 0; $i -lt 3; $i++) {
               git pull --rebase origin main
               git push
@@ -77,9 +91,9 @@ jobs:
           Copy-Item docs/comparison/results.json pack
           Copy-Item docs/original/*.png pack
           Copy-Item docs/test-report.md pack
+          Copy-Item docs/desktop_test.log pack
           foreach ($f in Get-ChildItem docs/screenshots/*.png) { Copy-Item $f.FullName (Join-Path pack $f.Name) }
-          if (Test-Path docs/screenshots/screenshots_zip) { Get-ChildItem docs/screenshots -Filter *.zip | ForEach-Object { Copy-Item $_.FullName pack } }
           Compress-Archive -Path pack/* -DestinationPath "dist/$zip"
-          $notes = "GUI port of the original Infinity.exe: all four shaders (background, blur, glass A/B and ui_geometry blobs), rebuilt glass/blob widgets, original layout, comparison images and mismatch report.`n`nSee docs/comparison/report.md for the mismatch percentage per page. Screenshots zip contains the side-by-side images, difference images, original reference frames and the real-desktop test screenshots."
+          $notes = "GUI port of the original Infinity.exe: all four shaders (background, blur, glass A/B and ui_geometry blobs), rebuilt glass/blob widgets, original layout, comparison images and mismatch report.`n`nSee docs/comparison/report.md for the mismatch percentage per page. The screenshots zip contains the side-by-side images, difference images, original reference frames and the real-desktop test screenshots."
           gh release create $tag "dist/$exe" "dist/$zip" --title "Infinity v2.1.0 - $pretty" --notes $notes
           Write-Host "RELEASE $tag"
