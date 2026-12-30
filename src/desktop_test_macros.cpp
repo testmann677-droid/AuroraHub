@@ -25,6 +25,17 @@ int desk_trace_count(int code, bool down) {
 
 int desk_trace_count_any(int code) { return desk_trace_count(code, true) + desk_trace_count(code, false); }
 
+std::string desk_trace_summary() {
+    std::lock_guard<std::mutex> lk(g_tmu);
+    std::string out;
+    for (auto& e : g_tr) {
+        char b[16];
+        snprintf(b, sizeof(b), "%X%s ", e.first, e.second ? "+" : "-");
+        out += b;
+    }
+    return out.empty() ? std::string("(no output)") : out;
+}
+
 void desk_key(int code, bool down) {
     INPUT in{};
     in.type = INPUT_KEYBOARD;
@@ -64,8 +75,6 @@ namespace {
 
 std::vector<int> g_defBinds;
 
-std::string keyName(int code) { return key_name(code); }
-
 void pauseEngine(DeskTest& t) {
     Engine& e = t.app->eng;
     { std::lock_guard<std::mutex> lk(e.mu); engine_release_all(e); }
@@ -103,7 +112,7 @@ void desk_macro_tests(DeskTest& t) {
     App& app = *t.app;
     g_defBinds = app.binds;
     const int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN);
-    SetCursorPos(sw - 24, sh - 24); // park the cursor on the wallpaper, outside the window
+    SetCursorPos(sw - 16, 200); // park the cursor on the wallpaper, away from the taskbar and the window
     Sleep(150);
     desk_trace_start();
     engine_set_running(app, true);
@@ -130,8 +139,9 @@ void desk_macro_tests(DeskTest& t) {
         prep(t, "double");
         desk_key(0x2E, true); Sleep(110); desk_key(0x2E, false); Sleep(180);
         int ed = desk_trace_count(0x2E, true), sd = desk_trace_count(0x18, true);
+        std::string tr = desk_trace_summary();
         t.macro(titleOf(app, "double"), ed >= 4 && sd >= 2,
-            dt_fmt("Edit key C held 110 ms: Edit (C) %d down, Select (O) %d down.", ed, sd));
+            dt_fmt("Edit key C held 110 ms: Edit (C) %d down, Select (O) %d down. Output trace: %s", ed, sd, tr.c_str()));
     }
     {
         prep(t, "simple");
@@ -256,11 +266,16 @@ void desk_macro_tests(DeskTest& t) {
         desk_move_abs(sw / 2, (int)(sh * 0.9));
         Sleep(120);
         desk_key(0x38, true); Sleep(80);
-        desk_move_rel(12, 5); Sleep(120);
+        desk_move_rel(12, 5); Sleep(70);
+        desk_move_rel(6, 3); Sleep(70);
+        desk_move_rel(4, 2); Sleep(90);
         desk_key(0x38, false); Sleep(80);
         int mv = desk_trace_count(0x2FF, true);
+        UINT vk = MapVirtualKeyW(0x38, MAPVK_VSC_TO_VK_EX);
+        bool aim = app.eng.aimActive;
+        std::string tr = desk_trace_summary();
         t.macro(titleOf(app, "dynamic"), mv >= 1,
-            dt_fmt("Aim key LAlt held with a relative mouse move (+12,+5): scaled mouse move output %d.", mv));
+            dt_fmt("Aim key LAlt held with relative mouse moves (+12,+5 then +6,+3 then +4,+2): aimActive=%d, LAlt vk=0x%X, scaled mouse move outputs=%d. Output trace: %s", aim ? 1 : 0, vk, mv, tr.c_str()));
     }
 
     // cleanup
@@ -270,6 +285,6 @@ void desk_macro_tests(DeskTest& t) {
     app.combo.clear();
     engine_refresh_aim(app.eng);
     desk_trace_clear();
-    SetCursorPos(sw - 24, sh - 24);
+    SetCursorPos(sw - 16, 200);
     Sleep(120);
 }

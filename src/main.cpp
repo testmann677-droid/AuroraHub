@@ -151,7 +151,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int) {
         app.cfg.tutorial = -1; app.cfg.gate = 1; app.cfg.sound = false; app.cfg.hideCapture = false;
         app.cfg.hud.watermark = app.cfg.hud.list = app.cfg.hud.keys = app.cfg.hud.mouse = app.cfg.hud.ribbon = true;
         int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN);
-        int dw = sw - 240, dh = sh - 200;
+        int dw = sw - 80, dh = sh - 120;
         if (dw > 1280) dw = 1280;
         if (dh > 900) dh = 900;
         if (dw < 640) dw = sw;
@@ -187,7 +187,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int) {
     HWND hwnd = CreateWindowExW(WS_EX_APPWINDOW | WS_EX_NOREDIRECTIONBITMAP, L"InfiniteMacro", L"Infinity",
                                 WS_POPUP | WS_THICKFRAME, x, y, w, h, nullptr, nullptr, hInst, nullptr);
     if (!hwnd) {
-        MessageBoxW(hwnd, L"Could not create the window.", L"Infinity", MB_ICONERROR);
+        MessageBoxW(nullptr, L"Could not create the window.", L"Infinity", MB_ICONERROR);
         return 1;
     }
     app.hwnd = hwnd;
