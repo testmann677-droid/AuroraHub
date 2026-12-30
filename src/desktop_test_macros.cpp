@@ -108,6 +108,34 @@ std::string titleOf(const App& app, const char* id) {
     return i >= 0 ? app.feats[i].title : std::string(id);
 }
 
+LRESULT CALLBACK tile_wnd_proc(HWND h, UINT m, WPARAM w, LPARAM l) {
+    if (m == WM_PAINT) {
+        PAINTSTRUCT ps; HDC dc = BeginPaint(h, &ps);
+        HBRUSH br = CreateSolidBrush(RGB(20, 153, 242));
+        FillRect(dc, &ps.rcPaint, br);
+        DeleteObject(br);
+        EndPaint(h, &ps);
+        return 0;
+    }
+    if (m == WM_ERASEBKGND) return 1;
+    return DefWindowProcW(h, m, w, l);
+}
+
+HWND make_test_tile(int x, int y, int w, int h) {
+    static bool reg = false;
+    HINSTANCE hi = GetModuleHandleW(nullptr);
+    if (!reg) {
+        WNDCLASSEXW wc{}; wc.cbSize = sizeof(wc);
+        wc.lpfnWndProc = tile_wnd_proc; wc.hInstance = hi; wc.lpszClassName = L"InfinityDeskTile";
+        wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+        RegisterClassExW(&wc); reg = true;
+    }
+    HWND hw = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, L"InfinityDeskTile", L"", WS_POPUP | WS_VISIBLE,
+                              x, y, w, h, nullptr, nullptr, hi, nullptr);
+    if (hw) { ShowWindow(hw, SW_SHOWNOACTIVATE); UpdateWindow(hw); }
+    return hw;
+}
+
 } // namespace
 
 void desk_macro_tests(DeskTest& t) {
@@ -159,8 +187,50 @@ void desk_macro_tests(DeskTest& t) {
             dt_fmt("Quick reset key F3 tapped: Edit (C) %d down, Reset (RMB) %d down/%d up.", ed, rd, ru));
     }
     {
-        t.macro(titleOf(app, "assist"), false,
-            "Not implemented in this rebuild: the switch and its settings exist, but the tile vision that would fire it is not in the source.");
+        prep(t, "assist");
+        int di = feature_index(app, "drag");
+        if (di >= 0) app.feats[di].on = true; // drag edit holds while C is held; assist scales the mouse during it
+        int ai = feature_index(app, "assist");
+        if (ai >= 0) {
+            FeatureDef& af = app.feats[ai];
+            af.sv["boost"] = 35.0f; af.sv["brake"] = 40.0f; af.sv["reach"] = 600.0f;
+            af.sv["trust"] = 1500.0f; af.sv["lag"] = 12.0f; af.sv["colour"] = 1350130.0f; // RGB(20,153,242)
+            af.sv["show"] = 1.0f; af.sv["skipMe"] = 1.0f;
+        }
+        int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN);
+        int tileX = sw - 424, tileY = sh / 2 - 84, tileS = 96; // 1024x768 -> (600, 300)
+        HWND tile = make_test_tile(tileX, tileY, tileS, tileS);
+        Sleep(180);
+        int startX = sw - 544, startY = tileY + tileS / 2; // (480, 348)
+        SetCursorPos(startX, startY);
+        Sleep(120);
+        desk_move_rel(1, 0); Sleep(70); desk_move_rel(-1, 0); Sleep(100);
+        desk_trace_clear();
+        assist_stats_reset();
+        desk_key(0x2E, true); // real Edit key C down through the hook: drag edit starts
+        Sleep(260);
+        AssistStatsView st0; assist_stats(&st0);
+        int before = desk_trace_count(0x2FE, true);
+        for (int i = 0; i < 3; ++i) { desk_move_rel(8, 0); Sleep(45); }
+        Sleep(120);
+        int toward = desk_trace_count(0x2FE, true) - before;
+        AssistStatsView st1; assist_stats(&st1);
+        int beforeAway = desk_trace_count(0x2FE, true);
+        desk_move_rel(-8, 0); Sleep(60); desk_move_rel(-8, 0); Sleep(90);
+        int away = desk_trace_count(0x2FE, true) - beforeAway;
+        desk_key(0x2E, false);
+        Sleep(240);
+        int beforeAfter = desk_trace_count(0x2FE, true);
+        desk_move_rel(8, 0); Sleep(90);
+        int after = desk_trace_count(0x2FE, true) - beforeAfter;
+        if (tile) DestroyWindow(tile);
+        Sleep(120);
+        bool pass = st0.tilesSeen >= 1 && toward >= 2 && st1.lastOutDx > st1.lastInDx && st1.lastOutDy == st1.lastInDy &&
+                    st1.lastScalePct == 135 && away == 0 && after == 0;
+        std::string tr = desk_trace_summary();
+        t.macro(titleOf(app, "assist"), pass,
+            dt_fmt("Drag edit key C held over a blue 96x96 test tile at (%d,%d): tile finder saw %d tile(s); 3 real moves of +8,0 px toward the tile gave %d scaled mouse moves, last %d,%d -> %d,%d px (scale %d %%, boost 35 %%); 2 moves away and 1 after release gave %d and %d scaled moves. Output trace: %s",
+                   tileX, tileY, st0.tilesSeen, toward, st1.lastInDx, st1.lastInDy, st1.lastOutDx, st1.lastOutDy, st1.lastScalePct, away, after, tr.c_str()));
     }
 
     // ---- Building ---------------------------------------------------------
