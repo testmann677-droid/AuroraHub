@@ -1,6 +1,6 @@
 # Infinity desktop test report
 
-Run: 2026-12-30 05:24:25 (runner local time) on `runnervm8z2it` — Windows session 2, screen 1024x768, window 888x592 at (40, 60).
+Run: 2026-12-30 05:47:22 (runner local time) on `runnervm8z2it` — Windows session 2, screen 1024x768, window 888x592 at (40, 60).
 
 How this ran: `Infinity.exe --desktop-test <docs>` was started as a normal window on the Windows desktop. Screenshots are full-screen captures of the whole monitor (GDI BitBlt of the screen, no crop, wallpaper visible around the window), saved to `docs/screenshots/`. Macro triggers were sent as real OS input (`SendInput`, TEST tag) and accepted by the real low-level hooks; each macro output was sent with real `SendInput` (MACR tag) and recorded from the send path.
 
@@ -10,23 +10,23 @@ How this ran: `Infinity.exe --desktop-test <docs>` was started as a normal windo
 |---|---|---|
 | Drag edit | PASS | Edit key C sent: Select (O) output saw 1 down, 1 up. |
 | Single edit | PASS | Edit key C tapped: Edit (C) 2 down/2 up, Select (O) 1 down/1 up. |
-| Double edit | PASS | Edit key C held 350 ms: Edit (C) 10 down, Select (O) 5 down. Output trace: 2E+ 2E- 18+ 18- 2E+ 2E- 2E+ 2E- 18+ 18- 2E+ 2E- 2E+ 2E- 18+ 18- 2E+ 2E- 2E+ 2E- 18+ 18- 2E+ 2E- 2E+ 2E- 18+ 18- 2E+ 2E-  |
+| Double edit | PASS | Edit key C held 350 ms: Edit (C) 12 down, Select (O) 6 down. Output trace: 2E+ 2E- 18+ 18- 2E+ 2E- 2E+ 2E- 18+ 18- 2E+ 2E- 2E+ 2E- 18+ 18- 2E+ 2E- 2E+ 2E- 18+ 18- 2E+ 2E- 2E+ 2E- 18+ 18- 2E+ 2E- 2E+ 2E- 18+ 18- 2E+ 2E-  |
 | Simple edit | PASS | Edit key C held 130 ms: Edit (C) 4 down. |
 | Quick reset | PASS | Quick reset key F3 tapped: Edit (C) 2 down, Reset (RMB) 1 down/1 up. |
-| Edit assist | **FAIL** | Not implemented in this rebuild: the switch and its settings exist, but the tile vision that would fire it is not in the source. |
+| Edit assist | **FAIL** | Drag edit key C held over a blue 96x96 test tile at (600,300): tile finder saw 4 tile(s); 3 real moves of +8,0 px toward the tile gave 3 scaled mouse moves, last 9,0 -> 12,0 px (scale 135 %, boost 35 %); 2 moves away and 1 after release gave 2 and 0 scaled moves. Output trace: 18+ 2FE+ 2FE+ 2FE+ 2FE+ 2FE+ 18-  |
 | Instant build | PASS | Wall key Q held 110 ms: Place (LMB) 1 down/1 up. |
 | Prefire | PASS | Prefire key F4 tapped: Fire/Place (LMB) 2 down, Wall (Q) 1 down. |
 | Wall Retake | PASS | Retake key F5 tapped: Fire/Place (LMB) 2 down, Wall (Q) 1 down. |
 | Click sprint | PASS | Left click sent: Sprint (LShift) 1 down. |
-| Zenn Mantle | PASS | Mantle key F6 held 280 ms: Jump (Space) 7 down. |
+| Zenn Mantle | PASS | Mantle key F6 held 280 ms: Jump (Space) 8 down. |
 | Crouch Peek | PASS | Left click sent: Crouch (LCtrl) 2 down. |
 | Anti Aim | PASS | Crouch key LCtrl held 200 ms: Crouch (LCtrl) 5 down. |
 | Weapon Pullout | PASS | Quick reset finished with Weapon Pullout on: Pickaxe slot (1) 1 down. |
 | Quick Fire | PASS | Quick Fire key F7 held 200 ms: Pickaxe (1) 1 down, Shotgun (2) 1 down, Fire (LMB) 1 down/1 up. |
 | Fast Heal | PASS | Heal key F9 tapped: Heal slot (4) 1 down, Fire (LMB) 1 down. |
-| Pickup | PASS | Pickup key F10 held 190 ms: Interact (G) 5 down, 5 after release (stops). |
+| Pickup | PASS | Pickup key F10 held 190 ms: Interact (G) 4 down, 4 after release (stops). |
 | Own Combo | PASS | Combo key T tapped (4 recorded keys: E down/up, Q down/up): E key 1 down, Q key 1 down; after second tap 1 (stopped). Output trace: 12+ 12- 10+ 10-  |
-| Dynamic sensitivity | PASS | Aim key LAlt held with relative mouse moves (+12,+5 then +6,+3 then +4,+2): aimActive=1, LAlt vk=0xA4, scaled mouse move outputs=2. Output trace: 2FF+ 2FF+  |
+| Dynamic sensitivity | PASS | Aim key LAlt held with relative mouse moves (+12,+5 then +6,+3 then +4,+2): aimActive=1, LAlt vk=0xA4, scaled mouse move outputs=3. Output trace: 2FF+ 2FF+ 2FF+  |
 
 ## Other checks: 4 of 4 passed
 
@@ -34,10 +34,10 @@ How this ran: `Infinity.exe --desktop-test <docs>` was started as a normal windo
 |---|---|---|
 | Keybind change | PASS | Quick reset key captured from real key input: F3 -> K (binds=K, profile JSON has new key=yes); captured F3 again -> F3 (saved=yes, Macros.json written=yes). |
 | Profile save and load | PASS | Saved profile "DeskTest" (Drag edit on, delay 33 ms, Single key K, 2 combo events): file=yes listed=yes; cleared state, loaded it back=yes (restored=yes); deleted=yes. |
-| Share code | PASS | Share code made (5067 chars, starts with infinity-profile:); after clearing state it restored Drag edit on / delay 44 ms / Single key K / 2 combo events=yes; a bad code was rejected=yes. |
-| HUD on and off | PASS | HUD shown with menu closed, then all 5 HUD parts turned off: full-screen captures differ by 138069 pixels; Macros.json saved the off state=yes; HUD turned back on and menu reopened. |
+| Share code | PASS | Share code made (5103 chars, starts with infinity-profile:); after clearing state it restored Drag edit on / delay 44 ms / Single key K / 2 combo events=yes; a bad code was rejected=yes. |
+| HUD on and off | PASS | HUD shown with menu closed, then all 5 HUD parts turned off: full-screen captures differ by 138068 pixels; Macros.json saved the off state=yes; HUD turned back on and menu reopened. |
 
-## Screenshots: 30 full-screen PNGs in `docs/screenshots/`
+## Screenshots: 32 full-screen PNGs in `docs/screenshots/`
 
 - `01_editing_fullscreen.png — Editing — Drag edit, Single edit, Double edit, Simple edit, Quick reset, Edit assist`
 - `02_editing_bottom_fullscreen.png — Editing — Drag edit, Single edit, Double edit, Simple edit, Quick reset, Edit assist (rest of the page, scrolled down)`
@@ -69,6 +69,8 @@ How this ran: `Infinity.exe --desktop-test <docs>` was started as a normal windo
 - `28_infinity_popup_fullscreen.png — Infinity logo menu popup`
 - `29_hud_on_fullscreen.png — HUD on — watermark, macro list, key view, mouse and ribbon over the desktop (menu closed)`
 - `30_hud_off_fullscreen.png — HUD off — every HUD part disabled over the desktop (menu closed)`
+- `31_edit_assist_settings_fullscreen.png — Edit assist — settings card (During drag edit: Less hand movement 35 %, Slow down on tiles 40 %, Reach 600 px, Trust last build 1500 ms, Screen delay 12 ms)`
+- `32_edit_assist_settings_bottom_fullscreen.png — Edit assist — settings card, scrolled down (Tile colour RGB 20/153/242, Options: Show what it sees and Skip my character)`
 
 ## Full log
 
@@ -78,26 +80,26 @@ Screen 1024x768, window client 930x634, session 2
 Window visible=1 rect=(40,60)-(984,708)
 MACRO PASS  Drag edit :: Edit key C sent: Select (O) output saw 1 down, 1 up.
 MACRO PASS  Single edit :: Edit key C tapped: Edit (C) 2 down/2 up, Select (O) 1 down/1 up.
-MACRO PASS  Double edit :: Edit key C held 350 ms: Edit (C) 10 down, Select (O) 5 down. Output trace: 2E+ 2E- 18+ 18- 2E+ 2E- 2E+ 2E- 18+ 18- 2E+ 2E- 2E+ 2E- 18+ 18- 2E+ 2E- 2E+ 2E- 18+ 18- 2E+ 2E- 2E+ 2E- 18+ 18- 2E+ 2E- 
+MACRO PASS  Double edit :: Edit key C held 350 ms: Edit (C) 12 down, Select (O) 6 down. Output trace: 2E+ 2E- 18+ 18- 2E+ 2E- 2E+ 2E- 18+ 18- 2E+ 2E- 2E+ 2E- 18+ 18- 2E+ 2E- 2E+ 2E- 18+ 18- 2E+ 2E- 2E+ 2E- 18+ 18- 2E+ 2E- 2E+ 2E- 18+ 18- 2E+ 2E- 
 MACRO PASS  Simple edit :: Edit key C held 130 ms: Edit (C) 4 down.
 MACRO PASS  Quick reset :: Quick reset key F3 tapped: Edit (C) 2 down, Reset (RMB) 1 down/1 up.
-MACRO FAIL  Edit assist :: Not implemented in this rebuild: the switch and its settings exist, but the tile vision that would fire it is not in the source.
+MACRO FAIL  Edit assist :: Drag edit key C held over a blue 96x96 test tile at (600,300): tile finder saw 4 tile(s); 3 real moves of +8,0 px toward the tile gave 3 scaled mouse moves, last 9,0 -> 12,0 px (scale 135 %, boost 35 %); 2 moves away and 1 after release gave 2 and 0 scaled moves. Output trace: 18+ 2FE+ 2FE+ 2FE+ 2FE+ 2FE+ 18- 
 MACRO PASS  Instant build :: Wall key Q held 110 ms: Place (LMB) 1 down/1 up.
 MACRO PASS  Prefire :: Prefire key F4 tapped: Fire/Place (LMB) 2 down, Wall (Q) 1 down.
 MACRO PASS  Wall Retake :: Retake key F5 tapped: Fire/Place (LMB) 2 down, Wall (Q) 1 down.
 MACRO PASS  Click sprint :: Left click sent: Sprint (LShift) 1 down.
-MACRO PASS  Zenn Mantle :: Mantle key F6 held 280 ms: Jump (Space) 7 down.
+MACRO PASS  Zenn Mantle :: Mantle key F6 held 280 ms: Jump (Space) 8 down.
 MACRO PASS  Crouch Peek :: Left click sent: Crouch (LCtrl) 2 down.
 MACRO PASS  Anti Aim :: Crouch key LCtrl held 200 ms: Crouch (LCtrl) 5 down.
 MACRO PASS  Weapon Pullout :: Quick reset finished with Weapon Pullout on: Pickaxe slot (1) 1 down.
 MACRO PASS  Quick Fire :: Quick Fire key F7 held 200 ms: Pickaxe (1) 1 down, Shotgun (2) 1 down, Fire (LMB) 1 down/1 up.
 MACRO PASS  Fast Heal :: Heal key F9 tapped: Heal slot (4) 1 down, Fire (LMB) 1 down.
-MACRO PASS  Pickup :: Pickup key F10 held 190 ms: Interact (G) 5 down, 5 after release (stops).
+MACRO PASS  Pickup :: Pickup key F10 held 190 ms: Interact (G) 4 down, 4 after release (stops).
 MACRO PASS  Own Combo :: Combo key T tapped (4 recorded keys: E down/up, Q down/up): E key 1 down, Q key 1 down; after second tap 1 (stopped). Output trace: 12+ 12- 10+ 10- 
-MACRO PASS  Dynamic sensitivity :: Aim key LAlt held with relative mouse moves (+12,+5 then +6,+3 then +4,+2): aimActive=1, LAlt vk=0xA4, scaled mouse move outputs=2. Output trace: 2FF+ 2FF+ 
+MACRO PASS  Dynamic sensitivity :: Aim key LAlt held with relative mouse moves (+12,+5 then +6,+3 then +4,+2): aimActive=1, LAlt vk=0xA4, scaled mouse move outputs=3. Output trace: 2FF+ 2FF+ 2FF+ 
 CHECK PASS  Keybind change :: Quick reset key captured from real key input: F3 -> K (binds=K, profile JSON has new key=yes); captured F3 again -> F3 (saved=yes, Macros.json written=yes).
 CHECK PASS  Profile save and load :: Saved profile "DeskTest" (Drag edit on, delay 33 ms, Single key K, 2 combo events): file=yes listed=yes; cleared state, loaded it back=yes (restored=yes); deleted=yes.
-CHECK PASS  Share code :: Share code made (5067 chars, starts with infinity-profile:); after clearing state it restored Drag edit on / delay 44 ms / Single key K / 2 combo events=yes; a bad code was rejected=yes.
+CHECK PASS  Share code :: Share code made (5103 chars, starts with infinity-profile:); after clearing state it restored Drag edit on / delay 44 ms / Single key K / 2 combo events=yes; a bad code was rejected=yes.
 SHOT PASS 01_editing_fullscreen.png (1024x768)
 SHOT PASS 02_editing_bottom_fullscreen.png (1024x768)
 SHOT PASS 03_building_fullscreen.png (1024x768)
@@ -128,5 +130,7 @@ SHOT PASS 27_tutorial_ready_fullscreen.png (1024x768)
 SHOT PASS 28_infinity_popup_fullscreen.png (1024x768)
 SHOT PASS 29_hud_on_fullscreen.png (1024x768)
 SHOT PASS 30_hud_off_fullscreen.png (1024x768)
-CHECK PASS  HUD on and off :: HUD shown with menu closed, then all 5 HUD parts turned off: full-screen captures differ by 138069 pixels; Macros.json saved the off state=yes; HUD turned back on and menu reopened.
+CHECK PASS  HUD on and off :: HUD shown with menu closed, then all 5 HUD parts turned off: full-screen captures differ by 138068 pixels; Macros.json saved the off state=yes; HUD turned back on and menu reopened.
+SHOT PASS 31_edit_assist_settings_fullscreen.png (1024x768)
+SHOT PASS 32_edit_assist_settings_bottom_fullscreen.png (1024x768)
 ```
