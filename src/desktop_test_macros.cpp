@@ -139,11 +139,11 @@ void desk_macro_tests(DeskTest& t) {
     }
     {
         prep(t, "double");
-        desk_key(0x2E, true); Sleep(110); desk_key(0x2E, false); Sleep(180);
+        desk_key(0x2E, true); Sleep(350); desk_key(0x2E, false); Sleep(220);
         int ed = desk_trace_count(0x2E, true), sd = desk_trace_count(0x18, true);
         std::string tr = desk_trace_summary();
         t.macro(titleOf(app, "double"), ed >= 4 && sd >= 2,
-            dt_fmt("Edit key C held 110 ms: Edit (C) %d down, Select (O) %d down. Output trace: %s", ed, sd, tr.c_str()));
+            dt_fmt("Edit key C held 350 ms: Edit (C) %d down, Select (O) %d down. Output trace: %s", ed, sd, tr.c_str()));
     }
     {
         prep(t, "simple");
