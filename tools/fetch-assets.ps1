@@ -20,8 +20,8 @@ Copy-Item (Join-Path $tmp "extras\ttf\Inter-Medium.ttf") (Join-Path $fonts "Inte
 Write-Host "Fonts ready:"
 Get-ChildItem $fonts | Select-Object Name, Length
 
-function New-IconPng([int]$s) {
-    $bmp = [System.Drawing.Bitmap]::new($s, $s)
+function New-IconBitmap([int]$s) {
+    $bmp = [System.Drawing.Bitmap]::new($s, $s, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
     $g = [System.Drawing.Graphics]::FromImage($bmp)
     $g.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
     $g.Clear([System.Drawing.Color]::Transparent)
@@ -48,18 +48,50 @@ function New-IconPng([int]$s) {
     $g.DrawEllipse($pen, $cx - $dx - $rr, $cy - $rr, 2 * $rr, 2 * $rr)
     $g.DrawEllipse($pen, $cx + $dx - $rr, $cy - $rr, 2 * $rr, 2 * $rr)
     $g.Dispose()
-    $ms = [System.IO.MemoryStream]::new()
-    $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
-    $bmp.Dispose()
-    return $ms.ToArray()
+    return $bmp
 }
 
-$png = New-IconPng 256
-[System.IO.File]::WriteAllBytes((Join-Path $assets "app_icon.png"), $png)
+$bmp = New-IconBitmap 256
+$pms = [System.IO.MemoryStream]::new()
+$bmp.Save($pms, [System.Drawing.Imaging.ImageFormat]::Png)
+[System.IO.File]::WriteAllBytes((Join-Path $assets "app_icon.png"), $pms.ToArray())
+$bmp.Dispose()
+
+# Classic DIB icon entries (32 bpp BGRA pixels + AND mask) so rc.exe can embed it.
+function New-IconDib([int]$s) {
+    $bmp = New-IconBitmap $s
+    $rect = [System.Drawing.Rectangle]::new(0, 0, $s, $s)
+    $lock = $bmp.LockBits($rect, [System.Drawing.Imaging.ImageLockMode]::ReadOnly, [System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+    $stride = $lock.Stride
+    $raw = New-Object byte[] ($stride * $s)
+    [System.Runtime.InteropServices.Marshal]::Copy($lock.Scan0, $raw, 0, $raw.Length)
+    $bmp.UnlockBits($lock)
+    $bmp.Dispose()
+    $ms = [System.IO.MemoryStream]::new()
+    $bw = [System.IO.BinaryWriter]::new($ms)
+    $bw.Write([uint32]40)
+    $bw.Write([int32]$s)
+    $bw.Write([int32](2 * $s))
+    $bw.Write([uint16]1)
+    $bw.Write([uint16]32)
+    $bw.Write([uint32]0)
+    $bw.Write([uint32]($s * $s * 4))
+    $bw.Write([int32]0)
+    $bw.Write([int32]0)
+    $bw.Write([uint32]0)
+    $bw.Write([uint32]0)
+    for ($y = $s - 1; $y -ge 0; $y--) { $bw.Write($raw, $y * $stride, $s * 4) }
+    $andRow = [int]([Math]::Floor(($s + 31) / 32) * 4)
+    $bw.Write((New-Object byte[] ($andRow * $s)))
+    $bw.Flush()
+    $bytes = $ms.ToArray()
+    $bw.Close()
+    return $bytes
+}
 
 $sizes = 16, 24, 32, 48, 64, 128, 256
 $imgs = @()
-foreach ($sz in $sizes) { $imgs += , (New-IconPng $sz) }
+foreach ($sz in $sizes) { $imgs += , (New-IconDib $sz) }
 $fs = [System.IO.File]::Create((Join-Path $assets "app.ico"))
 $bw = [System.IO.BinaryWriter]::new($fs)
 $bw.Write([uint16]0)
@@ -68,14 +100,14 @@ $bw.Write([uint16]$sizes.Count)
 $offset = 6 + 16 * $sizes.Count
 for ($i = 0; $i -lt $sizes.Count; $i++) {
     $sz = $sizes[$i]
-    $data = $imgs[$i]
+    $data = [byte[]]$imgs[$i]
     $b = if ($sz -ge 256) { [byte]0 } else { [byte]$sz }
     $bw.Write($b); $bw.Write($b); $bw.Write([byte]0); $bw.Write([byte]0)
     $bw.Write([uint16]1); $bw.Write([uint16]32)
     $bw.Write([uint32]$data.Length); $bw.Write([uint32]$offset)
     $offset += $data.Length
 }
-for ($i = 0; $i -lt $sizes.Count; $i++) { $bw.Write($imgs[$i]) }
+for ($i = 0; $i -lt $sizes.Count; $i++) { $bw.Write([byte[]]$imgs[$i]) }
 $bw.Close()
 $fs.Close()
 Write-Host "Icon written: $((Get-Item (Join-Path $assets 'app.ico')).Length) bytes"
