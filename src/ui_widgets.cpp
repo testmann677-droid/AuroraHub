@@ -213,6 +213,47 @@ bool w_slider(int id, ImVec2 pos, float w, float* v, float mn, float mx, float s
     return released;
 }
 
+bool w_colour(int id, ImVec2 pos, float w, float* v) {
+    ImDrawList* dl = U->dl;
+    unsigned orig = (unsigned)(std::max(0.0f, std::min(16777215.0f, *v)) + 0.5f);
+    int out[3] = { (int)((orig >> 16) & 255), (int)((orig >> 8) & 255), (int)(orig & 255) };
+    float h = 30 * gU;
+    float sw = 44 * gU;
+    ImVec2 sa(pos.x, pos.y + (h - 24 * gU) * 0.5f);
+    rrect(dl, sa, ImVec2(sa.x + sw - 6 * gU, sa.y + 24 * gU), 7 * gU, IM_COL32(out[0], out[1], out[2], 255), A(T.white, 80), 1.2f * gU);
+    const char* letters[3] = { "R", "G", "B" };
+    float x0 = sa.x + sw;
+    float fullW = pos.x + w - x0;
+    float letterW = 14 * gU, valW = 30 * gU;
+    float trackW = std::max(30.0f * gU, fullW - letterW - valW - 8 * gU);
+    bool changed = false, anyRel = false;
+    for (int c = 0; c < 3; ++c) {
+        float yy = pos.y + 3 * gU + c * 9.0f * gU;
+        float ty = yy + 2.5f * gU;
+        ImVec2 ha(x0 + letterW, yy - 2 * gU);
+        hit(id * 4 + c + 1, ha, ImVec2(trackW + 4 * gU, 9 * gU));
+        bool act = ImGui::IsItemActive();
+        anyRel = anyRel || ImGui::IsItemDeactivated();
+        if (act) {
+            float t = (U->mouse.x - ha.x) / std::max(1.0f, trackW);
+            t = std::max(0.f, std::min(1.f, t));
+            out[c] = (int)std::lround(t * 255.0f);
+            changed = true;
+        }
+        float t = out[c] / 255.0f;
+        txt(dl, FnSmallMed(), 10 * gU, ImVec2(x0, yy - 4.5f * gU), T.faint, letters[c]);
+        dl->AddLine(ImVec2(ha.x, ty), ImVec2(ha.x + trackW, ty), A(T.white, 28), 2.0f * gU);
+        float fx = ha.x + trackW * t;
+        dl->AddLine(ImVec2(ha.x, ty), ImVec2(fx, ty), T.accent, 2.0f * gU);
+        dl->AddCircleFilled(ImVec2(fx, ty), 2.8f * gU, T.accent, 14);
+        char buf[8]; snprintf(buf, sizeof(buf), "%d", out[c]);
+        txt(dl, FnSmall(), 10 * gU, ImVec2(x0 + fullW - valW + 4 * gU, yy - 4.5f * gU), T.dim, buf);
+    }
+    unsigned now = (unsigned)((out[0] << 16) | (out[1] << 8) | out[2]);
+    if (changed) *v = (float)now;
+    return anyRel && now != orig;
+}
+
 bool w_button(int id, ImVec2 pos, float w, float h, const std::string& label, int kind) {
     bool clicked = hit(id, pos, ImVec2(w, h));
     ImDrawList* dl = U->dl;
@@ -421,6 +462,7 @@ float ctrl_width(SKind kind, float& ctrlH) {
     case SKind::Key: return 136 * gU;
     case SKind::Toggle: ctrlH = 24 * gU; return 44 * gU;
     case SKind::Button: return 152 * gU;
+    case SKind::Colour: return 250 * gU;
     }
     return 44 * gU;
 }
