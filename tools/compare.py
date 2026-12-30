@@ -31,12 +31,12 @@ ROWS = [
     ("07_colours", "Colours", "orig_colours.png", "card", ["08_colours_fullscreen.png", "07_colours.png"]),
     ("08_profiles", "Profiles", "orig_profiles.png", "card", ["07_profiles_fullscreen.png", "08_profiles.png"]),
     ("09_visuals", "Visuals over the game", "orig_visuals.png", "card", ["11_visuals_fullscreen.png", "09_visuals.png"]),
-    ("10_settings", "Settings", "orig_settings.png", "card", ["13_settings_fullscreen.png", "10_settings.png"]),
+    ("10_settings", "Settings", "orig_settings.png", "card", ["12_settings_fullscreen.png", "13_settings_fullscreen.png", "10_settings.png"]),
     ("11_grid", "Grid overview", "orig_grid.png", "full", ["16_grid.png"]),
     ("12_detail", "Detail view (Drag edit)", "orig_detail.png", "card", ["15_detail_drag.png"]),
-    ("hud", "HUD", "orig_hud.png", "full", ["23_hud_on_fullscreen.png"]),
-    ("popup", "Popup (Infinity menu)", "orig_popup.png", "card", ["22_infinity_popup_fullscreen.png", "17_popup.png"]),
-    ("tutorial", "Tutorial", "orig_tutorial.png", "card", ["16_tutorial_welcome_fullscreen.png", "12_tutorial_welcome.png"]),
+    ("hud", "HUD", "orig_hud.png", "full", ["19_hud_on_fullscreen.png", "23_hud_on_fullscreen.png"]),
+    ("popup", "Popup (Infinity menu)", "orig_popup.png", "card", ["18_infinity_popup_fullscreen.png", "22_infinity_popup_fullscreen.png", "17_popup.png"]),
+    ("tutorial", "Tutorial", "orig_tutorial.png", "card", ["14_tutorial_welcome_fullscreen.png", "16_tutorial_welcome_fullscreen.png", "12_tutorial_welcome.png"]),
 ]
 
 
