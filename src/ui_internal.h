@@ -68,6 +68,7 @@ void circ(ImDrawList* dl, ImVec2 c, float r, ImU32 col, float th = 0.0f);
 bool hit(int id, ImVec2 pos, ImVec2 sz);
 bool inside(ImVec2 p, ImVec2 a, ImVec2 sz);
 void ui_logo(ImDrawList* dl, ImVec2 c, float r, ImU32 col, float th);
+void ui_switch_style(ImDrawList* dl, float x, float y, float t, int style);
 void ui_icon(ImDrawList* dl, int idx, ImVec2 c, ImU32 col);
 
 // widgets
@@ -101,3 +102,6 @@ float page_visuals(App& app, ImDrawList* dl, ImVec2 o, float width, float y, flo
 void draw_tutorial(App& app, ImDrawList* dl, float W, float H);
 void draw_infinity_popup(App& app, ImDrawList* dl, float W, float H);
 void ui_tutorial_finish(App& app);
+void draw_look_popover(App& app, ImDrawList* dl, float cx, float cy);
+void draw_tuning_modal(App& app, ImDrawList* dl, float W, float H, float cx, float cy);
+void draw_profiles_popover(App& app, ImDrawList* dl, float cx, float cy);

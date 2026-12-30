@@ -281,7 +281,7 @@ void enableDemo(App& app) {
     // Original default state (matches the original reference frames): drag edit + instant build on, everything else off.
     for (auto& f : app.feats) f.on = false;
     int drag = feature_index(app, "drag"), ib = feature_index(app, "instabuild");
-    if (drag >= 0) app.feats[drag].on = true;
+    if (drag >= 0) { app.feats[drag].on = true; app.feats[drag].sv["delay"] = 15; app.feats[drag].sv["minHold"] = 1; app.feats[drag].sv["release"] = 0; }
     if (ib >= 0) app.feats[ib].on = true;
     app.cfg.effect = 8;
     app.cfg.effectLevel = 100.0f;
@@ -514,15 +514,13 @@ void runAll(DeskTest& t) {
     // Tutorial pages 0..5.
     {
         struct Step { const char* label; const char* title; };
-        const Step steps[6] = {
-            { "tutorial_welcome", "Tutorial page 1 of 6 — Welcome" },
-            { "tutorial_start_stop", "Tutorial page 2 of 6 — Start and stop" },
-            { "tutorial_game_keys", "Tutorial page 3 of 6 — Game keys" },
-            { "tutorial_macros", "Tutorial page 4 of 6 — Macros" },
-            { "tutorial_open_menu", "Tutorial page 5 of 6 — Open menu key" },
-            { "tutorial_ready", "Tutorial page 6 of 6 — Ready" },
+        const Step steps[4] = {
+            { "tutorial_welcome", "Tutorial part 1 of 4 — Your keys" },
+            { "tutorial_start_stop", "Tutorial part 2 of 4 — Start and stop" },
+            { "tutorial_game_keys", "Tutorial part 3 of 4 — Finding your way" },
+            { "tutorial_macros", "Tutorial part 4 of 4 — The macros" },
         };
-        for (int i = 0; i < 6; ++i) {
+        for (int i = 0; i < 4; ++i) {
             setPage(app, PG_EDIT);
             app.tutorialStep = i;
             Sleep(500);

@@ -96,21 +96,20 @@ static int feature_icon(const std::string& id) {
     if (id == "simple") return 3;
     if (id == "quickreset") return 4;
     if (id == "assist") return 5;
-    if (id == "instabuild") return 0;
-    if (id == "prefire") return 1;
-    if (id == "retake") return 2;
-    if (id == "clicksprint") return 3;
-    if (id == "mantle") return 4;
-    if (id == "crouchpeek") return 5;
-    if (id == "antiaim") return 2;
-    if (id == "pullout") return 2;
-    if (id == "quickfire") return 1;
-    if (id == "fastheal") return 3;
-    if (id == "pickup") return 5;
-    if (id == "combo") return 6;
-    if (id == "dynamic") return 4;
-    if (id == "learning") return 6;
-    return 7;
+    if (id == "instabuild") return 6;
+    if (id == "prefire") return 7;
+    if (id == "retake") return 8;
+    if (id == "clicksprint") return 9;
+    if (id == "mantle") return 10;
+    if (id == "crouchpeek") return 11;
+    if (id == "antiaim") return 12;
+    if (id == "pullout") return 13;
+    if (id == "quickfire") return 14;
+    if (id == "fastheal") return 15;
+    if (id == "pickup") return 16;
+    if (id == "combo") return 17;
+    if (id == "dynamic" || id == "learning") return 18;
+    return 17;
 }
 
 static int feature_trig_bind(int fi, const FeatureDef& f) {
@@ -156,14 +155,14 @@ static float feature_row(App& app, ImDrawList* dl, float x0, float y, float w, i
     dl->AddRectFilled(ImVec2(x0, y), ImVec2(x1, y + h), fill, 10 * gU);
     dl->AddRect(ImVec2(x0, y), ImVec2(x1, y + h), border, 10 * gU, 0, 1.0f);
     // icon
-    ui_icon(dl, feature_icon(f.id), ImVec2(x0 + 27 * gU, y + h * 0.5f), f.on ? T.accent : IM_COL32(104, 107, 115, 255));
+    ui_icon(dl, feature_icon(f.id), ImVec2(x0 + 22.5f * gU, y + h * 0.5f + 1.5f * gU), f.on ? T.accent : IM_COL32(104, 107, 115, 255));
     // title + short description
-    txt(dl, fCard(), 15.0f * gU, ImVec2(x0 + 55 * gU, y + 10 * gU), f.on ? CText() : CDim(), f.title);
-    txt(dl, fSmall(), 14.0f * gU, ImVec2(x0 + 55 * gU, y + 31 * gU), f.on ? IM_COL32(137, 140, 148, 255) : IM_COL32(124, 127, 135, 255), f.shortDesc);
+    txt(dl, fCard(), 17.0f * gU, ImVec2(x0 + 54 * gU, y + 11.0f * gU), f.on ? CText() : CDim(), f.title);
+    txt(dl, fSmall(), 14.0f * gU, ImVec2(x0 + 54 * gU, y + 31.0f * gU), f.on ? IM_COL32(137, 140, 148, 255) : IM_COL32(124, 127, 135, 255), f.shortDesc);
     // right keybind label
     std::string rl = feature_right_label(app, f);
-    float tw = txt_w(fReg(), 13.0f * gU, rl);
-    txt(dl, fReg(), 13.0f * gU, ImVec2(x1 - 70 * gU - tw, y + h * 0.5f - 9.5f * gU), CDim(), rl);
+    float tw = txt_w(fReg(), 15.5f * gU, rl);
+    txt(dl, fReg(), 15.5f * gU, ImVec2(x1 - 69 * gU - tw, y + h * 0.5f - 8.8f * gU), CDim(), rl);
     // switch: 32x18 at x1-50
     ImVec2 tp(x1 - 50 * gU, y + (h - 18 * gU) * 0.5f);
     static std::unordered_map<int, float> anim;
@@ -212,8 +211,143 @@ static float page_features(App& app, ImDrawList* dl, float x0, float top, float 
 }
 
 // ---------------------------------------------------------------- detail view (feature settings)
+// Original Drag edit detail layout (measured from the reference frame, absolute 1024x768 coordinates).
+static float drag_detail_card(App& app, ImDrawList* dl, float x0, float y, float w, float visTop, float visBottom) {
+    (void)visTop; (void)visBottom; (void)w;
+    FeatureDef& f = app.feats[app.detailFeat];
+    float cx = x0 - 30 * gU, cy = y - 110 * gU;
+    auto AX = [&](float v) { return cx + v * gU; };
+    auto AY = [&](float v) { return cy + v * gU; };
+    const ImU32 colWhite = IM_COL32(236, 237, 239, 255);
+    const ImU32 colDim = IM_COL32(154, 157, 165, 255);
+    const ImU32 accent = IM_COL32(242, 169, 126, 255);
+    auto R = [&](float ax, float ay, float bx, float by, float rad, ImU32 fill, ImU32 border = 0, float bw = 1.0f) {
+        rrect(dl, ImVec2(AX(ax), AY(ay)), ImVec2(AX(bx), AY(by)), rad * gU, fill, border, bw);
+    };
+
+    // Hero card
+    R(134, 220, 889, 519, 14, IM_COL32(21, 22, 26, 255), IM_COL32(29, 30, 35, 255), 1.0f);
+    // 2x2 orange icon
+    for (int i = 0; i < 4; ++i) {
+        float ix = 154.0f + (i % 2) * 10.5f, iy = 238.0f + (i / 2) * 10.5f;
+        R(ix, iy, ix + 8.5f, iy + 8.5f, 2.2f, accent);
+    }
+    txt(dl, FnMedium(), 16.0f * gU, ImVec2(AX(188), AY(229.5f)), colWhite, f.title);
+    txt(dl, FnRegular(), 13.5f * gU, ImVec2(AX(188), AY(249)), IM_COL32(137, 140, 148, 255), f.shortDesc);
+    {
+        int total = (int)std::lround(f.val("delay")) + 160;
+        std::string tv = Sf("%d ms", total);
+        float tw = txt_w(fReg(), 14.5f * gU, tv);
+        txt(dl, fReg(), 14.5f * gU, ImVec2(AX(786) - tw, AY(238.5f)), colDim, tv);
+        float cw2 = txt_w(fReg(), 14.5f * gU, "C");
+        txt(dl, fReg(), 14.5f * gU, ImVec2(AX(816) - cw2 * 0.5f, AY(238.5f)), colDim, "C");
+        ui_switch_style(dl, AX(839), AY(239), f.on ? 1.0f : 0.0f, 1);
+        if (hit(330100, ImVec2(AX(835), AY(235)), ImVec2(40 * gU, 26 * gU))) { f.on = !f.on; app_save_profile(app); }
+    }
+
+    // Timeline: grid, C row, O bar, playhead
+    R(145, 279, 878, 328, 8, IM_COL32(17, 18, 21, 255));
+    for (int i = 0; i < 8; ++i) {
+        float gx = 239.5f + 89.75f * (float)i;
+        dl->AddRectFilled(ImVec2(AX(gx), AY(284)), ImVec2(AX(gx + 1.0f), AY(323)), IM_COL32(26, 27, 30, 255));
+    }
+    R(240, 294, 868, 297.5f, 1.5f, IM_COL32(69, 72, 78, 255));
+    R(289, 305.5f, 869, 316.5f, 3.5f, IM_COL32(247, 203, 178, 255));
+    dl->AddRectFilled(ImVec2(AX(641.2f), AY(284)), ImVec2(AX(643.0f), AY(324)), IM_COL32(78, 79, 83, 255));
+    txt(dl, fSmall(), 13.0f * gU, ImVec2(AX(157), AY(286)), colDim, "C");
+    txt(dl, fSmall(), 13.0f * gU, ImVec2(AX(157), AY(301)), colDim, "O");
+
+    // Tiles
+    auto tile = [&](float tx, float ty, float tw, float th, const char* label) {
+        R(tx, ty, tx + tw, ty + th, 8, IM_COL32(28, 29, 33, 255), IM_COL32(38, 39, 43, 255), 1.0f);
+        txt(dl, fReg(), 13.0f * gU, ImVec2(AX(tx + 16), AY(ty + 7.5f)), IM_COL32(140, 143, 151, 255), label);
+    };
+    auto keybox = [&](float kx, float ky, float kw, int bindId, int hitId) {
+        R(kx, ky, kx + kw, ky + 28, 6, IM_COL32(44, 45, 49, 255));
+        std::string kn = key_name(app.binds[bindId]);
+        float kwd = txt_w(fReg(), 14.0f * gU, kn);
+        txt(dl, fReg(), 14.0f * gU, ImVec2(AX(kx + kw * 0.5f) - kwd * 0.5f, AY(ky + 5.2f)), colWhite, kn);
+        if (hit(hitId, ImVec2(AX(kx), AY(ky)), ImVec2(kw * gU, 28 * gU))) app_begin_capture(app, bindId);
+    };
+    auto ticks = [&](float baseX, float cyT, int id, const char* key, float val, float maxv) {
+        float pitch = 5.11f * gU;
+        int thumb = (int)std::lround(std::min(1.0f, std::max(0.0f, val / maxv)) * 30.0f);
+        for (int i = 0; i < 31; ++i) {
+            if (i == thumb) continue;
+            float x = AX(baseX) + (float)i * pitch;
+            ImU32 c = IM_COL32(55, 56, 60, 255);
+            if (i < thumb) {
+                float t = thumb <= 1 ? 1.0f : (float)i / (float)thumb;
+                c = Mix(IM_COL32(88, 68, 58, 255), IM_COL32(222, 156, 120, 255), t);
+            }
+            dl->AddRectFilled(ImVec2(x, AY(cyT - 5)), ImVec2(x + 2 * gU, AY(cyT + 5)), c, 1.0f * gU);
+        }
+        float hx = AX(baseX) + (float)thumb * pitch;
+        dl->AddRectFilled(ImVec2(hx - 0.5f * gU, AY(cyT - 8.5f)), ImVec2(hx + 2.5f * gU, AY(cyT + 8.5f)), colWhite, 1.5f * gU);
+        if (hit(id, ImVec2(AX(baseX - 6), AY(cyT - 11)), ImVec2(166 * gU, 22 * gU))) {
+            int ni = (int)std::lround((U->mouse.x - AX(baseX)) / pitch);
+            ni = std::max(0, std::min(30, ni));
+            f.sv[key] = (float)ni;
+            app_save_profile(app);
+        }
+    };
+    auto numUnit = [&](float vx, float vy, int v, const char* unit) {
+        std::string vs = Sf("%d", v);
+        txt(dl, FnMedium(), 15.5f * gU, ImVec2(AX(vx), AY(vy)), colWhite, vs);
+        float vw = txt_w(FnMedium(), 15.5f * gU, vs);
+        txt(dl, fReg(), 13.0f * gU, ImVec2(AX(vx) + vw + 4 * gU, AY(vy + 2.5f)), colDim, unit);
+    };
+
+    // Row 1
+    tile(146, 340, 176, 79, "Select tiles");
+    keybox(157, 378, 33, B_Select, 331001);
+    tile(331, 340, 176, 79, "Look key");
+    keybox(342, 378, 47, B_LookKey, 331002);
+    tile(516, 340, 176, 79, "Look key use");
+    {
+        static const char* lm[3] = { "Hold to look", "Press on/off", "Hold to select" };
+        int mode = std::max(0, std::min(2, (int)std::lround(f.val("lookMode"))));
+        txt(dl, FnMedium(), 15.5f * gU, ImVec2(AX(528), AY(371)), colWhite, lm[mode]);
+        {
+            ImVec2 c(AX(681.5f), AY(383.5f));
+            dl->AddLine(ImVec2(c.x - 4.2f * gU, c.y - 2.0f * gU), ImVec2(c.x, c.y + 2.2f * gU), IM_COL32(150, 153, 160, 255), 1.7f * gU);
+            dl->AddLine(ImVec2(c.x, c.y + 2.2f * gU), ImVec2(c.x + 4.2f * gU, c.y - 2.0f * gU), IM_COL32(150, 153, 160, 255), 1.7f * gU);
+        }
+        for (int i = 0; i < 3; ++i) {
+            R(528.0f + 52.0f * i, 402, 577.0f + 52.0f * i, 406, 2, i == mode ? accent : IM_COL32(55, 56, 60, 255));
+            if (hit(331010 + i, ImVec2(AX(526.0f + 52.0f * i), AY(396)), ImVec2(54 * gU, 16 * gU))) { f.sv["lookMode"] = (float)i; app_save_profile(app); }
+        }
+    }
+    tile(701, 340, 176, 79, "Wait before click");
+    numUnit(712, 369, (int)std::lround(f.val("delay")), "ms");
+    ticks(712, 401, 331020, "delay", f.val("delay"), 50.0f);
+
+    // Row 2
+    tile(146, 429, 176, 78, "Shortest click");
+    numUnit(157, 458, (int)std::lround(f.val("minHold")), "ms");
+    ticks(157, 490, 331021, "minHold", f.val("minHold"), 50.0f);
+    tile(331, 429, 176, 78, "Extra hold at end");
+    numUnit(342, 458, (int)std::lround(f.val("release")), "ms");
+    ticks(342, 490, 331022, "release", f.val("release"), 50.0f);
+    tile(516, 429, 361, 78, "Extras");
+    {
+        struct Btn { const char* label; const char* key; };
+        const Btn btns[4] = { { "Reset tiles first", "resetFirst" }, { "Equip pickaxe", "equipPickaxe" }, { "Shoot after", "shootAfter" }, { "Sprint after", "sprintAfter" } };
+        for (int i = 0; i < 4; ++i) {
+            float bx0 = (i % 2 == 0) ? 528.0f : 699.0f, by0 = (i < 2) ? 456.0f : 480.0f;
+            bool on = f.val(btns[i].key) > 0.5f;
+            R(bx0, by0, bx0 + 166, by0 + 20, 5, on ? IM_COL32(58, 44, 38, 255) : IM_COL32(40, 41, 45, 255), on ? accent : 0, 1.0f);
+            float lw = txt_w(fReg(), 12.0f * gU, btns[i].label);
+            txt(dl, fReg(), 12.0f * gU, ImVec2(AX(bx0 + 83) - lw * 0.5f, AY(by0 + 3.6f)), on ? accent : IM_COL32(140, 143, 150, 255), btns[i].label);
+            if (hit(331030 + i, ImVec2(AX(bx0), AY(by0)), ImVec2(166 * gU, 20 * gU))) { f.sv[btns[i].key] = on ? 0.0f : 1.0f; app_save_profile(app); }
+        }
+    }
+    return AY(520);
+}
+
 static float detail_card(App& app, ImDrawList* dl, float x0, float y, float w, float visTop, float visBottom) {
     FeatureDef& f = app.feats[app.detailFeat];
+    if (f.id == "drag") return drag_detail_card(app, dl, x0, y, w, visTop, visBottom);
     float x1 = x0 + w;
     float y0 = y + 4 * gU;
     // title + long description
@@ -393,24 +527,24 @@ namespace keys_page {
 struct KeyDef { const char* label; int x, y, w; int code; };
 // Original key grid (measured from the original frame, card-local coordinates: rows at y=115,148,181,214,247,280).
 static const KeyDef kKeys[] = {
-    { "esc", 49, 115, 35, 0x1 }, { "F1", 88, 115, 35, 0x3b }, { "F2", 127, 115, 35, 0x3c }, { "F3", 166, 115, 35, 0x3d }, { "F4", 205, 115, 35, 0x3e },
+    { "esc", 40, 115, 35, 0x1 }, { "F1", 88, 115, 35, 0x3b }, { "F2", 127, 115, 35, 0x3c }, { "F3", 166, 115, 35, 0x3d }, { "F4", 205, 115, 35, 0x3e },
     { "F5", 244, 115, 35, 0x3f }, { "F6", 283, 115, 35, 0x40 }, { "F7", 322, 115, 35, 0x41 }, { "F8", 361, 115, 35, 0x42 }, { "F9", 400, 115, 35, 0x43 },
     { "F10", 439, 115, 35, 0x44 }, { "F11", 478, 115, 35, 0x57 }, { "F12", 517, 115, 35, KEY_F12 }, { "ins", 556, 115, 45, 0x152 }, { "del", 614, 115, 35, 0x153 },
     { "`", 20, 148, 35, 0x29 }, { "1", 69, 148, 35, 0x2 }, { "2", 108, 148, 35, 0x3 }, { "3", 147, 148, 35, 0x4 }, { "4", 186, 148, 35, 0x5 },
     { "5", 225, 148, 35, 0x6 }, { "6", 264, 148, 35, 0x7 }, { "7", 303, 148, 35, 0x8 }, { "8", 342, 148, 35, 0x9 }, { "9", 381, 148, 35, 0xa },
-    { "0", 420, 148, 35, 0xb }, { "-", 459, 148, 35, 0xc }, { "=", 498, 148, 35, 0xd }, { "back", 555, 148, 35, 0xe }, { "home", 614, 148, 35, 0x147 },
+    { "0", 420, 148, 35, 0xb }, { "-", 459, 148, 35, 0xc }, { "=", 498, 148, 35, 0xd }, { "back", 536, 148, 75, 0xe }, { "home", 614, 148, 35, 0x147 },
     { "tab", 27, 181, 35, 0xf }, { "Q", 88, 181, 35, 0x10 }, { "W", 127, 181, 35, 0x11 }, { "E", 166, 181, 35, 0x12 }, { "R", 205, 181, 35, 0x13 },
     { "T", 244, 181, 35, 0x14 }, { "Y", 283, 181, 35, 0x15 }, { "U", 322, 181, 35, 0x16 }, { "I", 361, 181, 35, 0x17 }, { "O", 400, 181, 35, 0x18 },
-    { "P", 439, 181, 35, 0x19 }, { "[", 478, 181, 35, 0x1a }, { "]", 517, 181, 35, 0x1b }, { "\\\\", 554, 181, 35, 0x2b }, { "pgup", 614, 181, 35, 0x149 },
+    { "P", 439, 181, 35, 0x19 }, { "[", 478, 181, 35, 0x1a }, { "]", 517, 181, 35, 0x1b }, { "\\", 554, 181, 35, 0x2b }, { "pgup", 614, 181, 35, 0x149 },
     { "caps", 40, 214, 54, 0x3a }, { "A", 102, 214, 35, 0x1e }, { "S", 141, 214, 35, 0x1f }, { "D", 180, 214, 35, 0x20 }, { "F", 219, 214, 35, 0x21 },
     { "G", 258, 214, 35, 0x22 }, { "H", 297, 214, 35, 0x23 }, { "J", 336, 214, 35, 0x24 }, { "K", 375, 214, 35, 0x25 }, { "L", 414, 214, 35, 0x26 },
-    { ";", 453, 214, 35, 0x27 }, { "'", 492, 214, 35, 0x28 }, { "enter", 542, 214, 35, 0x1c }, { "pgdn", 614, 214, 35, 0x151 },
+    { ";", 453, 214, 35, 0x27 }, { "'", 492, 214, 35, 0x28 }, { "enter", 550, 214, 35, 0x1c }, { "pgdn", 614, 214, 35, 0x151 },
     { "shift", 30, 247, 83, 0x2a }, { "Z", 117, 247, 35, 0x2c }, { "X", 156, 247, 35, 0x2d }, { "C", 195, 247, 35, 0x2e }, { "V", 234, 247, 35, 0x2f },
     { "B", 273, 247, 35, 0x30 }, { "N", 312, 247, 35, 0x31 }, { "M", 351, 247, 35, 0x32 }, { ",", 390, 247, 35, 0x33 }, { ".", 429, 247, 35, 0x34 },
-    { "/", 468, 247, 35, 0x35 }, { "shift", 519, 247, 35, 0x36 }, { "end", 614, 247, 35, 0x148 },
+    { "/", 468, 247, 35, 0x35 }, { "shift", 519, 247, 35, 0x36 }, { "\xe2\x86\x91", 575, 247, 35, 0x148 }, { "end", 614, 247, 35, 0x14f },
     { "ctrl", 30, 280, 44, 0x1d }, { "win", 79, 280, 35, 0x15b }, { "alt", 127, 280, 45, 0x38 }, { "space", 176, 280, 240, 0x39 },
-    { "alt", 421, 280, 45, 0x138 }, { "win", 470, 280, 35, 0x15c }, { "menu", 509, 280, 35, 0x15d }, { "ctrl", 548, 280, 35, 0x11d },
-    { "\xe2\x86\x92", 614, 280, 35, 0x14d },
+    { "alt", 418, 280, 35, 0x138 }, { "ctrl", 497, 280, 36, 0x11d },
+    { "\xe2\x86\x90", 537, 280, 35, 0x14b }, { "\xe2\x86\x93", 577, 280, 35, 0x150 }, { "\xe2\x86\x92", 615, 280, 35, 0x14d },
 };
 
 static bool key_bound(const App& app, int code) {
@@ -424,27 +558,34 @@ static bool key_peach(const App& app, int code) {
     for (int b : specials) if (app.binds[b] == code) return true;
     return app.menuKey == code;
 }
+static std::string legend_key(int code) {
+    if (code == 0x201) return "Left click";
+    if (code == 0x202) return "Right click";
+    if (code == 0x203) return "Middle click";
+    return key_name(code);
+}
 
-static float keys_page_draw(App& app, ImDrawList* dl, float x0, float top, float w, float startY, float /*ct*/, float /*cb*/) {
-    (void)startY;
-    // hint (top right, regular 12 px, muted)
-    {
-        std::string hint = app.capturing >= 0 ? std::string("Click to press a new key, drag it onto one, right-click to clear") : std::string("Lit keys start something. Drag an action to move it.");
-        float hw = txt_w(fReg(), 12.0f * gU, hint);
-        txt(dl, fReg(), 12.0f * gU, ImVec2(x0 + w - hw - 2 * gU, top + 5 * gU), CFaint(), hint);
-    }
+void keys_draw_hint(App& app, ImDrawList* dl, float x0, float top, float w) {
+    std::string hint = app.capturing >= 0 ? std::string("Click to press a new key, drag it onto one, right-click to clear") : std::string("Lit keys start something. Drag an action to move it.");
+    float hw = txt_w(fReg(), 15.5f * gU, hint);
+    txt(dl, fReg(), 15.5f * gU, ImVec2(x0 + w - hw - 2 * gU, top + 5.0f * gU), CFaint(), hint);
+}
+
+static float keys_page_draw(App& app, ImDrawList* dl, float x0, float top, float w, float startY, float ct, float cb) {
+    (void)startY; (void)ct; (void)cb; (void)w;
     float kx = x0 - 30 * gU, ky = top + 39 * gU;   // card-local origin: (cx, cy + 115)
     for (const auto& k : kKeys) {
         bool bound = key_bound(app, k.code);
         bool peach = key_peach(app, k.code);
+        bool backKey = (k.code == 0x0e);
         float px = kx + k.x * gU, py = ky + (k.y - 115) * gU;
         float kw = k.w * gU, kh = 29 * gU;
         ImU32 tc;
         if (peach) { rrect(dl, ImVec2(px, py), ImVec2(px + kw, py + kh), 6 * gU, T.accent); tc = IM_COL32(20, 16, 13, 255); }
-        else if (bound) { rrect(dl, ImVec2(px, py), ImVec2(px + kw, py + kh), 6 * gU, IM_COL32(43, 46, 53, 255)); tc = IM_COL32(230, 232, 235, 255); }
+        else if (bound || backKey) { rrect(dl, ImVec2(px, py), ImVec2(px + kw, py + kh), 6 * gU, IM_COL32(43, 46, 53, 255)); tc = IM_COL32(230, 232, 235, 255); }
         else { tc = IM_COL32(72, 75, 81, 255); }
-        float tw = txt_w(fSmallM(), 11.0f * gU, k.label);
-        txt(dl, fSmallM(), 11.0f * gU, ImVec2(px + (kw - tw) * 0.5f, py + kh * 0.5f - 7.5f * gU), tc, k.label);
+        float tw = txt_w(fSmallM(), 13.5f * gU, k.label);
+        txt(dl, fSmallM(), 13.5f * gU, ImVec2(px + (kw - tw) * 0.5f, py + kh * 0.5f - 6.5f * gU), tc, k.label);
     }
     // mouse drawing (original: 103x190 at card-local (683,119))
     {
@@ -465,28 +606,28 @@ static float keys_page_draw(App& app, ImDrawList* dl, float x0, float top, float
     lines.push_back({ "In game", false, { { "Fire", B_Fire }, { "Jump", B_Jump }, { "Crouch", B_Crouch }, { "Sprint", B_Sprint }, { "Interact", B_Interact }, { "Pickaxe", B_Pickaxe }, { "Shotgun", B_Shotgun } } });
     lines.push_back({ "", true, { { "Heal slot", B_HealSlot }, { "Reset", B_Reset } } });
     lines.push_back({ "Macros", false, { { "Start / stop", B_Toggle }, { "Prefire", B_PrefireKey }, { "Wall retake", B_RetakeKey }, { "Zenn mantle", B_MantleKey }, { "Quick fire", B_QuickFireKey }, { "Fast heal", B_HealKey } } });
-    lines.push_back({ "", false, { { "Pickup", B_PickupKey }, { "Own combo", B_ComboKey }, { "Dynamic sensitivity", B_AimKey }, { "Full turn finder", B_TurnKey }, { "Open menu", B_COUNT } } });
+    lines.push_back({ "", true, { { "Pickup", B_PickupKey }, { "Own combo", B_ComboKey }, { "Dynamic sensitivity", B_AimKey }, { "Full turn finder", B_TurnKey }, { "Open menu", B_COUNT } } });
     static const int kPeachBinds[] = { B_Edit, B_Wall, B_Stairs, B_Floor, B_Cone, B_LookKey, B_Toggle, B_TurnKey };
     float ly = ky + 212 * gU;
     for (size_t li = 0; li < lines.size(); ++li) {
-        float lx = lines[li].indented ? x0 + 63 * gU : x0 + 1 * gU;
+        float lx = lines[li].indented ? x0 + 64 * gU : x0 + 1 * gU;
         if (lines[li].head[0]) {
-            txt(dl, fReg(), 12.5f * gU, ImVec2(lx, ly + 4 * gU), CDim(), lines[li].head);
-            lx = x0 + 63 * gU;
+            txt(dl, fReg(), 14.0f * gU, ImVec2(lx, ly + 3.5f * gU), CDim(), lines[li].head);
+            lx = x0 + 64 * gU;
         }
         for (size_t pi = 0; pi < lines[li].pills.size(); ++pi) {
             const Pill& p = lines[li].pills[pi];
             int code = p.bind == B_COUNT ? app.menuKey : (p.bind >= 0 && p.bind < B_COUNT ? app.binds[p.bind] : 0);
-            std::string kn = code ? key_name(code) : std::string("None");
+            std::string kn = code ? legend_key(code) : std::string("None");
             bool lit = false;
             if (p.bind == B_COUNT) lit = code != 0;
             else for (int b : kPeachBinds) if (p.bind == b) { lit = code != 0; break; }
-            float lw = txt_w(fReg(), 12.5f * gU, p.label), kw = txt_w(fSmallM(), 12.5f * gU, kn);
-            float pw = 24 * gU + lw + 8 * gU + kw, ph = 25 * gU;
+            float lw = txt_w(fReg(), 13.7f * gU, p.label), kw = txt_w(fSmallM(), 13.7f * gU, kn);
+            float pw = 22 * gU + lw + 6 * gU + kw, ph = 25 * gU;
             rrect(dl, ImVec2(lx, ly), ImVec2(lx + pw, ly + ph), 12.5f * gU, IM_COL32(24, 25, 27, 255));
-            txt(dl, fReg(), 12.5f * gU, ImVec2(lx + 12 * gU, ly + 4 * gU), CDim(), p.label);
+            txt(dl, fReg(), 13.7f * gU, ImVec2(lx + 11 * gU, ly + 3.5f * gU), CDim(), p.label);
             ImU32 kc = !code ? CDim() : (lit ? T.accent : CText());
-            txt(dl, fSmallM(), 12.5f * gU, ImVec2(lx + 12 * gU + lw + 8 * gU, ly + 4 * gU), kc, kn);
+            txt(dl, fSmallM(), 13.7f * gU, ImVec2(lx + 11 * gU + lw + 6 * gU, ly + 3.5f * gU), kc, kn);
             if (hit(330000 + (int)(li * 20 + pi), ImVec2(lx, ly), ImVec2(pw, ph))) app_begin_capture(app, p.bind);
             lx += pw + 6 * gU;
         }
@@ -529,7 +670,7 @@ static void draw_topbar(App& app, ImDrawList* dl, float cx, float cy, float cw, 
         dl->AddRectFilled(a, b, IM_COL32(16, 16, 18, 255), 7 * gU);
         dl->AddRect(a, b, IM_COL32(202, 164, 144, 255), 7 * gU, 0, 2.0f * gU);
         ui_logo(dl, ImVec2(cx + 32 * gU, cy + 34 * gU), 7.4f * gU, IM_COL32(232, 233, 235, 255), 1.75f * gU);
-        txt(dl, fCard(), 15.0f * gU, ImVec2(cx + 51 * gU, cy + 26 * gU), CText(), "Infinity");
+        txt(dl, fReg(), 15.5f * gU, ImVec2(cx + 50 * gU, cy + 26.5f * gU), CText(), "Infinity");
         {
             float chx = cx + 114 * gU, chy = cy + 36 * gU;
             ImU32 cc = app.menuPopupOpen ? CText() : CDim();
@@ -548,9 +689,9 @@ static void draw_topbar(App& app, ImDrawList* dl, float cx, float cy, float cw, 
         { "Utility", PG_UTIL, 476, 34 }, { "Aim", PG_AIM, 537.5f, 21 }, { "Keys", PG_KEYS, 597.5f, 29 },
     };
     int cur = app.pageOverride >= 0 ? app.pageOverride : app.page;
-    bool secondary = cur >= PG_SETTINGS || app.detailFeat >= 0 || !app.search.empty();
+    if (cur == PG_TUTORIAL || cur >= PG_SETTINGS) cur = PG_EDIT;
     int activeIdx = -1;
-    if (!secondary) for (int i = 0; i < 6; ++i) if (tabs[i].page == cur) activeIdx = i;
+    for (int i = 0; i < 6; ++i) if (tabs[i].page == cur) activeIdx = i;
     rrect(dl, ImVec2(cx + 182 * gU, cy + 15 * gU), ImVec2(cx + 633 * gU, cy + 55 * gU), 20 * gU, IM_COL32(21, 22, 26, 255));
     if (activeIdx >= 0) {
         float ac = tabs[activeIdx].c;
@@ -563,9 +704,9 @@ static void draw_topbar(App& app, ImDrawList* dl, float cx, float cy, float cw, 
         ImVec2 a(cx + t.c * gU - half, cy + 19 * gU), sz(half * 2, 32 * gU);
         bool hov = inside(U->mouse, a, sz);
         ImFont* tf = active ? fCard() : fReg();
-        float lw = txt_w(tf, 14.5f * gU, t.label);
+        float lw = txt_w(tf, 16.0f * gU, t.label);
         ImU32 tc = active ? CText() : (hov ? CText() : CDim());
-        txt(dl, tf, 14.5f * gU, ImVec2(cx + t.c * gU - lw * 0.5f, cy + 27 * gU), tc, t.label);
+        txt(dl, tf, 16.0f * gU, ImVec2(cx + t.c * gU - lw * 0.5f, cy + 27.5f * gU), tc, t.label);
         if (hit(901000 + t.page, a, sz)) {
             app.page = t.page; app.detailFeat = -1; app.search.clear(); app.focusSearch = false;
             app.menuPopupOpen = false; app.openDropdown = -1; app.gridOpen = false; app.scroll[t.page] = 0;
@@ -768,22 +909,43 @@ void ui_draw(App& app) {
     }
 
     gfx_set_backdrop_rect(app.gfx, cx, cy, cx + cardW, cy + cardH);
-    // The menu card itself: glass_b lens panel (original 816x557, radius 16).
-    float frost = 0.40f + std::max(0.0f, std::min(100.0f, (float)app.cfg.frost)) / 100.0f * 0.35f;
-    float gdim = 0.34f + (100.0f - std::max(0.0f, std::min(100.0f, (float)app.cfg.glass))) / 100.0f * 0.25f;
-    glass(dl, cx, cy, cx + cardW, cy + cardH, 16 * gU, 22 * gU, 0.97f, 0.0f, frost, gdim, 1);
+    // The menu card: original card interior is flat dark (14,15,17); the backdrop effect only shows around the card.
+    dl->AddRectFilled(ImVec2(cx, cy), ImVec2(cx + cardW, cy + cardH), IM_COL32(14, 15, 17, 252), 16 * gU);
     rrect(dl, ImVec2(cx, cy), ImVec2(cx + cardW, cy + cardH), 16 * gU, 0, IM_COL32(40, 43, 50, 255), 1.0f);
 
     int page = app.pageOverride >= 0 ? app.pageOverride : app.page;
     if (page == PG_TUTORIAL) page = PG_EDIT;
+    bool overlayPage = (page == PG_COLOURS || page == PG_PROFILES || page == PG_SETTINGS) && app.detailFeat < 0 && app.search.empty() && !app.focusSearch;
+    bool visualsPage = (page == PG_VISUALS) && app.detailFeat < 0 && app.search.empty() && !app.focusSearch;
     g_uiDrawnPage = page;
     float x0 = cx + 30 * gU, cw = cardW - 60 * gU;
-    bool secondary = page >= PG_SETTINGS && app.detailFeat < 0 && app.search.empty() && !app.focusSearch;
-    draw_topbar(app, dl, cx, cy, cardW, !secondary);
-    secondary = page >= PG_SETTINGS;
+    draw_topbar(app, dl, cx, cy, cardW, true);
 
-    if (secondary && app.detailFeat < 0 && app.search.empty() && !app.focusSearch) {
-        app.contentH[page] = secondary_page(app, dl, cx, cy, cardW, cardH, page);
+    if (visualsPage) {
+        float top = cy + 76 * gU, bottom = cy + cardH - 36 * gU, viewH = bottom - top;
+        float& scroll = app.scroll[page];
+        ImGuiIO& iof = ImGui::GetIO();
+        if (app.openDropdown < 0 && inside(U->mouse, ImVec2(x0, top), ImVec2(cw, viewH)) && iof.MouseWheel != 0.0f) scroll -= iof.MouseWheel * 90 * gU;
+        if (scroll < 0) scroll = 0;
+        txt(dl, fPage(), 22.0f * gU, ImVec2(x0, top), CText(), kPageTitle[page]);
+        dl->PushClipRect(ImVec2(x0 - 6 * gU, top), ImVec2(x0 + cw + 10 * gU, bottom), true);
+        float endY = page_visuals(app, dl, ImVec2(x0, top - scroll), cw, top - scroll, top, bottom);
+        dl->PopClipRect();
+        app.contentH[page] = endY - (top - scroll);
+        if (app.openDropdown < 0 && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) { app.page = PG_EDIT; app.scroll[page] = 0; }
+    } else if (overlayPage) {
+        // Original frames: Look, Profiles and Automatic tuning open over the Editing page.
+        float top = cy + 76 * gU, bottom = cy + cardH - 36 * gU;
+        txt(dl, fPage(), 22.0f * gU, ImVec2(x0, top), CText(), kPageTitle[PG_EDIT]);
+        int onCount = 0;
+        for (const auto& ft : app.feats) if (ft.tab == PG_EDIT && ft.on) ++onCount;
+        std::string st = onCount > 0 ? Sf("%d on", onCount) : std::string("All off");
+        float sw2 = txt_w(fReg(), 15.0f * gU, st);
+        txt(dl, fReg(), 15.0f * gU, ImVec2(x0 + cw - sw2 - 1 * gU, top + 4 * gU), CDim(), st);
+        float listTop = top + 39 * gU;
+        dl->PushClipRect(ImVec2(x0 - 6 * gU, listTop), ImVec2(x0 + cw + 10 * gU, bottom), true);
+        page_features(app, dl, x0, listTop, cw, listTop, PG_EDIT, listTop, bottom);
+        dl->PopClipRect();
         if (app.openDropdown < 0 && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) { app.page = PG_EDIT; app.scroll[page] = 0; }
     } else if (!app.search.empty() || app.focusSearch) {
         float top = cy + 104 * gU, bottom = cy + cardH - 40 * gU;
@@ -798,7 +960,15 @@ void ui_draw(App& app) {
     } else if (app.detailFeat >= 0 && app.detailFeat < (int)app.feats.size()) {
         int parentTab = app.feats[app.detailFeat].tab;
         int parentPage = parentTab == 4 ? PG_AIM : parentTab;
-        txt(dl, fPage(), 22.0f * gU, ImVec2(x0, cy + 76 * gU), CText(), kPageTitle[parentPage]);
+        if (app.feats[app.detailFeat].id == "drag") {
+            ImVec2 c(x0 + 5.5f * gU, cy + 86.0f * gU);
+            dl->AddLine(ImVec2(c.x + 2.4f * gU, c.y - 4.8f * gU), ImVec2(c.x - 2.4f * gU, c.y), CText(), 2.1f * gU);
+            dl->AddLine(ImVec2(c.x - 2.4f * gU, c.y), ImVec2(c.x + 2.4f * gU, c.y + 4.8f * gU), CText(), 2.1f * gU);
+            txt(dl, fPage(), 22.0f * gU, ImVec2(x0 + 21 * gU, cy + 76 * gU), CText(), kPageTitle[parentPage]);
+            if (hit(330200, ImVec2(x0 - 6 * gU, cy + 72 * gU), ImVec2(40 * gU, 34 * gU))) { app.detailFeat = -1; app.scroll[parentPage] = 0; }
+        } else {
+            txt(dl, fPage(), 22.0f * gU, ImVec2(x0, cy + 76 * gU), CText(), kPageTitle[parentPage]);
+        }
         float top = cy + 110 * gU, bottom = cy + cardH - 36 * gU, viewH = bottom - top;
         float& scroll = app.scroll[parentPage];
         ImGuiIO& iof = ImGui::GetIO();
@@ -831,11 +1001,12 @@ void ui_draw(App& app) {
         for (const auto& ft : app.feats) if (ft.tab == page && page <= PG_AIM) { ++pageCount; if (ft.on) ++onCount; }
         std::string st;
         if (page <= PG_AIM) st = onCount > 0 ? Sf("%d on", onCount) : std::string("All off");
-        float sw2 = txt_w(fReg(), 12.5f * gU, st);
-        txt(dl, fReg(), 12.5f * gU, ImVec2(x0 + cw - sw2 - 2 * gU, top + 5 * gU), CDim(), st);
+        float sw2 = txt_w(fReg(), 15.0f * gU, st);
+        txt(dl, fReg(), 15.0f * gU, ImVec2(x0 + cw - sw2 - 1 * gU, top + 4 * gU), CDim(), st);
         float listTop = top + 39 * gU;
-        dl->PushClipRect(ImVec2(x0 - 6 * gU, listTop), ImVec2(x0 + cw + 10 * gU, bottom), true);
         float startY = listTop - scroll, endY = startY;
+        if (page == PG_KEYS) keys_page::keys_draw_hint(app, dl, x0, top, cw);
+        dl->PushClipRect(ImVec2(x0 - 6 * gU, listTop), ImVec2(x0 + cw + 10 * gU, bottom), true);
         if (page == PG_AIM) endY = aim_page(app, dl, x0, top, cw, listTop, listTop, bottom);
         else if (page == PG_KEYS) endY = keys_page::keys_page_draw(app, dl, x0, top, cw, listTop, listTop, bottom);
         else endY = page_features(app, dl, x0, listTop, cw, startY, page, listTop, bottom);
@@ -860,10 +1031,15 @@ void ui_draw(App& app) {
         if (app.lockedHint) hint = "Locked, click to get hours";
         else if (app.eng.running) hint = Sf("%s is running. %s opens and closes this menu.", key_name(app.binds[B_Toggle]).c_str(), key_name(app.menuKey).c_str());
         else hint = Sf("%s opens and closes this menu.", key_name(app.menuKey).c_str());
-        float hw = txt_w(fReg(), 14.0f * gU, hint);
-        txt(dl, fReg(), 14.0f * gU, ImVec2(cx + cardW * 0.5f - hw * 0.5f, cy + cardH - 35 * gU), CDim(), hint);
+        float hw = txt_w(fReg(), 15.0f * gU, hint);
+        txt(dl, fReg(), 15.0f * gU, ImVec2(cx + cardW * 0.5f - hw * 0.5f, cy + cardH - 32 * gU), CDim(), hint);
     }
 
+    if (overlayPage) {
+        if (page == PG_COLOURS) draw_look_popover(app, dl, cx, cy);
+        else if (page == PG_PROFILES) draw_profiles_popover(app, dl, cx, cy);
+        else if (page == PG_SETTINGS) draw_tuning_modal(app, dl, W, H, cx, cy);
+    }
     draw_feature_tooltip(app, dl, W, H);
     if (app.menuPopupOpen) draw_infinity_popup(app, dl, W, H);
     draw_dropdown_popup(f);

@@ -78,6 +78,21 @@ void blob_panel(ImDrawList* dl, float x0, float y0, float x1, float y1, float ra
     ui_blobs_flush(dl);
 }
 
+// Original switches: row style (dark pill, grey knob) and popup style (lighter pill, grey knob); ON is the accent pill with a dark hole.
+void ui_switch_style(ImDrawList* dl, float x, float y, float t, int style) {
+    const float w = 32 * gU, h = 18 * gU;
+    ImU32 offTrack = style == 0 ? IM_COL32(29, 31, 36, 255) : IM_COL32(43, 46, 53, 255);
+    ImU32 offKnob = style == 0 ? IM_COL32(34, 36, 41, 255) : IM_COL32(154, 157, 165, 255);
+    if (t >= 0.999f) {
+        dl->AddRectFilled(ImVec2(x, y), ImVec2(x + w, y + h), T.accent, 9 * gU);
+        dl->AddCircleFilled(ImVec2(x + w - 9.5f * gU, y + h * 0.5f), 6.0f * gU, IM_COL32(14, 15, 17, 255), 24);
+    } else {
+        dl->AddRectFilled(ImVec2(x, y), ImVec2(x + w, y + h), Mix(offTrack, T.accent, t), 9 * gU);
+        ImU32 kc = Mix(offKnob, IM_COL32(14, 15, 17, 255), t);
+        dl->AddCircleFilled(ImVec2(x + (9.5f + 13.0f * t) * gU, y + h * 0.5f), 6.0f * gU, kc, 24);
+    }
+}
+
 void blob_toggle(ImDrawList* dl, float x, float y, float w, float h, float t, bool hov) {
     ImU32 offBase = IM_COL32(58, 61, 68, 255), offTone = IM_COL32(119, 123, 132, 255);
     ImU32 onBase = T.accent, onTone = T.accent;
@@ -209,54 +224,111 @@ void ui_logo(ImDrawList* dl, ImVec2 c, float r, ImU32 col, float th) {
 
 void ui_icon(ImDrawList* dl, int idx, ImVec2 c, ImU32 col) {
     float s = gU;
-    float th = 1.6f * s;
+    float th = 1.8f * s;
+    auto L = [&](float x1, float y1, float x2, float y2, float w = 0) {
+        dl->AddLine(ImVec2(c.x + x1 * s, c.y + y1 * s), ImVec2(c.x + x2 * s, c.y + y2 * s), col, w > 0 ? w * s : th);
+    };
+    auto R = [&](float x1, float y1, float x2, float y2, float r, float w = 0) {
+        dl->AddRect(ImVec2(c.x + x1 * s, c.y + y1 * s), ImVec2(c.x + x2 * s, c.y + y2 * s), col, r * s, 0, w > 0 ? w * s : th);
+    };
+    auto F = [&](float x1, float y1, float x2, float y2, float r) {
+        dl->AddRectFilled(ImVec2(c.x + x1 * s, c.y + y1 * s), ImVec2(c.x + x2 * s, c.y + y2 * s), col, r * s);
+    };
     switch (idx) {
-    case 0:
-        dl->AddRect(ImVec2(c.x - 6 * s, c.y - 6 * s), ImVec2(c.x + 6 * s, c.y + 6 * s), col, 2.5f * s, 0, th);
-        dl->AddLine(ImVec2(c.x - 2 * s, c.y + 2 * s), ImVec2(c.x + 3.5f * s, c.y - 3.5f * s), col, th);
+    case 0: // drag edit: 2x2 tiles, bottom-left is an outline with a hole
+        F(-9.5f, -9.5f, -1.5f, -1.5f, 2.0f); F(1.5f, -9.5f, 9.5f, -1.5f, 2.0f); F(1.5f, 1.5f, 9.5f, 9.5f, 2.0f);
+        dl->AddRectFilled(ImVec2(c.x - 9.5f * s, c.y + 1.5f * s), ImVec2(c.x - 1.5f * s, c.y + 9.5f * s), col, 2.0f * s);
+        dl->AddRectFilled(ImVec2(c.x - 6.6f * s, c.y + 4.4f * s), ImVec2(c.x - 4.4f * s, c.y + 6.6f * s), IM_COL32(14, 15, 17, 255), 0.8f * s);
         break;
-    case 1:
-        dl->AddTriangle(ImVec2(c.x, c.y - 6.5f * s), ImVec2(c.x + 6.5f * s, c.y + 5 * s), ImVec2(c.x - 6.5f * s, c.y + 5 * s), col, th);
+    case 1: // single edit: square with a filled square inside
+        R(-8.5f, -8.5f, 8.5f, 8.5f, 2.5f);
+        F(-4.2f, -4.2f, 4.2f, 4.2f, 1.2f);
         break;
-    case 2:
-        dl->AddLine(ImVec2(c.x - 5 * s, c.y + 1 * s), ImVec2(c.x, c.y - 5 * s), col, th);
-        dl->AddLine(ImVec2(c.x, c.y - 5 * s), ImVec2(c.x + 5 * s, c.y + 1 * s), col, th);
-        dl->AddLine(ImVec2(c.x - 5 * s, c.y + 6 * s), ImVec2(c.x, c.y), col, th);
-        dl->AddLine(ImVec2(c.x, c.y), ImVec2(c.x + 5 * s, c.y + 6 * s), col, th);
+    case 2: // double edit: two overlapping squares
+        R(-9.5f, -9.5f, 2.5f, 2.5f, 2.0f);
+        F(-1.5f, -1.5f, 9.5f, 9.5f, 2.0f);
         break;
-    case 3:
-        dl->AddCircle(c, 6 * s, col, 20, th);
-        dl->AddCircleFilled(c, 2.2f * s, col, 12);
+    case 3: // simple edit: rounded panel with dot and line
+        R(-9.0f, -8.0f, 9.0f, 8.0f, 2.5f);
+        dl->AddCircleFilled(ImVec2(c.x, c.y - 2.0f * s), 2.1f * s, col, 12);
+        L(-4.5f, 3.6f, 4.5f, 3.6f);
         break;
-    case 4:
-        dl->AddCircle(c, 5.5f * s, col, 20, th);
-        dl->AddLine(ImVec2(c.x, c.y - 8 * s), ImVec2(c.x, c.y - 3 * s), col, th);
-        dl->AddLine(ImVec2(c.x, c.y + 3 * s), ImVec2(c.x, c.y + 8 * s), col, th);
-        dl->AddLine(ImVec2(c.x - 8 * s, c.y), ImVec2(c.x - 3 * s, c.y), col, th);
-        dl->AddLine(ImVec2(c.x + 3 * s, c.y), ImVec2(c.x + 8 * s, c.y), col, th);
+    case 4: { // quick reset: circular arrow
+        dl->PathArcTo(ImVec2(c.x, c.y + 0.5f * s), 8.3f * s, 0.7f, 5.6f, 20);
+        dl->PathStroke(col, 0, th);
+        L(-1.2f, -7.6f, 0.4f, -11.6f);
+        L(-1.2f, -7.6f, -5.2f, -7.4f);
         break;
-    case 5:
-        dl->AddRect(ImVec2(c.x - 7 * s, c.y - 6 * s), ImVec2(c.x + 7 * s, c.y + 6 * s), col, 2.5f * s, 0, th);
-        dl->AddLine(ImVec2(c.x - 3 * s, c.y + 2.5f * s), ImVec2(c.x + 3 * s, c.y + 2.5f * s), col, th);
+    }
+    case 5: // edit assist: tiles + cursor
+        R(-9.5f, -9.5f, -2.5f, -2.5f, 1.5f, 1.6f); R(1.5f, -9.5f, 8.5f, -2.5f, 1.5f, 1.6f); R(-9.5f, 1.5f, -2.5f, 8.5f, 1.5f, 1.6f);
+        L(2.5f, 2.0f, 2.5f, 9.0f, 1.9f); L(2.5f, 9.0f, 4.6f, 7.2f, 1.9f); L(4.6f, 7.2f, 8.6f, 8.4f, 1.9f);
         break;
-    case 6:
-        dl->AddCircle(c, 6 * s, col, 20, th);
-        dl->AddCircleFilled(ImVec2(c.x + 2 * s, c.y - 2 * s), 2.2f * s, col, 12);
+    case 6: // instant build: brick wall
+        R(-9.0f, -6.5f, 9.0f, 6.5f, 1.4f, 1.9f);
+        L(-9.0f, 0.0f, 9.0f, 0.0f, 1.7f);
+        L(0.0f, -6.5f, 0.0f, 0.0f, 1.7f);
+        L(-4.5f, 0.0f, -4.5f, 6.5f, 1.7f); L(4.5f, 0.0f, 4.5f, 6.5f, 1.7f);
         break;
-    case 7:
-        dl->AddRect(ImVec2(c.x - 7 * s, c.y - 7 * s), ImVec2(c.x + 2 * s, c.y + 2 * s), col, 2 * s, 0, th);
-        dl->AddRect(ImVec2(c.x - 2 * s, c.y - 2 * s), ImVec2(c.x + 7 * s, c.y + 7 * s), col, 2 * s, 0, th);
+    case 7: // prefire: crosshair
+        dl->AddCircle(ImVec2(c.x, c.y), 5.8f * s, col, 20, th);
+        L(0, -10.5f, 0, -7.2f); L(0, 7.2f, 0, 10.5f); L(-10.5f, 0, -7.2f, 0); L(7.2f, 0, 10.5f, 0);
+        dl->AddCircleFilled(ImVec2(c.x, c.y), 1.9f * s, col, 12);
         break;
-    case 8:
-        dl->AddRect(ImVec2(c.x - 7.5f * s, c.y - 6 * s), ImVec2(c.x + 7.5f * s, c.y + 3.5f * s), col, 2 * s, 0, th);
-        dl->AddLine(ImVec2(c.x - 3.5f * s, c.y + 7 * s), ImVec2(c.x + 3.5f * s, c.y + 7 * s), col, th);
+    case 8: // wall retake: door frame with arrow
+        L(-7.0f, -9.0f, -2.5f, -9.0f); L(-2.5f, -9.0f, -2.5f, 9.0f); L(-2.5f, 9.0f, -7.0f, 9.0f);
+        L(-9.0f, 0.0f, 1.0f, 0.0f); L(-2.0f, -3.2f, 1.2f, 0.0f); L(1.2f, 0.0f, -2.0f, 3.2f);
+        L(4.0f, -7.0f, 4.0f, -2.5f, 1.9f); L(4.0f, -7.0f, 8.0f, -7.0f, 1.9f);
+        L(4.0f, 2.5f, 4.0f, 7.0f, 1.9f); L(4.0f, 7.0f, 8.0f, 7.0f, 1.9f);
+        L(7.5f, -1.5f, 9.5f, -1.5f, 1.9f); L(7.5f, 1.5f, 9.5f, 1.5f, 1.9f);
         break;
-    default:
+    case 9: // click sprint: double chevron
+        L(-9.0f, -6.0f, -1.0f, 0.0f, 2.0f); L(-1.0f, 0.0f, -9.0f, 6.0f, 2.0f);
+        L(0.5f, -6.0f, 8.5f, 0.0f, 2.0f); L(8.5f, 0.0f, 0.5f, 6.0f, 2.0f);
+        break;
+    case 10: // mantle: up arrow from a step
+        L(0.0f, 6.5f, 0.0f, -8.0f); L(-4.0f, -4.0f, 0.0f, -8.2f); L(0.0f, -8.2f, 4.0f, -4.0f);
+        L(-7.0f, 6.5f, 0.0f, 6.5f); L(0.0f, 8.5f, -9.0f, 8.5f, 1.6f); L(0.0f, 6.5f, 0.0f, 8.5f, 1.6f);
+        L(0.0f, 8.5f, 8.0f, 8.5f, 1.6f); L(8.0f, 8.5f, 8.0f, 1.5f, 1.6f);
+        break;
+    case 11: // crouch peek: helmet
+        dl->PathArcTo(ImVec2(c.x, c.y + 3.0f * s), 8.0f * s, 3.14159f, 6.28318f, 16);
+        dl->PathStroke(col, 0, th);
+        L(-9.5f, 3.0f, 9.5f, 3.0f, 1.7f); L(-4.5f, 6.5f, 4.5f, 6.5f, 1.7f);
+        dl->AddCircleFilled(ImVec2(c.x, c.y - 1.5f * s), 1.7f * s, col, 12);
+        break;
+    case 12: // anti-aim: up and down arrows
+        L(-3.5f, 7.0f, -3.5f, -6.5f, 1.8f); L(-7.0f, -3.0f, -3.5f, -6.8f, 1.8f); L(-3.5f, -6.8f, 0.0f, -3.0f, 1.8f);
+        L(3.5f, -7.0f, 3.5f, 6.5f, 1.8f); L(0.0f, 3.0f, 3.5f, 6.8f, 1.8f); L(3.5f, 6.8f, 7.0f, 3.0f, 1.8f);
+        break;
+    case 13: // weapon pullout: pickaxe
+        L(-7.5f, 8.5f, 2.0f, -4.0f, 1.9f);
+        L(-3.5f, -7.5f, -1.0f, -6.2f, 1.8f); L(-1.0f, -6.2f, 2.5f, -5.6f, 1.8f); L(2.5f, -5.6f, 5.5f, -4.2f, 1.8f);
+        L(5.5f, -4.2f, 8.5f, -2.2f, 1.8f); L(1.5f, -9.0f, 3.8f, -7.8f, 1.8f);
+        break;
+    case 14: { // quick fire: lightning bolt
+        ImVec2 pts[7] = { ImVec2(c.x + 2.2f * s, c.y - 9.0f * s), ImVec2(c.x - 6.0f * s, c.y + 1.2f * s), ImVec2(c.x - 1.2f * s, c.y + 1.2f * s),
+                          ImVec2(c.x - 5.0f * s, c.y + 9.0f * s), ImVec2(c.x + 7.0f * s, c.y - 2.2f * s), ImVec2(c.x + 1.4f * s, c.y - 2.2f * s),
+                          ImVec2(c.x + 4.0f * s, c.y - 9.0f * s) };
+        dl->AddConvexPolyFilled(pts, 7, col);
+        break;
+    }
+    case 15: // fast heal: plus
+        F(-9.0f, -2.8f, 9.0f, 2.8f, 1.2f); F(-2.8f, -9.0f, 2.8f, 9.0f, 1.2f);
+        break;
+    case 16: // pickup: arrow into tray
+        L(0.0f, -8.5f, 0.0f, 1.5f); L(-4.0f, -2.0f, 0.0f, 2.0f); L(0.0f, 2.0f, 4.0f, -2.0f);
+        L(-8.0f, 1.0f, -8.0f, 7.5f, 1.9f); L(-8.0f, 7.5f, 8.0f, 7.5f, 1.9f); L(8.0f, 7.5f, 8.0f, 1.0f, 1.9f);
+        break;
+    case 18: // dynamic aim
+        dl->AddCircle(ImVec2(c.x, c.y), 6.2f * s, col, 20, th);
+        dl->AddCircleFilled(ImVec2(c.x, c.y), 1.9f * s, col, 12);
+        break;
+    default: // combo / list
         for (int i = 0; i < 3; ++i) {
-            float yy = c.y + (i - 1) * 4.6f * s;
-            dl->AddLine(ImVec2(c.x - 7 * s, yy), ImVec2(c.x + 7 * s, yy), col, th);
-            float kx = c.x + (i == 1 ? -2.5f : 3.0f) * s;
-            dl->AddCircleFilled(ImVec2(kx, yy), 2.1f * s, col, 12);
+            float yy = c.y + (i - 1) * 5.4f * s;
+            dl->AddCircleFilled(ImVec2(c.x - 6.0f * s, yy), 1.7f * s, col, 12);
+            dl->AddLine(ImVec2(c.x - 1.5f * s, yy), ImVec2(c.x + (7.5f - i * 2.0f) * s, yy), col, 1.9f * s);
         }
         break;
     }

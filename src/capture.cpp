@@ -16,7 +16,7 @@ void demo_setup(App& app) {
     app.activeProfile = "Default";
     for (auto& f : app.feats) f.on = false;
     int drag = feature_index(app, "drag"), ib = feature_index(app, "instabuild");
-    if (drag >= 0) app.feats[drag].on = true;
+    if (drag >= 0) { app.feats[drag].on = true; app.feats[drag].sv["delay"] = 15; app.feats[drag].sv["minHold"] = 1; app.feats[drag].sv["release"] = 0; }
     if (ib >= 0) app.feats[ib].on = true;
     app.eng.running = false;
     app.lockedHint = true;

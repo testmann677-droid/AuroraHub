@@ -29,7 +29,7 @@ const BindInfo kBind[B_COUNT] = {
     { "ComboKey",      "Own combo trigger",      0x00, false },
     { "Fire",          "Fire / use item",        0x201, true },
     { "Shotgun",       "Shotgun slot",           0x03, true  },
-    { "HealSlot",      "Heal slot",              0x05, true  },
+    { "HealSlot",      "Heal slot",              0x06, true  },
     { "Jump",          "Jump / mantle",          0x39, true  },
     { "Crouch",        "Crouch",                 0x1D, true  },
     { "Interact",      "Pickup / interact",      0x22, true  },
