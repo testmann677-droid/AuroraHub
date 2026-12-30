@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <atomic>
 
+static std::atomic<double> g_respUs{ 0.0 };
 static bool g_testInject = false;
 static void (*g_traceFn)(int, bool) = nullptr;
 
@@ -210,8 +211,10 @@ LRESULT CALLBACK ll_mouse(int nCode, WPARAM w, LPARAM l) {
 }
 
 void engine_thread(Engine* e) {
+    LARGE_INTEGER qf; QueryPerformanceFrequency(&qf);
     while (e->threadRun) {
         double now = engine_now_ms();
+        LARGE_INTEGER q0, q1; QueryPerformanceCounter(&q0);
         {
             std::lock_guard<std::mutex> lk(e->mu);
             while (!e->queue.empty()) {
@@ -220,11 +223,17 @@ void engine_thread(Engine* e) {
             }
             engine_tick(*e, now);
         }
+        QueryPerformanceCounter(&q1);
+        double us = (double)(q1.QuadPart - q0.QuadPart) * 1e6 / (double)qf.QuadPart;
+        double prev = g_respUs.load();
+        g_respUs.store(prev <= 0.0 ? us : prev * 0.92 + us * 0.08);
         Sleep(1);
     }
 }
 
 } // namespace
+
+double engine_resp_us() { return g_respUs.load(); }
 
 bool engine_install_hooks(App& app) {
     g_hookApp = &app;

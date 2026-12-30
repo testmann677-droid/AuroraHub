@@ -17,11 +17,6 @@ bool key_down(int code) {
     return (GetAsyncKeyState((int)vk) & 0x8000) != 0;
 }
 
-void hud_pill(ImDrawList* dl, float x0, float y0, float x1, float y1, float radius, float alpha = 0.86f) {
-    blob_panel(dl, x0, y0, x1, y1, radius, IM_COL32(20, 21, 25, 255), alpha, 0.14f, 0);
-    rrect(dl, ImVec2(x0, y0), ImVec2(x1, y1), radius, 0, IM_COL32(48, 51, 59, 180), 1.0f);
-}
-
 } // namespace
 
 void hud_draw(App& app, float W, float H) {
@@ -43,151 +38,132 @@ void hud_draw(App& app, float W, float H) {
     const HudSettings& hs = app.cfg.hud;
     const HudLook& lk = hs.look;
     float S = std::max(0.6f, std::min(1.6f, lk.size / 100.f));
-    float alpha = std::max(0.2f, std::min(1.f, lk.opacity / 100.f));
-    ImU32 textCol = IM_COL32(236, 237, 239, 255);
-    ImU32 dimCol = IM_COL32(154, 157, 165, 255);
-    ImU32 faintCol = IM_COL32(104, 107, 116, 255);
+    ImU32 textCol = IM_COL32(234, 235, 238, 255);
     ImU32 acc = T.accent;
-
     int onCount = 0;
     for (const auto& ft : app.feats) if (ft.on) ++onCount;
-    double tsec = app.now / 1000.0;
 
-    // ---------------- watermark (top-left, original x=25 y=18 h=33)
+    // ---------------- watermark pill (top-left, abs (19,20)-(331,53))
     if (hs.watermark) {
-        float x = 25 * S, y = 18 * S, h = 33 * S;
-        float padL = 10 * S, gap = 7 * S;
-        std::string brand = "Infinity";
-        std::string state = app.eng.running ? (onCount > 0 ? Sf("Running \xc2\xb7 %d on", onCount) : std::string("Running")) : std::string("Paused");
-        std::string cps = "0 cps";
-        std::string lat = Sf("%.0f \xc2\xb5s", U ? U->dt * 1000000.0f : 54.0f);
-        SYSTEMTIME lt; GetLocalTime(&lt);
-        char tim[16]; snprintf(tim, sizeof(tim), "%02d:%02d", lt.wHour, lt.wMinute);
-        float bx = x + padL + 18 * S + gap;
-        float wBrand = txt_w(FnMedium(), 13.0f * S, brand);
-        float wState = txt_w(FnRegular(), 12.5f * S, state);
-        float wCps = txt_w(FnRegular(), 12.5f * S, cps);
-        float wLat = txt_w(FnRegular(), 12.5f * S, lat);
-        float wTim = txt_w(FnRegular(), 12.5f * S, tim);
-        float dotW = 18 * S;
-        float total = padL + 18 * S + gap + wBrand + dotW + wState + dotW + wCps + dotW + wLat + dotW + wTim + 12 * S;
-        float x1 = x + total;
-        hud_pill(dl, x, y, x1, y + h, 12 * S, alpha * 0.9f);
-        ui_logo(dl, ImVec2(x + padL + 8 * S, y + h * 0.5f), 7.5f * S, textCol, 1.7f * S);
-        float ty = y + h * 0.5f - 9.0f * S;
-        float cx = bx;
-        txt(dl, FnMedium(), 13.0f * S, ImVec2(cx, ty), A(textCol, (int)(255 * alpha)), brand); cx += wBrand;
-        auto dot = [&]() {
-            dl->AddCircleFilled(ImVec2(cx + dotW * 0.5f, y + h * 0.5f), 1.6f * S, A(faintCol, (int)(230 * alpha)), 10);
-            cx += dotW;
-        };
-        dot();
-        txt(dl, FnRegular(), 12.5f * S, ImVec2(cx, ty), A(dimCol, (int)(255 * alpha)), state); cx += wState;
-        dot();
-        txt(dl, FnRegular(), 12.5f * S, ImVec2(cx, ty), A(dimCol, (int)(255 * alpha)), cps); cx += wCps;
-        dot();
-        txt(dl, FnRegular(), 12.5f * S, ImVec2(cx, ty), A(dimCol, (int)(255 * alpha)), lat); cx += wLat;
-        dot();
-        txt(dl, FnRegular(), 12.5f * S, ImVec2(cx, ty), A(dimCol, (int)(255 * alpha)), tim);
+        float x = 19 * S, y = 20 * S, h = 33 * S;
+        rrect(dl, ImVec2(x, y), ImVec2(x + 312 * S, y + h), 16.5f * S, IM_COL32(22, 21, 30, 200), IM_COL32(92, 96, 112, 120), 1.0f * S);
+        rrect(dl, ImVec2(x + 5 * S, y + 4 * S), ImVec2(x + 29 * S, y + 28 * S), 7.5f * S, IM_COL32(14, 15, 17, 255), IM_COL32(214, 168, 142, 255), 1.8f * S);
+        ui_logo(dl, ImVec2(x + 17 * S, y + 16 * S), 6.6f * S, IM_COL32(236, 237, 239, 255), 1.6f * S);
+        std::string resp = Sf("%.0f \xc2\xb5s", engine_resp_us());
+        SYSTEMTIME st; GetLocalTime(&st);
+        std::string clock = Sf("%02d:%02d", (int)st.wHour, (int)st.wMinute);
+        std::string tokens[5] = { "Infinity", onCount == 0 ? "Paused" : "Active", "0 cps", resp, clock };
+        float tx = x + 37 * S;
+        float cyy = y + h * 0.5f;
+        for (int i = 0; i < 5; ++i) {
+            if (i > 0) {
+                dl->AddCircleFilled(ImVec2(tx + 6 * S, cyy), 1.6f * S, IM_COL32(140, 143, 151, 200), 10);
+                tx += 12 * S;
+            }
+            float fs = (i == 0 ? 15.0f : 14.5f) * S;
+            txt(dl, FnRegular(), fs, ImVec2(tx, cyy - fs * 0.62f), textCol, tokens[i].c_str());
+            tx += txt_w(FnRegular(), fs, tokens[i].c_str());
+        }
     }
 
-    // ---------------- list of active macros (top-right, right aligned)
+    // ---------------- macro list (top-right, right edge 1005, rows y=15,42,69 pitch 27)
     if (hs.list) {
-        std::vector<int> act;
-        for (int i = 0; i < (int)app.feats.size(); ++i) if (app.feats[i].on) act.push_back(i);
-        float right = W - 14 * S, y = 18 * S, rh = 26 * S, pitch = 32 * S;
-        int shown = std::min((int)act.size(), 6);
-        for (int i = 0; i < shown; ++i) {
-            const FeatureDef& ft = app.feats[act[i]];
-            std::vector<int> keys;
-            if (ft.id == "instabuild") { keys = { app.binds[B_Wall], app.binds[B_Stairs], app.binds[B_Floor], app.binds[B_Cone] }; }
-            else if (ft.id == "drag") { keys = { app.binds[B_Edit], app.binds[B_LookKey] }; }
-            else if (ft.id == "crouchpeek" || ft.id == "clicksprint") { keys = { 0x201 }; }
-            else if (ft.trigger >= 0) keys = { app.binds[ft.trigger] };
-            int nk = 0; for (int k : keys) if (k) ++nk;
-            float titleW = txt_w(FnRegular(), 13.0f * S, ft.title);
-            float kw = 17 * S, kgap = 3 * S;
-            float pw = 11 * S + titleW + (nk ? 8 * S + nk * kw + (nk - 1) * kgap : 0.0f) + 9 * S;
-            float x0 = right - pw;
-            hud_pill(dl, x0, y, right, y + rh, 10 * S, alpha * 0.86f);
-            txt(dl, FnRegular(), 13.0f * S, ImVec2(x0 + 11 * S, y + rh * 0.5f - 9.0f * S), A(textCol, (int)(255 * alpha)), ft.title);
-            float kx = x0 + 11 * S + titleW + 8 * S;
-            for (int k : keys) {
-                if (!k) continue;
-                std::string kn = key_name(k);
-                if (kn == "LButton") kn = "LMB";
-                if (kn == "RButton") kn = "RMB";
-                if (kn.size() > 4) kn = kn.substr(0, 4);
-                blob_key(dl, kx, y + (rh - 17 * S) * 0.5f, kw, 17 * S, IM_COL32(58, 61, 69, 255), 0.92f, false, 4 * S);
-                rrect(dl, ImVec2(kx, y + (rh - 17 * S) * 0.5f), ImVec2(kx + kw, y + (rh - 17 * S) * 0.5f + 17 * S), 4 * S, 0, IM_COL32(84, 87, 96, 255), 0.8f);
-                float twk = txt_w(FnSmallMed(), 9.5f * S, kn);
-                txt(dl, FnSmallMed(), 9.5f * S, ImVec2(kx + (kw - twk) * 0.5f, y + rh * 0.5f - 6.5f * S), A(textCol, (int)(240 * alpha)), kn);
-                kx += kw + kgap;
+        struct MR { std::string title; std::vector<std::string> keys; };
+        auto keyLabel = [&](int code) -> std::string {
+            std::string n = key_name(code);
+            if (n == "LButton") return "LMB";
+            if (n == "RButton") return "RMB";
+            if (n == "MButton") return "MMB";
+            if (n == "L Alt") return "Alt";
+            if (n == "L Shift") return "Shift";
+            if (n == "L Ctrl") return "Ctrl";
+            return n;
+        };
+        std::vector<MR> mrs;
+        const char* order[] = { "instant", "crouch", "drag", "single", "double", "simple", "quickreset", "assist", "prefire", "wall", "sprint", "mantle", "antiaim", "pullout", "quickfire", "heal", "pickup", "combo", "learning", "dynamic" };
+        for (const char* id : order) {
+            for (const auto& ft : app.feats) {
+                if (!ft.on || ft.id != id) continue;
+                MR r; r.title = ft.title;
+                if (ft.id == "instant") {
+                    const int bs[4] = { B_Wall, B_Stairs, B_Floor, B_Cone };
+                    for (int b : bs) { std::string k = keyLabel(app.binds[b]); if (!k.empty()) r.keys.push_back(k); }
+                } else if (ft.id == "drag") {
+                    int t = ft.trigger >= 0 ? app.binds[ft.trigger] : app.binds[B_Edit];
+                    std::string k = keyLabel(t);
+                    if (!k.empty()) r.keys.push_back(k);
+                    if (app.binds[B_LookKey]) r.keys.push_back(keyLabel(app.binds[B_LookKey]));
+                } else if (ft.trigger >= 0 && ft.trigger < B_COUNT) {
+                    std::string k = keyLabel(app.binds[ft.trigger]);
+                    if (!k.empty()) r.keys.push_back(k);
+                }
+                if (!r.keys.empty()) mrs.push_back(r);
             }
-            y += pitch;
+        }
+        float right = 1005 * S;
+        float fs = 14.0f * S;
+        float capH = 18 * S, capGap = 3 * S;
+        for (int i = 0; i < (int)mrs.size() && i < 8; ++i) {
+            float ty = (15.0f + 27.0f * (float)i) * S, bh = 30 * S;
+            float tw = txt_w(FnRegular(), fs, mrs[i].title.c_str());
+            float capsW = 0;
+            for (const auto& k : mrs[i].keys) capsW += std::max(capH, txt_w(FnSmall(), 12.5f * S, k.c_str()) + 10 * S) + capGap;
+            capsW -= capGap;
+            float total = 10 * S + tw + 7 * S + capsW + 9 * S;
+            float bx = right - total;
+            rrect(dl, ImVec2(bx, ty), ImVec2(right, ty + bh), 10 * S, IM_COL32(21, 20, 29, 205), IM_COL32(96, 92, 120, 90), 1.0f * S);
+            txt(dl, FnRegular(), fs, ImVec2(bx + 10 * S, ty + bh * 0.5f - fs * 0.62f), textCol, mrs[i].title.c_str());
+            float kx = bx + 10 * S + tw + 7 * S;
+            for (const auto& k : mrs[i].keys) {
+                float kw = std::max(capH, txt_w(FnSmall(), 12.5f * S, k.c_str()) + 10 * S);
+                float ky = ty + (bh - capH) * 0.5f;
+                rrect(dl, ImVec2(kx, ky), ImVec2(kx + kw, ky + capH), 4 * S, IM_COL32(51, 49, 61, 235), IM_COL32(86, 83, 100, 130), 1.0f * S);
+                float lw = txt_w(FnSmall(), 12.5f * S, k.c_str());
+                txt(dl, FnSmall(), 12.5f * S, ImVec2(kx + (kw - lw) * 0.5f, ty + bh * 0.5f - 7.3f * S), IM_COL32(236, 237, 239, 255), k.c_str());
+                kx += kw + capGap;
+            }
         }
     }
 
-    // ---------------- keys + mouse cluster (bottom-left, original: W / A S D / Space + mouse)
+    // ---------------- key + mouse cluster (bottom-left, anchored at H - 257)
     if (hs.keys || hs.mouse) {
-        float ks = 36 * S, gap = 5 * S;
-        float clusterW = 36 * S + 6 * S + 44 * S * 1.15f; // keys + mouse
-        float clusterH = ks * 3 + gap * 2;
-        float x = 25 * S, y = H - 34 * S - clusterH - 22 * S;
-        // W
-        // panel behind the mouse/keys (subtle dark glass like the original)
-        hud_pill(dl, x - 6 * S, y - 8 * S, x + clusterW + 14 * S, y + clusterH + 10 * S, 14 * S, alpha * 0.55f);
-        struct K { const char* nm; float x, y, w; int code; };
-        const K lay[] = {
-            { "W", 1, 0, 1, 0x11 },
-            { "A", 0, 1, 1, 0x1E }, { "S", 1, 1, 1, 0x1F }, { "D", 2, 1, 1, 0x20 },
-            { "Space", 0, 2, 3, 0x39 },
+        float x = 17 * S, y = H - 257 * S;
+        float ks = 38 * S, gap = 8 * S;
+        auto key = [&](float kx, float ky, float kw, float kh, const char* label, bool down, float fs) {
+            rrect(dl, ImVec2(kx, ky), ImVec2(kx + kw, ky + kh), 9 * S, down ? IM_COL32(62, 58, 82, 240) : IM_COL32(25, 27, 38, 235), IM_COL32(74, 77, 92, 160), 1.2f * S);
+            dl->AddLine(ImVec2(kx + 5 * S, ky + 1.8f * S), ImVec2(kx + kw - 5 * S, ky + 1.8f * S), IM_COL32(132, 136, 156, 80), 1.0f * S);
+            if (label[0]) {
+                float tw = txt_w(FnMedium(), fs, label);
+                txt(dl, FnMedium(), fs, ImVec2(kx + (kw - tw) * 0.5f, ky + kh * 0.5f - fs * 0.62f), IM_COL32(236, 237, 239, 255), label);
+            }
         };
-        for (const auto& k : lay) {
-            float kx = x + k.x * (ks + gap), ky = y + k.y * (ks + gap), kw = k.w * ks + (k.w - 1) * gap;
-            bool down = key_down(k.code);
-            if (hs.keys) {
-                blob_key(dl, kx, ky, kw, ks, down ? T.accent : IM_COL32(22, 24, 28, 255), alpha * 0.92f, down, 8 * S);
-                rrect(dl, ImVec2(kx, ky), ImVec2(kx + kw, ky + ks), 8 * S, 0, down ? Mix(T.accent, IM_COL32(255, 255, 255, 255), 0.2f) : IM_COL32(58, 61, 69, 255), 1.0f);
-                float tw = txt_w(FnSmallMed(), 11.0f * S, k.nm);
-                txt(dl, FnSmallMed(), 11.0f * S, ImVec2(kx + (kw - tw) * 0.5f, ky + ks * 0.5f - 7.5f * S), down ? IM_COL32(24, 17, 12, 255) : A(textCol, (int)(240 * alpha)), k.nm);
-            }
-        }
+        const float kfs = 15.0f * S;
+        key(x, y, ks, ks, "W", key_down(0x11), kfs);
+        key(x, y + ks + gap, ks, ks, "A", key_down(0x1E), kfs);
+        key(x + ks + gap, y + ks + gap, ks, ks, "S", key_down(0x1F), kfs);
+        key(x + 2 * (ks + gap), y + ks + gap, ks, ks, "D", key_down(0x20), kfs);
+        key(x, y + 2 * (ks + gap), 108 * S, ks, "", key_down(0x39), kfs);
         if (hs.mouse) {
-            float mx = x + 3 * (ks + gap) + 2 * S, mw = 44 * S, mh = clusterH;
-            ImVec2 c(mx + mw * 0.5f, y + mh * 0.5f);
-            bool l = (GetAsyncKeyState(VK_LBUTTON) & 0x8000) != 0;
-            bool r = (GetAsyncKeyState(VK_RBUTTON) & 0x8000) != 0;
-            ImU32 line = IM_COL32(78, 81, 90, 255), fill = IM_COL32(20, 22, 26, 255);
-            float rr = mw * 0.5f;
-            dl->AddRectFilled(ImVec2(mx, y), ImVec2(mx + mw, y + mh), fill, rr);
-            dl->AddRect(ImVec2(mx, y), ImVec2(mx + mw, y + mh), line, rr, 0, 1.2f);
-            dl->AddLine(ImVec2(c.x, y), ImVec2(c.x, y + mh * 0.42f), line, 1.0f);
-            dl->AddLine(ImVec2(mx, y + mh * 0.42f), ImVec2(mx + mw, y + mh * 0.42f), line, 1.0f);
-            // left button lit
-            if (l) {
-                dl->AddRectFilled(ImVec2(mx + 3 * S, y + 3 * S), ImVec2(c.x - 2 * S, y + mh * 0.42f - 2 * S), T.accent, rr * 0.55f, ImDrawFlags_RoundCornersTopLeft);
-            }
-            // wheel
-            rrect(dl, ImVec2(c.x - 2.2f * S, y + mh * 0.14f), ImVec2(c.x + 2.2f * S, y + mh * 0.30f), 2.2f * S, IM_COL32(92, 95, 104, 255), 0, 0);
-            // side buttons
-            bool x1 = (GetAsyncKeyState(VK_XBUTTON1) & 0x8000) != 0;
-            bool x2 = (GetAsyncKeyState(VK_XBUTTON2) & 0x8000) != 0;
-            rrect(dl, ImVec2(mx - 4 * S, y + mh * 0.30f), ImVec2(mx + 1 * S, y + mh * 0.44f), 2 * S, x1 ? T.accent : IM_COL32(72, 75, 84, 255));
-            rrect(dl, ImVec2(mx - 4 * S, y + mh * 0.48f), ImVec2(mx + 1 * S, y + mh * 0.62f), 2 * S, x2 ? T.accent : IM_COL32(72, 75, 84, 255));
-            // live dot (original shows the accent dot on the left button when pressed / active)
-            dl->AddCircleFilled(ImVec2(c.x - 8 * S, y + mh * 0.68f), 4.2f * S, A(T.accent, 230), 16);
+            float mx = x + 92 * S, my = y + 13 * S, mw = 63 * S, mh = 83 * S;
+            // body: slightly translucent so the D key reads through
+            rrect(dl, ImVec2(mx, my), ImVec2(mx + mw, my + mh), 28 * S, IM_COL32(22, 23, 29, 200), IM_COL32(88, 91, 104, 190), 1.4f * S);
+            dl->AddLine(ImVec2(mx + mw * 0.5f, my + 5 * S), ImVec2(mx + mw * 0.5f, my + 32 * S), IM_COL32(92, 95, 108, 170), 1.3f * S);
+            dl->AddLine(ImVec2(mx + 4 * S, my + 32 * S), ImVec2(mx + mw - 4 * S, my + 32 * S), IM_COL32(92, 95, 108, 170), 1.3f * S);
+            rrect(dl, ImVec2(mx + mw * 0.5f - 4 * S, my + 11 * S), ImVec2(mx + mw * 0.5f + 4 * S, my + 29 * S), 4 * S, IM_COL32(30, 31, 39, 230), IM_COL32(104, 107, 120, 200), 1.2f * S);
+            rrect(dl, ImVec2(mx - 5 * S, my + 20 * S), ImVec2(mx + 2 * S, my + 38 * S), 3.5f * S, IM_COL32(22, 23, 29, 220), IM_COL32(88, 91, 104, 190), 1.2f * S);
+            rrect(dl, ImVec2(mx - 5 * S, my + 43 * S), ImVec2(mx + 2 * S, my + 61 * S), 3.5f * S, IM_COL32(22, 23, 29, 220), IM_COL32(88, 91, 104, 190), 1.2f * S);
+            dl->AddCircleFilled(ImVec2(x + 131 * S, y + 62 * S), 10.5f * S, acc, 32);
+            txt(dl, FnRegular(), 13.5f * S, ImVec2(x + 111 * S, y + 101 * S), IM_COL32(236, 237, 239, 255), "0 cps");
         }
-        // "0 cps" label below the cluster
-        txt(dl, FnSmall(), 11.0f * S, ImVec2(x + 100 * S, y + clusterH + 12 * S), A(dimCol, (int)(235 * alpha)), "0 cps");
     }
 
     // ---------------- ribbon (thin accent line along the top)
     if (hs.ribbon) {
         float rw = 300 * S, rh = 3 * S, rad = 1.5f * S;
         float x = (W - rw) * 0.5f, y = 8 * S;
+        double tsec = app.now / 1000.0;
         float ph = (float)(std::sin(tsec * 1.4) * 0.5 + 0.5);
-        dl->AddRectFilled(ImVec2(x, y), ImVec2(x + rw, y + rh), A(T.white, 24), rad);
+        dl->AddRectFilled(ImVec2(x, y), ImVec2(x + rw, y + rh), IM_COL32(236, 237, 239, 24), rad);
         float fill = 0.25f + 0.5f * ph + 0.25f * lk.flow / 100.f;
         dl->AddRectFilled(ImVec2(x, y), ImVec2(x + rw * std::min(1.f, fill), y + rh), T.accent, rad);
     }

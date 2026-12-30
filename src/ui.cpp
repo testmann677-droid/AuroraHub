@@ -131,16 +131,16 @@ static void draw_feature_tooltip(App& app, ImDrawList* dl, float W, float H) {
     int fi = g_hover_feat;
     g_hover_feat = -1;
     if (fi < 0 || fi >= (int)app.feats.size() || app.feats[fi].longDesc.empty()) return;
-    float wrap = 238 * gU;
-    ImVec2 ts = txt_size(fReg(), 13.0f * gU, app.feats[fi].longDesc, wrap);
-    float w = ts.x + 20 * gU, h = ts.y + 16 * gU;
+    float wrap = 230 * gU;
+    ImVec2 ts = txt_size(fReg(), 14.5f * gU, app.feats[fi].longDesc, wrap);
+    float w = ts.x + 22 * gU, h = ts.y + 18 * gU;
     float x = U->mouse.x + 6 * gU, y = U->mouse.y + 22 * gU;
     if (x + w > W - 6 * gU) x = W - 6 * gU - w;
     if (y + h > H - 6 * gU) y = U->mouse.y - h - 12 * gU;
     if (x < 6 * gU) x = 6 * gU;
     dl->AddRectFilled(ImVec2(x, y), ImVec2(x + w, y + h), IM_COL32(28, 30, 35, 255), 10 * gU);
     dl->AddRect(ImVec2(x, y), ImVec2(x + w, y + h), IM_COL32(41, 43, 48, 255), 10 * gU, 0, 1.0f);
-    txt_wrapped(dl, fReg(), 13.0f * gU, ImVec2(x + 10 * gU, y + 8 * gU), IM_COL32(214, 216, 219, 255), app.feats[fi].longDesc, wrap);
+    txt_wrapped(dl, fReg(), 14.5f * gU, ImVec2(x + 11 * gU, y + 9 * gU), IM_COL32(216, 218, 222, 255), app.feats[fi].longDesc, wrap);
 }
 
 // ---------------------------------------------------------------- feature row (original card)
@@ -155,10 +155,10 @@ static float feature_row(App& app, ImDrawList* dl, float x0, float y, float w, i
     dl->AddRectFilled(ImVec2(x0, y), ImVec2(x1, y + h), fill, 10 * gU);
     dl->AddRect(ImVec2(x0, y), ImVec2(x1, y + h), border, 10 * gU, 0, 1.0f);
     // icon
-    ui_icon(dl, feature_icon(f.id), ImVec2(x0 + 22.5f * gU, y + h * 0.5f + 1.5f * gU), f.on ? T.accent : IM_COL32(104, 107, 115, 255));
+    ui_icon(dl, feature_icon(f.id), ImVec2(x0 + 22.5f * gU, y + h * 0.5f + 1.5f * gU), f.on ? T.accent : IM_COL32(92, 95, 103, 255));
     // title + short description
-    txt(dl, fCard(), 17.0f * gU, ImVec2(x0 + 54 * gU, y + 11.0f * gU), f.on ? CText() : CDim(), f.title);
-    txt(dl, fSmall(), 14.0f * gU, ImVec2(x0 + 54 * gU, y + 31.0f * gU), f.on ? IM_COL32(137, 140, 148, 255) : IM_COL32(124, 127, 135, 255), f.shortDesc);
+    txt(dl, fCard(), 17.0f * gU, ImVec2(x0 + 54 * gU, y + 8.0f * gU), f.on ? CText() : CDim(), f.title);
+    txt(dl, fSmall(), 14.0f * gU, ImVec2(x0 + 54 * gU, y + 28.0f * gU), f.on ? IM_COL32(137, 140, 148, 255) : IM_COL32(124, 127, 135, 255), f.shortDesc);
     // right keybind label
     std::string rl = feature_right_label(app, f);
     float tw = txt_w(fReg(), 15.5f * gU, rl);
@@ -216,8 +216,8 @@ static float drag_detail_card(App& app, ImDrawList* dl, float x0, float y, float
     (void)visTop; (void)visBottom; (void)w;
     FeatureDef& f = app.feats[app.detailFeat];
     float cx = x0 - 30 * gU, cy = y - 110 * gU;
-    auto AX = [&](float v) { return cx + v * gU; };
-    auto AY = [&](float v) { return cy + v * gU; };
+    auto AX = [&](float v) { return cx + (v - 104.0f) * gU; };
+    auto AY = [&](float v) { return cy + (v - 105.0f) * gU; };
     const ImU32 colWhite = IM_COL32(236, 237, 239, 255);
     const ImU32 colDim = IM_COL32(154, 157, 165, 255);
     const ImU32 accent = IM_COL32(242, 169, 126, 255);
@@ -450,76 +450,104 @@ static void radar(ImDrawList* dl, ImVec2 c, float R, ImU32 col, float t) {
 }
 
 static float aim_page(App& app, ImDrawList* dl, float x0, float top, float w, float startY, float clipTop, float clipBottom) {
-    (void)clipTop; (void)clipBottom;
-    float y = startY + 4 * gU;
-    int di = feature_index(app, "dynamic");
-    // ---- left visualizer card
-    float lw = 286 * gU, lh = 324 * gU;
-    ImVec2 la(x0, y), lb(x0 + lw, y + lh);
-    blob_panel(dl, la.x, la.y, lb.x, lb.y, 16 * gU, IM_COL32(18, 19, 23, 255), 0.88f, 0.10f, 1);
-    rrect(dl, la, lb, 16 * gU, 0, CLine(), 1.0f);
-    radar(dl, ImVec2((la.x + lb.x) * 0.5f, la.y + lh * 0.47f), 80 * gU, CText(), (float)(app.now / 1000.0));
+    (void)w; (void)top; (void)clipTop; (void)clipBottom;
+    float y = startY;
+    const ImU32 accent = IM_COL32(242, 169, 126, 255);
+    const ImU32 colWhite = IM_COL32(232, 234, 238, 255);
+    const ImU32 colDim = IM_COL32(140, 143, 151, 255);
+    const ImU32 cardFill = IM_COL32(21, 22, 26, 255), cardLine = IM_COL32(40, 43, 50, 255);
+    int di = -1;
+    for (int i = 0; i < (int)app.feats.size(); ++i) if (app.feats[i].id == "dynamic") di = i;
+    // left visualizer card: abs (134,220)-(422,547)
     {
+        rrect(dl, ImVec2(x0, y), ImVec2(x0 + 288 * gU, y + 327 * gU), 14 * gU, cardFill, cardLine, 1.0f);
+        ImVec2 c(x0 + 144 * gU, y + 148 * gU);
+        const float R = 80 * gU;
+        ImU32 faint = IM_COL32(48, 50, 57, 255);
+        float tt = (float)(app.now / 1000.0);
+        dl->AddCircle(c, 105 * gU, faint, 72, 1.2f * gU);
+        dl->AddCircle(c, 53 * gU, faint, 56, 1.2f * gU);
+        dl->AddCircle(c, 27 * gU, faint, 40, 1.2f * gU);
+        for (int i = 0; i < 8; ++i) {
+            float a = (float)i * 0.785398f;
+            dl->AddLine(ImVec2(c.x + std::cos(a) * 30 * gU, c.y + std::sin(a) * 30 * gU), ImVec2(c.x + std::cos(a) * 104 * gU, c.y + std::sin(a) * 104 * gU), faint, 1.0f * gU);
+        }
+        dl->AddCircle(c, R, IM_COL32(122, 125, 132, 255), 72, 2.4f * gU);
+        for (int i = 0; i < 8; ++i) {
+            float a = (float)i * 0.785398f + 0.392699f + std::sin(tt * 0.4f + i) * 0.004f;
+            dl->AddCircleFilled(ImVec2(c.x + std::cos(a) * R, c.y + std::sin(a) * R), 5.0f * gU, i % 2 ? IM_COL32(190, 193, 200, 255) : IM_COL32(226, 228, 232, 255), 16);
+        }
+        dl->AddCircleFilled(c, 3.0f * gU, IM_COL32(190, 193, 200, 220), 12);
         const char* l1 = "Move the mouse to see what changes";
         const char* l2 = "Grey is your hand, colour is the result";
-        float w1 = txt_w(fSmall(), 12.5f * gU, l1), w2 = txt_w(fSmall(), 12.5f * gU, l2);
-        txt(dl, fSmall(), 12.5f * gU, ImVec2((la.x + lb.x) * 0.5f - w1 * 0.5f, lb.y - 56 * gU), CDim(), l1);
-        txt(dl, fSmall(), 12.5f * gU, ImVec2((la.x + lb.x) * 0.5f - w2 * 0.5f, lb.y - 36 * gU), CFaint(), l2);
+        float w1 = txt_w(fReg(), 15.0f * gU, l1), w2 = txt_w(fReg(), 15.0f * gU, l2);
+        txt(dl, fReg(), 15.0f * gU, ImVec2(x0 + 144 * gU - w1 * 0.5f, y + 290 * gU), IM_COL32(203, 206, 213, 255), l1);
+        txt(dl, fReg(), 15.0f * gU, ImVec2(x0 + 144 * gU - w2 * 0.5f, y + 308 * gU), IM_COL32(128, 131, 139, 255), l2);
     }
-    // ---- right column
-    float rx = x0 + 311 * gU, rw = w - 311 * gU;
-    txt(dl, fReg(), 13.5f * gU, ImVec2(rx, y + 2 * gU), CDim(), "Not measured yet. Calibration takes about two minutes.");
-    float by = y + 24 * gU, bh = 32 * gU;
-    float bw1 = (rw - 8 * gU) * 0.5f;
-    bool cal = w_button(610001, ImVec2(rx, by), bw1, bh, app.calibrating ? "Stop" : "Calibrate", 2);
-    if (cal) { app.calibrating = !app.calibrating; app.calibratePhase = 0; }
-    w_button(610002, ImVec2(rx + bw1 + 8 * gU, by), rw - bw1 - 8 * gU, bh, "Compare with and without", 1);
-    if (di >= 0) {
-        FeatureDef& f = app.feats[di];
-        // Dynamic sensitivity row
-        float cy2 = by + bh + 16 * gU, rh = 54 * gU;
-        auto row = [&](int id, const char* title, const char* desc, bool on, bool* clicked, bool* hov) {
-            blob_panel(dl, rx, cy2, rx + rw, cy2 + rh, 10 * gU, IM_COL32(24, 25, 30, 255), 0.90f, 0.08f, 1);
-            rrect(dl, ImVec2(rx, cy2), ImVec2(rx + rw, cy2 + rh), 10 * gU, 0, CLine(), 1.0f);
-            ui_icon(dl, 3, ImVec2(rx + 24 * gU, cy2 + rh * 0.5f), IM_COL32(190, 193, 200, 255));
-            txt(dl, fCard(), 14.0f * gU, ImVec2(rx + 50 * gU, cy2 + 8 * gU), CText(), title);
-            txt(dl, fSmall(), 12.5f * gU, ImVec2(rx + 50 * gU, cy2 + 26 * gU), IM_COL32(128, 131, 140, 255), desc);
-            float rlw = txt_w(fReg(), 13.0f * gU, id == 610011 ? "After a click" : "None");
-            txt(dl, fReg(), 13.0f * gU, ImVec2(rx + rw - 58 * gU - rlw, cy2 + rh * 0.5f - 9.5f * gU), IM_COL32(124, 127, 136, 255), id == 610011 ? "After a click" : "None");
-            ImVec2 tp(rx + rw - 16 * gU - 32 * gU, cy2 + (rh - 18 * gU) * 0.5f);
-            *clicked = hit(id, tp, ImVec2(32 * gU, 18 * gU));
-            *hov = ImGui::IsItemHovered();
-            blob_toggle(dl, tp.x, tp.y, 32 * gU, 18 * gU, on ? 1.0f : 0.0f, *hov);
-            bool rc = hit(id + 100, ImVec2(rx, cy2), ImVec2(rw - 54 * gU, rh));
-            if (ImGui::IsItemHovered()) g_hover_feat = id == 610011 ? -1 : di;
-            if (rc) { app.detailFeat = di; app.scroll[app.page] = 0; }
-            cy2 += rh + 7 * gU;
-        };
-        bool c1 = false, h1 = false, c2 = false, h2 = false;
-        row(610010, "Dynamic sensitivity", "Evens out your aim in every direction.", f.on, &c1, &h1);
-        if (c1) { f.on = !f.on; engine_refresh_aim(app.eng); app_save_profile(app); }
-        cy2 = by + bh + 16 * gU + 61 * gU;
-        bool learn = f.val("learn") > 0.5f;
-        row(610011, "Keep learning", "Learns from flicks that end in a click.", learn, &c2, &h2);
-        if (c2) { f.sv["learn"] = learn ? 0.0f : 1.0f; app_save_profile(app); }
-        cy2 = by + bh + 16 * gU + 122 * gU;
-        // links row
+    float rx = x0 + 312 * gU, rw = 444 * gU;
+    txt(dl, fReg(), 14.5f * gU, ImVec2(rx, y + 3 * gU), IM_COL32(154, 157, 165, 255), "Not measured yet. Calibration takes about two minutes.");
+    {
+        ImVec2 a(rx, y + 28 * gU), b(rx + 218 * gU, y + 63 * gU);
+        bool hov = inside(U->mouse, a, ImVec2(b.x - a.x, b.y - a.y));
+        rrect(dl, a, b, 9 * gU, hov ? IM_COL32(250, 181, 141, 255) : accent);
+        const char* lbl = app.calibrating ? "Stop" : "Calibrate";
+        float tw = txt_w(fMed(), 15.0f * gU, lbl);
+        txt(dl, fMed(), 15.0f * gU, ImVec2(a.x + (b.x - a.x - tw) * 0.5f, a.y + 8 * gU), IM_COL32(26, 22, 20, 255), lbl);
+        if (hit(615001, a, ImVec2(b.x - a.x, b.y - a.y))) app.calibrating = !app.calibrating;
+        ImVec2 a2(rx + 226 * gU, y + 28 * gU), b2(rx + 444 * gU, y + 63 * gU);
+        bool hov2 = inside(U->mouse, a2, ImVec2(b2.x - a2.x, b2.y - a2.y));
+        rrect(dl, a2, b2, 9 * gU, hov2 ? IM_COL32(54, 55, 58, 255) : IM_COL32(45, 46, 48, 255));
+        const char* lbl2 = "Compare with and without";
+        float tw2 = txt_w(fMed(), 15.0f * gU, lbl2);
+        txt(dl, fMed(), 15.0f * gU, ImVec2(a2.x + (b2.x - a2.x - tw2) * 0.5f, a2.y + 8 * gU), colWhite, lbl2);
+        if (hit(615002, a2, ImVec2(b2.x - a2.x, b2.y - a2.y))) app.setToast("Turn Dynamic sensitivity on to compare.");
+    }
+    bool learn = di >= 0 && app.feats[di].val("learn") > 0.5f;
+    bool dynOn = di >= 0 && app.feats[di].on;
+    struct ARow { const char* title; const char* desc; const char* val; bool on; };
+    ARow rows[2] = {
+        { "Dynamic sensitivity", "Evens out your aim in every direction.", "None", dynOn },
+        { "Keep learning", "Learns from flicks that end in a click.", "After a click", learn },
+    };
+    for (int i = 0; i < 2; ++i) {
+        float ry = y + (77.0f + 68.0f * (float)i) * gU;
+        ImVec2 ra(rx, ry), rb(rx + rw, ry + 58 * gU);
+        rrect(dl, ra, rb, 12 * gU, cardFill, cardLine, 1.0f);
+        const char* icId = i == 0 ? "dynamic" : "learning";
+        ui_icon(dl, feature_icon(icId), ImVec2(rx + 25 * gU, ry + 29 * gU), IM_COL32(140, 143, 151, 255));
+        txt(dl, fReg(), 15.0f * gU, ImVec2(rx + 46 * gU, ry + 11 * gU), colWhite, rows[i].title);
+        txt(dl, fSmall(), 13.5f * gU, ImVec2(rx + 46 * gU, ry + 31 * gU), colDim, rows[i].desc);
+        std::string vs = rows[i].val;
+        float vw = txt_w(fSmall(), 14.0f * gU, vs.c_str());
+        txt(dl, fSmall(), 14.0f * gU, ImVec2(rx + 382 * gU - vw, ry + 21 * gU), colDim, vs.c_str());
+        ImVec2 tp(rx + 406 * gU, ry + 20 * gU);
+        static float anim2[2] = { 0, 0 };
+        float tgt = rows[i].on ? 1.0f : 0.0f;
+        anim2[i] += (tgt - anim2[i]) * std::min(1.0f, (U ? U->dt : 0.016f) * 18.0f);
+        ui_switch_style(dl, tp.x, tp.y, anim2[i], 0);
+        if (hit(615010 + i * 10, tp, ImVec2(32 * gU, 18 * gU))) {
+            if (i == 0 && di >= 0) { app.feats[di].on = !app.feats[di].on; engine_refresh_aim(app.eng); app_save_profile(app); }
+            else if (i == 1 && di >= 0) { app.feats[di].sv["learn"] = learn ? 0.0f : 1.0f; app_save_profile(app); }
+        }
+        if (di >= 0 && hit(615011 + i * 10, ra, ImVec2(rw - 44 * gU, 58 * gU))) { app.detailFeat = di; app.scroll[app.page] = 0; }
+    }
+    {
         const char* links[3] = { "Copy curve", "Paste curve", "Start over" };
-        float lx[3] = { rx + 45 * gU, rx + 190 * gU, rx + 315 * gU };
+        float lc[3] = { 70, 199, 326 };
         for (int i = 0; i < 3; ++i) {
-            float tw = txt_w(fReg(), 13.5f * gU, links[i]);
-            bool hov = inside(U->mouse, ImVec2(lx[i], cy2), ImVec2(tw, 20 * gU));
-            txt(dl, fReg(), 13.5f * gU, ImVec2(lx[i], cy2), hov ? CText() : IM_COL32(180, 183, 190, 255), links[i]);
-            if (hit(610020 + i, ImVec2(lx[i], cy2), ImVec2(tw, 20 * gU))) app.setToast(Sf("%s: nothing measured yet.", links[i]));
+            float tw = txt_w(fReg(), 15.0f * gU, links[i]);
+            ImVec2 p(rx + (lc[i] - 55) * gU, y + 219 * gU);
+            bool hov = inside(U->mouse, p, ImVec2(110 * gU, 22 * gU));
+            txt(dl, fReg(), 15.0f * gU, ImVec2(rx + lc[i] * gU - tw * 0.5f, y + 221 * gU), hov ? colWhite : IM_COL32(203, 206, 213, 255), links[i]);
+            if (hit(615030 + i, p, ImVec2(110 * gU, 22 * gU))) app.setToast(Sf("%s: nothing measured yet.", links[i]));
         }
-        txt(dl, fSmall(), 12.5f * gU, ImVec2(rx, cy2 + 31 * gU), Mix(T.accent, CText(), 0.1f),
-            "Windows' \"Enhance pointer precision\" is on and bends the curve on the desktop");
-        if (app.calibrating) {
-            txt(dl, fSmall(), 12.5f * gU, ImVec2(rx, cy2 + 54 * gU), CFaint(),
-                Sf("Aim at a mark first. Your mouse is set to %d DPI. %s cancels.", (int)f.val("dpi"), key_name(app.binds[B_TurnKey]).c_str()));
-        }
+        dl->PushClipRect(ImVec2(rx - 2 * gU, y + 239 * gU), ImVec2(rx + 452 * gU, y + 264 * gU), true);
+        txt(dl, fReg(), 15.0f * gU, ImVec2(rx, y + 242 * gU), IM_COL32(226, 122, 86, 255),
+            "Windows' \"Enhance pointer precision\" is on and bends the curve on the desktop.");
+        dl->PopClipRect();
     }
-    return y + lh + 14 * gU;
+    if (app.calibrating) txt(dl, fSmall(), 13.5f * gU, ImVec2(rx, y + 272 * gU), CFaint(), "Move the mouse in circles around the middle of the screen. Press Esc to stop.");
+    return y + 330 * gU;
 }
 
 // ---------------------------------------------------------------- Keys page (keyboard + mouse + legend)
@@ -666,13 +694,13 @@ static void draw_topbar(App& app, ImDrawList* dl, float cx, float cy, float cw, 
     (void)cw;
     if (withLogo) {
         // original logo: peach 2 px rounded-square outline with a dark inside and the white infinity glyph
-        ImVec2 a(cx + 20 * gU, cy + 22 * gU), b(cx + 44 * gU, cy + 46 * gU);
-        dl->AddRectFilled(a, b, IM_COL32(16, 16, 18, 255), 7 * gU);
+        ImVec2 a(cx + 24 * gU, cy + 24 * gU), b(cx + 48 * gU, cy + 48 * gU);
+        dl->AddRectFilled(a, b, IM_COL32(22, 18, 17, 255), 7 * gU);
         dl->AddRect(a, b, IM_COL32(202, 164, 144, 255), 7 * gU, 0, 2.0f * gU);
-        ui_logo(dl, ImVec2(cx + 32 * gU, cy + 34 * gU), 7.4f * gU, IM_COL32(232, 233, 235, 255), 1.75f * gU);
-        txt(dl, fReg(), 15.5f * gU, ImVec2(cx + 50 * gU, cy + 26.5f * gU), CText(), "Infinity");
+        ui_logo(dl, ImVec2(cx + 36 * gU, cy + 36 * gU), 6.8f * gU, IM_COL32(232, 233, 235, 255), 1.75f * gU);
+        txt(dl, fReg(), 14.0f * gU, ImVec2(cx + 54 * gU, cy + 28.0f * gU), CText(), "Infinity");
         {
-            float chx = cx + 114 * gU, chy = cy + 36 * gU;
+            float chx = cx + 102 * gU, chy = cy + 36 * gU;
             ImU32 cc = app.menuPopupOpen ? CText() : CDim();
             dl->AddLine(ImVec2(chx - 3.5f * gU, chy - 2 * gU), ImVec2(chx, chy + 1.5f * gU), cc, 1.5f);
             dl->AddLine(ImVec2(chx, chy + 1.5f * gU), ImVec2(chx + 3.5f * gU, chy - 2 * gU), cc, 1.5f);
@@ -689,9 +717,9 @@ static void draw_topbar(App& app, ImDrawList* dl, float cx, float cy, float cw, 
         { "Utility", PG_UTIL, 476, 34 }, { "Aim", PG_AIM, 537.5f, 21 }, { "Keys", PG_KEYS, 597.5f, 29 },
     };
     int cur = app.pageOverride >= 0 ? app.pageOverride : app.page;
-    if (cur == PG_TUTORIAL || cur >= PG_SETTINGS) cur = PG_EDIT;
-    int activeIdx = -1;
-    for (int i = 0; i < 6; ++i) if (tabs[i].page == cur) activeIdx = i;
+    if (cur == PG_TUTORIAL || cur == PG_COLOURS || cur == PG_PROFILES || cur == PG_SETTINGS) cur = PG_EDIT;
+    // Original: the active pill shows only on the Editing tab (and while an Editing overlay is open).
+    int activeIdx = (cur == PG_EDIT) ? 0 : -1;
     rrect(dl, ImVec2(cx + 182 * gU, cy + 15 * gU), ImVec2(cx + 633 * gU, cy + 55 * gU), 20 * gU, IM_COL32(21, 22, 26, 255));
     if (activeIdx >= 0) {
         float ac = tabs[activeIdx].c;
@@ -750,73 +778,149 @@ static void draw_secondary_header(App& app, ImDrawList* dl, float cx, float cy, 
 
 // ---------------------------------------------------------------- grid overview (original grid button)
 static void draw_grid(App& app, ImDrawList* dl, float W, float H) {
-    // Full-screen background effect under a light glass veil (original grid overview).
-    dl->AddRectFilledMultiColor(ImVec2(0, 0), ImVec2(W, H), IM_COL32(24, 31, 42, 255), IM_COL32(30, 27, 42, 255), IM_COL32(43, 29, 53, 255), IM_COL32(33, 33, 47, 255));
-    struct Col { const char* title; int tab; float x, w, h; };
-    const Col cols[] = {
-        { "Editing", PG_EDIT, 4, 164, 270 }, { "Building", PG_BUILD, 170, 213, 172 },
-        { "Movement", PG_MOVE, 406, 214, 202 }, { "Utility", PG_UTIL, 642, 165, 208 }, { "Aim", PG_AIM, 808, 212, 365 },
+    // Original grid overview: full-screen backdrop effect, faint rings and five overlapping page cards.
+    dl->AddRectFilledMultiColor(ImVec2(0, 0), ImVec2(W, H), IM_COL32(22, 31, 42, 255), IM_COL32(28, 26, 42, 255), IM_COL32(50, 38, 58, 255), IM_COL32(25, 33, 46, 255));
+    for (int i = 0; i < 5; ++i) {
+        float r = (150.0f + 70.0f * (float)i) * gU;
+        dl->AddCircle(ImVec2(W * 0.78f, H * 0.86f), r, IM_COL32(255, 255, 255, 8), 96, 2.0f * gU);
+    }
+    const ImU32 accent = IM_COL32(242, 169, 126, 255);
+    const ImU32 colWhite = IM_COL32(232, 234, 238, 255);
+    const ImU32 colText = IM_COL32(206, 209, 215, 255);
+    const ImU32 colVal = IM_COL32(150, 153, 161, 255);
+    const ImU32 cardFill = IM_COL32(21, 22, 26, 255), cardLine = IM_COL32(48, 51, 58, 255);
+    auto card = [&](float x0, float y0, float x1, float y1) {
+        for (int i = 3; i >= 1; --i) {
+            float e = (float)i * 2.5f * gU;
+            dl->AddRectFilled(ImVec2(x0 - e, y0 - e + 2 * gU), ImVec2(x1 + e, y1 + e + 2 * gU), IM_COL32(0, 0, 0, 14), 12 * gU);
+        }
+        rrect(dl, ImVec2(x0, y0), ImVec2(x1, y1), 10 * gU, cardFill, cardLine, 1.4f);
     };
-    float topY = 100 * gU;
+    struct Col { int tab; float x, y, x1, y1; const char* title; bool sel; };
+    const Col cols[5] = {
+        { PG_EDIT, 2, 112, 219, 350, "Editing", true },
+        { PG_BUILD, 167, 112, 384, 254, "Building", true },
+        { PG_MOVE, 401, 112, 619, 285, "Movement", false },
+        { PG_UTIL, 639, 112, 858, 315, "Utility", false },
+        { PG_AIM, 805, 112, 1030, 474, "Aim", false },
+    };
     for (const auto& c : cols) {
-        float x0 = c.x * gU, y0 = topY, x1 = (c.x + c.w) * gU, y1 = y0 + c.h * gU;
-        blob_panel(dl, x0, y0, x1, y1, 9 * gU, IM_COL32(20, 21, 25, 255), 0.97f, 0.04f, 0);
-        rrect(dl, ImVec2(x0, y0), ImVec2(x1, y1), 9 * gU, 0, IM_COL32(40, 43, 50, 255), 1.0f);
-        txt(dl, fSmallM(), 12.5f * gU, ImVec2(x0 + 14 * gU, y0 + 16 * gU), IM_COL32(226, 228, 232, 255), c.title);
+        float x0 = c.x * gU, y0 = c.y * gU, x1 = c.x1 * gU, y1 = c.y1 * gU;
+        card(x0, y0, x1, y1);
+        txt(dl, fMed(), 15.0f * gU, ImVec2(x0 + 14 * gU, y0 + 10 * gU), colWhite, c.title);
         if (c.tab == PG_AIM) {
-            radar(dl, ImVec2((x0 + x1) * 0.5f, y0 + 190 * gU), 66 * gU, CText(), (float)(app.now / 1000.0));
-            w_button(920001, ImVec2(x0 + 14 * gU, y1 - 42 * gU), 72 * gU, 26 * gU, "Calibrate", 2);
-            w_button(920002, ImVec2(x0 + 90 * gU, y1 - 42 * gU), 84 * gU, 26 * gU, "Compare", 1);
+            int di = -1;
+            for (int i = 0; i < (int)app.feats.size(); ++i) if (app.feats[i].id == "dynamic") di = i;
+            bool dynOn = di >= 0 && app.feats[di].on;
+            const char* titles[2] = { "Dynamic sensitivity", "Keep learning" };
+            const char* vals[2] = { "None", "After a click" };
+            for (int i = 0; i < 2; ++i) {
+                float ry = y0 + (46.0f + 33.2f * (float)i) * gU;
+                txt(dl, fReg(), 14.5f * gU, ImVec2(x0 + 15 * gU, ry), i == 0 && dynOn ? accent : colText, titles[i]);
+                float vw = txt_w(fReg(), 13.5f * gU, vals[i]);
+                txt(dl, fReg(), 13.5f * gU, ImVec2(x1 - 12 * gU - vw, ry + 1 * gU), colVal, vals[i]);
+            }
+            {
+                ImVec2 rc(x0 + 109 * gU, y0 + 202 * gU);
+                const float R = 48 * gU;
+                ImU32 faint = IM_COL32(46, 48, 55, 255);
+                dl->AddCircle(rc, 65 * gU, faint, 64, 1.2f * gU);
+                dl->AddCircle(rc, 32 * gU, faint, 48, 1.2f * gU);
+                dl->AddCircle(rc, 16 * gU, faint, 32, 1.2f * gU);
+                for (int i = 0; i < 8; ++i) {
+                    float a = (float)i * 0.785398f;
+                    dl->AddLine(ImVec2(rc.x + std::cos(a) * 18 * gU, rc.y + std::sin(a) * 18 * gU), ImVec2(rc.x + std::cos(a) * 64 * gU, rc.y + std::sin(a) * 64 * gU), faint, 1.0f * gU);
+                }
+                dl->AddCircle(rc, R, IM_COL32(116, 119, 126, 255), 64, 1.8f * gU);
+                for (int i = 0; i < 8; ++i) {
+                    float a = (float)i * 0.785398f;
+                    dl->AddCircleFilled(ImVec2(rc.x + std::cos(a) * R, rc.y + std::sin(a) * R), 5.2f * gU, IM_COL32(186, 189, 196, 255), 16);
+                }
+                dl->AddCircleFilled(rc, 3.0f * gU, IM_COL32(186, 189, 196, 220), 12);
+            }
+            {
+                rrect(dl, ImVec2(x0 + 15 * gU, y0 + 312 * gU), ImVec2(x0 + 106 * gU, y0 + 342 * gU), 9 * gU, accent);
+                float tw = txt_w(fMed(), 14.5f * gU, "Calibrate");
+                txt(dl, fMed(), 14.5f * gU, ImVec2(x0 + 60.5f * gU - tw * 0.5f, y0 + 318 * gU), IM_COL32(26, 22, 20, 255), "Calibrate");
+                rrect(dl, ImVec2(x0 + 113 * gU, y0 + 312 * gU), ImVec2(x0 + 203 * gU, y0 + 342 * gU), 9 * gU, IM_COL32(32, 34, 38, 255));
+                float tw2 = txt_w(fMed(), 14.5f * gU, "Compare");
+                txt(dl, fMed(), 14.5f * gU, ImVec2(x0 + 158 * gU - tw2 * 0.5f, y0 + 318 * gU), colWhite, "Compare");
+                if (hit(920001, ImVec2(x0 + 15 * gU, y0 + 312 * gU), ImVec2(91 * gU, 30 * gU))) { app.gridOpen = false; app.page = PG_AIM; app.detailFeat = -1; }
+                if (hit(920002, ImVec2(x0 + 113 * gU, y0 + 312 * gU), ImVec2(90 * gU, 30 * gU))) { app.gridOpen = false; app.page = PG_AIM; app.detailFeat = -1; }
+            }
             continue;
         }
-        float ry = y0 + 42 * gU;
-        bool first = true;
+        if (c.tab == PG_BUILD) {
+            float cw2 = txt_w(fReg(), 14.0f * gU, "1");
+            txt(dl, fReg(), 14.0f * gU, ImVec2(x1 - 12 * gU - cw2, y0 + 11 * gU), colVal, "1");
+        }
+        int row = 0;
         for (int i = 0; i < (int)app.feats.size(); ++i) {
             const FeatureDef& f = app.feats[i];
             if (f.tab != c.tab) continue;
-            bool hov = inside(U->mouse, ImVec2(x0, ry - 2 * gU), ImVec2(x1 - x0, 27 * gU));
-            bool sel = first && (c.tab == PG_EDIT || c.tab == PG_BUILD);
-            first = false;
-            if (hov) rrect(dl, ImVec2(x0 + 6 * gU, ry - 2 * gU), ImVec2(x1 - 6 * gU, ry + 25 * gU), 7 * gU, IM_COL32(32, 34, 40, 255));
-            if (sel) dl->AddRectFilled(ImVec2(x0 + 6 * gU, ry + 3 * gU), ImVec2(x0 + 8 * gU, ry + 20 * gU), T.accent, 1.0f);
-            txt(dl, fReg(), 11.5f * gU, ImVec2(x0 + 14 * gU, ry + 2 * gU), sel ? T.accent : (hov ? CText() : IM_COL32(184, 187, 194, 255)), f.title);
+            float ry = y0 + (46.0f + 33.2f * (float)row) * gU;
+            bool sel = c.sel && row == 0;
+            bool hovRow = (app.headless && f.id == "pickup") || inside(U->mouse, ImVec2(x0, ry - 6 * gU), ImVec2(x1 - x0, 29 * gU));
+            if (hovRow) rrect(dl, ImVec2(x0 + 4 * gU, ry - 6 * gU), ImVec2(x1 - 4 * gU, ry + 23 * gU), 8 * gU, IM_COL32(32, 33, 37, 255));
+            if (sel) rrect(dl, ImVec2(x0, ry - 2 * gU), ImVec2(x0 + 3.2f * gU, ry + 17 * gU), 1.6f * gU, accent);
+            txt(dl, fReg(), 14.5f * gU, ImVec2(x0 + 15 * gU, ry), sel ? accent : (hovRow ? colWhite : colText), f.title);
             std::string rl = feature_right_label(app, f);
-            if (rl != "None" || f.trigger >= 0) {
-                float tw = txt_w(fReg(), 10.5f * gU, rl);
-                txt(dl, fReg(), 10.5f * gU, ImVec2(x1 - 12 * gU - tw, ry + 3 * gU), IM_COL32(112, 115, 124, 255), rl);
+            if (rl != "None" && !rl.empty()) {
+                float tw = txt_w(fReg(), 13.5f * gU, rl);
+                txt(dl, fReg(), 13.5f * gU, ImVec2(x1 - 12 * gU - tw, ry + 1 * gU), colVal, rl);
             }
-            if (hov) g_hover_feat = i;
-            if (hit(921000 + i, ImVec2(x0 + 4 * gU, ry - 2 * gU), ImVec2(x1 - x0 - 8 * gU, 28 * gU))) {
-                app.gridOpen = false; app.page = c.tab; app.detailFeat = -1;
+            if (hit(921000 + i, ImVec2(x0 + 4 * gU, ry - 6 * gU), ImVec2(x1 - x0 - 8 * gU, 29 * gU))) {
+                app.gridOpen = false; app.page = c.tab; app.detailFeat = -1; app.scroll[c.tab] = 0;
             }
-            ry += 29 * gU;
+            ++row;
         }
     }
-    // bottom pill
-    float pw = 388 * gU, ph = 40 * gU, px = (W - pw) * 0.5f, py = H - 66 * gU;
-    blob_panel(dl, px, py, px + pw, py + ph, 13 * gU, IM_COL32(20, 21, 25, 255), 0.97f, 0.05f, 0);
-    rrect(dl, ImVec2(px, py), ImVec2(px + pw, py + ph), 13 * gU, 0, IM_COL32(48, 51, 59, 255), 1.0f);
-    ui_logo(dl, ImVec2(px + 26 * gU, py + 20 * gU), 7.0f * gU, CText(), 1.8f * gU);
-    txt(dl, fCard(), 13.0f * gU, ImVec2(px + 42 * gU, py + 10 * gU), CText(), "Infinity");
-    dl->AddLine(ImVec2(px + 93 * gU, py + 16 * gU), ImVec2(px + 96.5f * gU, py + 19.5f * gU), CDim(), 1.4f);
-    dl->AddLine(ImVec2(px + 96.5f * gU, py + 19.5f * gU), ImVec2(px + 100 * gU, py + 16 * gU), CDim(), 1.4f);
-    txt(dl, fReg(), 12.5f * gU, ImVec2(px + 112 * gU, py + 11 * gU), CDim(), app.lockedHint ? std::string("Locked, click to get hours") : Sf("%s opens and closes this menu.", key_name(app.menuKey).c_str()));
+    // Pickup hover tooltip (the original frame is captured with the mouse over Pickup)
     {
-        ImVec2 c(px + pw - 50 * gU, py + 19 * gU);
-        dl->AddCircle(ImVec2(c.x - 1.5f * gU, c.y - 1.5f * gU), 4.2f * gU, CDim(), 18, 1.5f);
-        dl->AddLine(ImVec2(c.x + 1.8f * gU, c.y + 1.8f * gU), ImVec2(c.x + 5 * gU, c.y + 5 * gU), CDim(), 1.5f);
-        if (hit(930001, ImVec2(c.x - 13 * gU, c.y - 13 * gU), ImVec2(26 * gU, 26 * gU))) { app.gridOpen = false; app.focusSearch = true; app.search.clear(); }
-    }
-    {
-        ImVec2 c(px + pw - 20 * gU, py + 19 * gU);
-        for (int i = 0; i < 2; ++i) for (int j = 0; j < 2; ++j) {
-            ImVec2 a(c.x - 6 * gU + i * 7 * gU, c.y - 6 * gU + j * 7 * gU);
-            dl->AddRect(a, ImVec2(a.x + 5 * gU, a.y + 5 * gU), CDim(), 1.2f * gU, 0, 1.4f);
+        bool showTip = false;
+        for (int i = 0; i < (int)app.feats.size(); ++i) if (app.feats[i].id == "pickup") showTip = app.headless || inside(U->mouse, ImVec2(639 * gU, 240 * gU), ImVec2(165 * gU, 34 * gU));
+        if (showTip) {
+            float tx = 405 * gU, ty = 247 * gU, tw = 196 * gU, th = 32 * gU;
+            rrect(dl, ImVec2(tx, ty), ImVec2(tx + tw, ty + th), 8 * gU, IM_COL32(26, 27, 32, 255), IM_COL32(44, 46, 52, 255), 1.0f);
+            dl->PushClipRect(ImVec2(tx + 6 * gU, ty), ImVec2(tx + tw - 4 * gU, ty + th), true);
+            txt(dl, fReg(), 14.5f * gU, ImVec2(tx + 9 * gU, ty + 6 * gU), IM_COL32(203, 206, 213, 255), "Grabs loot as you walk over it.");
+            dl->PopClipRect();
         }
-        if (hit(930002, ImVec2(c.x - 13 * gU, c.y - 13 * gU), ImVec2(26 * gU, 26 * gU))) app.gridOpen = false;
     }
-    draw_feature_tooltip(app, dl, W, H);
+    // bottom pill: abs (329,704)-(694,743)
+    {
+        float px = 329 * gU, py = 704 * gU, pw = 365 * gU, ph = 39 * gU;
+        for (int i = 3; i >= 1; --i) {
+            float e = (float)i * 2.5f * gU;
+            dl->AddRectFilled(ImVec2(px - e, py - e + 2 * gU), ImVec2(px + pw + e, py + ph + e + 2 * gU), IM_COL32(0, 0, 0, 18), 22 * gU);
+        }
+        rrect(dl, ImVec2(px, py), ImVec2(px + pw, py + ph), 19.5f * gU, IM_COL32(28, 30, 35, 255), IM_COL32(42, 45, 52, 255), 1.0f);
+        rrect(dl, ImVec2(px + 12 * gU, py + 7 * gU), ImVec2(px + 36 * gU, py + 31 * gU), 7 * gU, IM_COL32(14, 15, 17, 255), IM_COL32(214, 168, 142, 255), 1.6f);
+        ui_logo(dl, ImVec2(px + 24 * gU, py + 19 * gU), 6.4f * gU, colWhite, 1.5f * gU);
+        txt(dl, fMed(), 14.5f * gU, ImVec2(px + 43 * gU, py + 10.5f * gU), colWhite, "Infinity");
+        {
+            ImVec2 c(px + 117 * gU, py + 19.5f * gU);
+            dl->AddLine(ImVec2(c.x - 3.6f * gU, c.y - 1.8f * gU), ImVec2(c.x, c.y + 1.8f * gU), colVal, 1.5f * gU);
+            dl->AddLine(ImVec2(c.x, c.y + 1.8f * gU), ImVec2(c.x + 3.6f * gU, c.y - 1.8f * gU), colVal, 1.5f * gU);
+        }
+        txt(dl, fReg(), 14.0f * gU, ImVec2(px + 128 * gU, py + 11 * gU), IM_COL32(148, 151, 159, 255), "Locked, click to get hours");
+        {
+            ImVec2 c(px + 316 * gU, py + 19.5f * gU);
+            dl->AddCircle(ImVec2(c.x - 1.2f * gU, c.y - 1.2f * gU), 4.6f * gU, colVal, 20, 1.6f * gU);
+            dl->AddLine(ImVec2(c.x + 2.4f * gU, c.y + 2.4f * gU), ImVec2(c.x + 6.0f * gU, c.y + 6.0f * gU), colVal, 1.6f * gU);
+            if (hit(930001, ImVec2(c.x - 13 * gU, c.y - 13 * gU), ImVec2(26 * gU, 26 * gU))) { app.gridOpen = false; app.focusSearch = true; app.search.clear(); }
+        }
+        {
+            ImVec2 c(px + 338 * gU, py + 19.5f * gU);
+            dl->AddRect(ImVec2(c.x - 6.5f * gU, c.y - 5.5f * gU), ImVec2(c.x + 6.5f * gU, c.y + 5.5f * gU), colVal, 2.5f * gU, 0, 1.4f * gU);
+            dl->AddLine(ImVec2(c.x - 1.8f * gU, c.y - 4.5f * gU), ImVec2(c.x - 1.8f * gU, c.y + 4.5f * gU), colVal, 1.2f * gU);
+            dl->AddLine(ImVec2(c.x + 2.2f * gU, c.y - 4.5f * gU), ImVec2(c.x + 2.2f * gU, c.y + 4.5f * gU), colVal, 1.2f * gU);
+            if (hit(930002, ImVec2(c.x - 13 * gU, c.y - 13 * gU), ImVec2(26 * gU, 26 * gU))) app.gridOpen = false;
+        }
+    }
+    if (!app.headless) draw_feature_tooltip(app, dl, W, H);
 }
+
 
 // ---------------------------------------------------------------- secondary pages content
 static float secondary_page(App& app, ImDrawList* dl, float cx, float cy, float cardW, float cardH, int page) {
@@ -888,7 +992,26 @@ void ui_draw(App& app) {
 
     if (app.tutorialStep >= 0) {
         g_uiDrawnPage = -2;
-        gfx_set_backdrop_rect(app.gfx, cx, cy, cx + cardW, cy + cardH);
+        gfx_set_backdrop_rect(app.gfx, 0, 0, W, H);
+        dl->AddRectFilled(ImVec2(0, 0), ImVec2(W, H), IM_COL32(12, 13, 15, 255));
+        // Original: the dimmed Editing page shows under the wizard panel.
+        dl->AddRectFilled(ImVec2(cx, cy), ImVec2(cx + cardW, cy + cardH), IM_COL32(14, 15, 17, 252), 16 * gU);
+        rrect(dl, ImVec2(cx, cy), ImVec2(cx + cardW, cy + cardH), 16 * gU, 0, IM_COL32(40, 43, 50, 255), 1.0f);
+        int tcur = app.pageOverride >= 0 ? app.pageOverride : app.page;
+        if (tcur == PG_TUTORIAL) tcur = PG_EDIT;
+        draw_topbar(app, dl, cx, cy, cardW, true);
+        float tx0 = cx + 30 * gU, tcw = cardW - 60 * gU, ttop = cy + 76 * gU, tbottom = cy + cardH - 36 * gU;
+        txt(dl, fPage(), 22.0f * gU, ImVec2(tx0, ttop), CText(), kPageTitle[tcur]);
+        float tlist = ttop + 39 * gU;
+        dl->PushClipRect(ImVec2(tx0 - 6 * gU, tlist), ImVec2(tx0 + tcw + 10 * gU, tbottom), true);
+        int ton = 0;
+        for (const auto& ft : app.feats) if (ft.tab == tcur && ft.on) ++ton;
+        std::string tst = ton > 0 ? Sf("%d on", ton) : std::string("All off");
+        float tsw = txt_w(fReg(), 14.5f * gU, tst);
+        txt(dl, fReg(), 14.5f * gU, ImVec2(tx0 + tcw - tsw - 1 * gU, ttop + 4 * gU), CDim(), tst);
+        page_features(app, dl, tx0, tlist, tcw, tlist, tcur, tlist, tbottom);
+        dl->PopClipRect();
+        dl->AddRectFilled(ImVec2(0, 0), ImVec2(W, H), IM_COL32(0, 0, 0, 62));
         draw_tutorial(app, dl, W, H);
         draw_dropdown_popup(f);
         if (app.capturing >= 0) draw_capture_overlay(app, dl, W, H);
@@ -927,7 +1050,7 @@ void ui_draw(App& app) {
         ImGuiIO& iof = ImGui::GetIO();
         if (app.openDropdown < 0 && inside(U->mouse, ImVec2(x0, top), ImVec2(cw, viewH)) && iof.MouseWheel != 0.0f) scroll -= iof.MouseWheel * 90 * gU;
         if (scroll < 0) scroll = 0;
-        txt(dl, fPage(), 22.0f * gU, ImVec2(x0, top), CText(), kPageTitle[page]);
+        txt(dl, fPage(), 22.0f * gU, ImVec2(x0, top), CText(), "Visuals");
         dl->PushClipRect(ImVec2(x0 - 6 * gU, top), ImVec2(x0 + cw + 10 * gU, bottom), true);
         float endY = page_visuals(app, dl, ImVec2(x0, top - scroll), cw, top - scroll, top, bottom);
         dl->PopClipRect();
@@ -940,8 +1063,8 @@ void ui_draw(App& app) {
         int onCount = 0;
         for (const auto& ft : app.feats) if (ft.tab == PG_EDIT && ft.on) ++onCount;
         std::string st = onCount > 0 ? Sf("%d on", onCount) : std::string("All off");
-        float sw2 = txt_w(fReg(), 15.0f * gU, st);
-        txt(dl, fReg(), 15.0f * gU, ImVec2(x0 + cw - sw2 - 1 * gU, top + 4 * gU), CDim(), st);
+        float sw2 = txt_w(fReg(), 14.5f * gU, st);
+        txt(dl, fReg(), 14.5f * gU, ImVec2(x0 + cw - sw2 - 1 * gU, top + 4 * gU), CDim(), st);
         float listTop = top + 39 * gU;
         dl->PushClipRect(ImVec2(x0 - 6 * gU, listTop), ImVec2(x0 + cw + 10 * gU, bottom), true);
         page_features(app, dl, x0, listTop, cw, listTop, PG_EDIT, listTop, bottom);
@@ -1000,9 +1123,11 @@ void ui_draw(App& app) {
         int onCount = 0, pageCount = 0;
         for (const auto& ft : app.feats) if (ft.tab == page && page <= PG_AIM) { ++pageCount; if (ft.on) ++onCount; }
         std::string st;
-        if (page <= PG_AIM) st = onCount > 0 ? Sf("%d on", onCount) : std::string("All off");
-        float sw2 = txt_w(fReg(), 15.0f * gU, st);
-        txt(dl, fReg(), 15.0f * gU, ImVec2(x0 + cw - sw2 - 1 * gU, top + 4 * gU), CDim(), st);
+        if (page < PG_AIM) st = onCount > 0 ? Sf("%d on", onCount) : std::string("All off");
+        if (!st.empty()) {
+            float sw2 = txt_w(fReg(), 14.5f * gU, st);
+            txt(dl, fReg(), 14.5f * gU, ImVec2(x0 + cw - sw2 - 1 * gU, top + 4 * gU), CDim(), st);
+        }
         float listTop = top + 39 * gU;
         float startY = listTop - scroll, endY = startY;
         if (page == PG_KEYS) keys_page::keys_draw_hint(app, dl, x0, top, cw);

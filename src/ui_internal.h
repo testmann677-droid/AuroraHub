@@ -1,5 +1,6 @@
 // Shared UI internals: theme colours, drawing primitives, custom widgets and page entry points.
 #pragma once
+double engine_resp_us();   // measured engine loop time in microseconds
 #include "app.h"
 #include "imgui.h"
 #include <string>

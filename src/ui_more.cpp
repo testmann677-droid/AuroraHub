@@ -42,14 +42,15 @@ void draw_profiles_popover(App& app, ImDrawList* dl, float cx, float cy) {
 // ---------------------------------------------------------------- Infinity menu popup (original layout)
 void draw_infinity_popup(App& app, ImDrawList* dl, float W, float H) {
     (void)W; (void)H;
-    const float cardW = 818 * gU, cardH = 560 * gU;
+    const float cardW = 816 * gU, cardH = 557 * gU;
     float cx = std::floor((ImGui::GetIO().DisplaySize.x - cardW) * 0.5f), cy = std::floor((ImGui::GetIO().DisplaySize.y - cardH) * 0.5f);
-    // Original popup: 291x537 at card (10,60): two plain rows, eleven card rows (30 px high, 36 px pitch) and Quit.
-    float px = cx + 10 * gU, py = cy + 60 * gU, pw = 291 * gU, ph = 537 * gU;
+    // Original popup: 287x534 at card (10,60): two plain rows, eleven card rows (24 px high, 36 px pitch) and Quit.
+    float px = cx + 10 * gU, py = cy + 60 * gU, pw = 287 * gU, ph = 534 * gU;
     dl->AddRectFilled(ImVec2(px, py), ImVec2(px + pw, py + ph), IM_COL32(28, 30, 35, 255), 12 * gU);
-    dl->AddRect(ImVec2(px, py), ImVec2(px + pw, py + ph), IM_COL32(44, 46, 52, 255), 12 * gU, 0, 1.0f);
+    dl->AddRect(ImVec2(px, py), ImVec2(px + pw, py + ph), IM_COL32(41, 43, 48, 255), 12 * gU, 0, 1.0f);
     int onCount = 0;
     for (const auto& f : app.feats) if (f.on) ++onCount;
+    int hudOn = (int)app.cfg.hud.watermark + (int)app.cfg.hud.list + (int)app.cfg.hud.keys + (int)app.cfg.hud.mouse + (int)app.cfg.hud.ribbon;
     auto lookName = [&]() -> const char* {
         switch (app.cfg.hud.look.style) { case 1: return "Glass"; case 2: return "Key caps"; case 3: return "Text only"; default: return "Plain"; }
     };
@@ -64,16 +65,16 @@ void draw_infinity_popup(App& app, ImDrawList* dl, float W, float H) {
     rows[5] = { "Automatic tuning", app.cfg.tuningOn > 0.5f ? "On" : "Off", 1, "r" };
     rows[6] = { "Macros work", app.cfg.gate == 2 ? "In games only" : "Everywhere", 1, "d" };
     rows[7] = { "Sound on start and stop", "", 2, "" };
-    rows[8] = { "Visuals over the game", Sf("%d on", onCount), 1, "r" };
+    rows[8] = { "Visuals over the game", Sf("%d on", hudOn), 1, "r" };
     rows[9] = { "Tutorial", "", 1, "r" };
     rows[10] = { "Hide from captures", "", 2, "" };
     rows[11] = { "Hide from taskbar", "", 2, "" };
     rows[12] = { "Response", resp, 3, "" };
     rows[13] = { "Quit", "", 4, "" };
     float rowCy[14];
-    rowCy[0] = 86.5f; rowCy[1] = 126.5f;
-    for (int i = 2; i <= 12; ++i) rowCy[i] = 164.5f + (i - 2) * 36.0f;
-    rowCy[13] = 567.0f;
+    rowCy[0] = 26.0f; rowCy[1] = 62.0f;
+    for (int i = 2; i <= 12; ++i) rowCy[i] = 102.5f + (i - 2) * 36.0f;
+    rowCy[13] = 503.0f;
     auto chev = [&](float ax, float ay, ImU32 col, bool down) {
         float sc = gU;
         if (down) {
@@ -90,16 +91,16 @@ void draw_infinity_popup(App& app, ImDrawList* dl, float W, float H) {
         bool isCard = rows[i].kind >= 1 && rows[i].kind <= 3;
         bool click = false;
         if (isCard) {
-            ImVec2 ra(px + 7 * gU, rcy - 15 * gU), rb(px + pw - 12 * gU, rcy + 15 * gU);
+            ImVec2 ra(px + 9 * gU, rcy - 12 * gU), rb(px + pw - 12 * gU, rcy + 12 * gU);
             bool hov = inside(U->mouse, ra, ImVec2(rb.x - ra.x, rb.y - ra.y));
             click = hit(950000 + i, ra, ImVec2(rb.x - ra.x, rb.y - ra.y));
-            dl->AddRectFilled(ra, rb, hov ? IM_COL32(40, 42, 48, 255) : IM_COL32(35, 37, 42, 255), 8 * gU);
+            dl->AddRectFilled(ra, rb, hov ? IM_COL32(40, 42, 48, 255) : IM_COL32(35, 37, 42, 255), 7 * gU);
         } else {
             ImVec2 ra(px + 6 * gU, rcy - 15 * gU), rb(px + pw - 6 * gU, rcy + 15 * gU);
             click = hit(950000 + i, ra, ImVec2(rb.x - ra.x, rb.y - ra.y));
         }
         if (click) anyHit = true;
-        float tx = px + 17 * gU;
+        float tx = px + 18 * gU;
         if (rows[i].kind == 2) {
             bool on = (i == 7) ? app.cfg.sound : (i == 10) ? app.cfg.hideCapture : app.cfg.hideTaskbar;
             txt(dl, FnRegular(), 13.5f * gU, ImVec2(tx, rcy - 9.5f * gU), IM_COL32(154, 157, 165, 255), rows[i].label);
@@ -118,7 +119,7 @@ void draw_infinity_popup(App& app, ImDrawList* dl, float W, float H) {
             ImU32 lc = plainTop ? T.text : IM_COL32(154, 157, 165, 255);
             if (i == 13) lc = IM_COL32(154, 157, 165, 255);
             txt(dl, plainTop ? FnMedium() : FnRegular(), 13.5f * gU, ImVec2(tx, rcy - 9.5f * gU), lc, rows[i].label);
-            float rx = px + pw - 29 * gU;
+            float rx = px + pw - 28 * gU;
             float aw = rows[i].arrow[0] ? 14 * gU : 0;
             if (!rows[i].right.empty()) {
                 ImU32 vc = IM_COL32(154, 157, 165, 255);
@@ -175,13 +176,13 @@ void ui_tutorial_finish(App& app) {
 
 void draw_tutorial(App& app, ImDrawList* dl, float W, float H) {
     int step = std::max(0, std::min(3, app.tutorialStep));
-    dl->AddRectFilled(ImVec2(0, 0), ImVec2(W, H), IM_COL32(8, 9, 11, 168));
-    float cw = 602 * gU, ch = 451 * gU;
-    float tx = std::floor((W - cw) * 0.5f) + 1.0f * gU, ty = std::floor((H - ch) * 0.5f) + 0.5f;
-    rrect(dl, ImVec2(tx, ty), ImVec2(tx + cw, ty + ch), 14 * gU, IM_COL32(28, 30, 35, 255), IM_COL32(44, 46, 52, 255), 1.0f);
+    // Original panel: abs (212,160)-(811,608), w599 h448, drawn over the dimmed Editing page (see ui.cpp).
+    float cw = 599 * gU, ch = 448 * gU;
+    float tx = std::floor((W - cw) * 0.5f), ty = std::floor((H - ch) * 0.5f);
+    rrect(dl, ImVec2(tx, ty), ImVec2(tx + cw, ty + ch), 14 * gU, IM_COL32(28, 30, 35, 255), IM_COL32(41, 43, 48, 255), 1.0f);
     const ImU32 colWhite = IM_COL32(236, 237, 239, 255);
     const ImU32 colDim = IM_COL32(154, 157, 165, 255);
-    const ImU32 colBody = IM_COL32(214, 216, 221, 255);
+    const ImU32 colBody = IM_COL32(224, 226, 230, 255);
 
     static const char* partName[4] = { "Your keys", "Start and stop", "Finding your way", "The macros" };
     static const char* titles[4] = {
@@ -208,59 +209,59 @@ void draw_tutorial(App& app, ImDrawList* dl, float W, float H) {
           "Turn on the ones you want now. You can change them any time." }
     };
 
-    // Header
+    // Header: "Part N of 4: ..." left, "Skip tutorial" right
     std::string head = Sf("Part %d of 4: %s", step + 1, partName[step]);
-    txt(dl, FnRegular(), 14.5f * gU, ImVec2(tx + 23 * gU, ty + 13.5f * gU), colDim, head);
+    txt(dl, FnRegular(), 15.5f * gU, ImVec2(tx + 25 * gU, ty + 13.5f * gU), colDim, head.c_str());
     {
         const char* sk = "Skip tutorial";
-        float sw = txt_w(FnRegular(), 14.5f * gU, sk);
-        txt(dl, FnRegular(), 14.5f * gU, ImVec2(tx + cw - 23 * gU - sw, ty + 13.5f * gU), colDim, sk);
-        if (hit(970000, ImVec2(tx + cw - 23 * gU - sw - 6 * gU, ty + 8 * gU), ImVec2(sw + 12 * gU, 26 * gU))) ui_tutorial_finish(app);
+        float sw = txt_w(FnRegular(), 15.5f * gU, sk);
+        txt(dl, FnRegular(), 15.5f * gU, ImVec2(tx + cw - 24 * gU - sw, ty + 13.5f * gU), colDim, sk);
+        if (hit(970000, ImVec2(tx + cw - 24 * gU - sw - 6 * gU, ty + 8 * gU), ImVec2(sw + 12 * gU, 26 * gU))) ui_tutorial_finish(app);
     }
-    // Progress segments
+    // Progress bar: abs x 236..787, y 200..202.5
     {
-        float sx = tx + 26 * gU, sy = ty + 38 * gU, sw = 557 * gU, gap = 6 * gU;
+        float sx = tx + 24 * gU, sy = ty + 40 * gU, sw = 551 * gU, gap = 6 * gU;
         float segW = (sw - gap * 3) / 4.0f;
-        for (int i = 0; i < 4; ++i) rrect(dl, ImVec2(sx + (segW + gap) * i, sy), ImVec2(sx + (segW + gap) * i + segW, sy + 2.5f * gU), 1.25f * gU, IM_COL32(52, 55, 62, 255));
-        float fillW = 18 * gU + (float)step * (segW + gap);
+        for (int i = 0; i < 4; ++i) rrect(dl, ImVec2(sx + (segW + gap) * i, sy), ImVec2(sx + (segW + gap) * i + segW, sy + 3 * gU), 1.5f * gU, IM_COL32(58, 61, 67, 255));
+        float fillW = (7 * gU) + (float)step * (segW + gap);
         dl->PushClipRect(ImVec2(sx, sy - 1), ImVec2(sx + fillW, sy + 4 * gU), false);
-        dl->AddRectFilled(ImVec2(sx, sy), ImVec2(sx + sw, sy + 2.5f * gU), T.accent, 1.25f * gU);
+        dl->AddRectFilled(ImVec2(sx, sy), ImVec2(sx + sw, sy + 3 * gU), T.accent, 1.5f * gU);
         dl->PopClipRect();
     }
-    // Big peach squircle badge with the Infinity logo
+    // Big peach squircle badge with the Infinity logo: outer (461,224)-(563,325) r26, inner dark (469,230)-(555,306) r18
     {
-        float bx = tx + 248 * gU, by = ty + 64 * gU, bw = 106 * gU, bh = 102 * gU;
-        rrect(dl, ImVec2(bx, by), ImVec2(bx + bw, by + bh), 27 * gU, IM_COL32(242, 169, 126, 255));
-        rrect(dl, ImVec2(bx + 27 * gU, by + 25 * gU), ImVec2(bx + 79 * gU, by + 77 * gU), 14 * gU, IM_COL32(28, 30, 35, 255));
-        ImVec2 c1(bx + 44 * gU, by + 51 * gU), c2(bx + 62 * gU, by + 51 * gU);
-        dl->AddCircle(c1, 8.5f * gU, colWhite, 28, 3.0f * gU);
-        dl->AddCircle(c2, 8.5f * gU, colWhite, 28, 3.0f * gU);
+        float bx = tx + 249 * gU, by = ty + 64 * gU, bw = 102 * gU, bh = 101 * gU;
+        rrect(dl, ImVec2(bx, by), ImVec2(bx + bw, by + bh), 26 * gU, IM_COL32(242, 169, 126, 255));
+        rrect(dl, ImVec2(bx + 8 * gU, by + 6 * gU), ImVec2(bx + 94 * gU, by + 82 * gU), 18 * gU, IM_COL32(14, 15, 17, 255));
+        ImVec2 c1(bx + 34.5f * gU, by + 43.5f * gU), c2(bx + 67.5f * gU, by + 43.5f * gU);
+        dl->AddCircle(c1, 14 * gU, colWhite, 36, 5.5f * gU);
+        dl->AddCircle(c2, 14 * gU, colWhite, 36, 5.5f * gU);
     }
     // Title + subtitle
     {
-        float tw = txt_w(FnMedium(), 24.5f * gU, titles[step]);
-        txt(dl, FnMedium(), 24.5f * gU, ImVec2(tx + (cw - tw) * 0.5f, ty + 185 * gU), colWhite, titles[step]);
-        float sw = txt_w(FnRegular(), 14.0f * gU, subs[step]);
-        txt(dl, FnRegular(), 14.0f * gU, ImVec2(tx + (cw - sw) * 0.5f, ty + 222 * gU), colDim, subs[step]);
+        float tw = txt_w(FnMedium(), 29.0f * gU, titles[step]);
+        txt(dl, FnMedium(), 29.0f * gU, ImVec2(tx + (cw - tw) * 0.5f, ty + 180 * gU), colWhite, titles[step]);
+        float sw = txt_w(FnRegular(), 16.5f * gU, subs[step]);
+        txt(dl, FnRegular(), 16.5f * gU, ImVec2(tx + (cw - sw) * 0.5f, ty + 217 * gU), colDim, subs[step]);
     }
-    // Three numbered points
+    // Three numbered points: circles abs (331.5, 432.5/466.5/500.5) r11.5
     for (int i = 0; i < 3; ++i) {
-        float cyy = ty + (258.0f + 34.5f * (float)i) * gU;
-        ImVec2 c(tx + 119 * gU, cyy);
-        dl->AddCircleFilled(c, 10.5f * gU, T.accent, 28);
+        float cyy = ty + (272.5f + 34.0f * (float)i) * gU;
+        ImVec2 c(tx + 119.5f * gU, cyy);
+        dl->AddCircleFilled(c, 11.5f * gU, T.accent, 28);
         char num[4]; snprintf(num, sizeof(num), "%d", i + 1);
-        float nw = txt_w(FnMedium(), 13.0f * gU, num);
-        txt(dl, FnMedium(), 13.0f * gU, ImVec2(c.x - nw * 0.5f, c.y - 7.5f * gU), IM_COL32(26, 22, 20, 255), num);
-        txt(dl, FnRegular(), 14.5f * gU, ImVec2(tx + 147 * gU, cyy - 9.0f * gU), colBody, items[step][i]);
+        float nw = txt_w(FnMedium(), 13.5f * gU, num);
+        txt(dl, FnMedium(), 13.5f * gU, ImVec2(c.x - nw * 0.5f, c.y - 8.0f * gU), IM_COL32(26, 22, 20, 255), num);
+        txt(dl, FnRegular(), 17.0f * gU, ImVec2(tx + 144 * gU, cyy - 11.5f * gU), colBody, items[step][i]);
     }
-    // Primary button
+    // Primary button abs (684,554)-(788,589) r17.5
     {
-        ImVec2 a(tx + 468 * gU, ty + 394 * gU), b(tx + 576 * gU, ty + 429 * gU);
+        ImVec2 a(tx + 472 * gU, ty + 394 * gU), b(tx + 576 * gU, ty + 429 * gU);
         bool hov = inside(U->mouse, a, ImVec2(b.x - a.x, b.y - a.y));
         rrect(dl, a, b, 17.5f * gU, hov ? IM_COL32(250, 184, 144, 255) : IM_COL32(242, 169, 126, 255));
         const char* lbl = step == 3 ? "Finish" : "Let's go";
-        float lw = txt_w(FnMedium(), 15.5f * gU, lbl);
-        txt(dl, FnMedium(), 15.5f * gU, ImVec2(a.x + (b.x - a.x - lw) * 0.5f, a.y + 10 * gU), IM_COL32(26, 22, 20, 255), lbl);
+        float lw = txt_w(FnMedium(), 16.5f * gU, lbl);
+        txt(dl, FnMedium(), 16.5f * gU, ImVec2(a.x + (b.x - a.x - lw) * 0.5f, a.y + 9 * gU), IM_COL32(26, 22, 20, 255), lbl);
         if (hit(970001, a, ImVec2(b.x - a.x, b.y - a.y))) {
             if (step >= 3) ui_tutorial_finish(app);
             else { app.tutorialStep = step + 1; config_save(app); }
