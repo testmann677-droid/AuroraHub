@@ -467,8 +467,8 @@ void engine_key(Engine& e, int code, bool d, double now) {
             for (auto& j : e.jobs) {
                 if (!j.active) continue;
                 if (j.kind == 0 && j.feat >= 0 && j.holdBind >= 0 && a->binds[j.holdBind] == code) {
-                    // piece key let go: stop the Instant build job (and its Place hold)
-                    if (j.loop > 0 && j.next > 0) force_up(e, a->binds[B_Place]);
+                    // piece key let go: stop the Instant build job and let go of Place
+                    if (j.next > 0) force_up(e, a->binds[B_Place]);   // release Place when the piece key is let go
                     j.active = false;
                 }
             }
