@@ -4,6 +4,7 @@
 #include <mutex>
 #include <cmath>
 #include <algorithm>
+#include <set>
 
 static std::mutex g_tmu;
 static std::vector<std::pair<int, bool>> g_tr;
@@ -79,6 +80,30 @@ std::vector<int> g_defBinds;
 
 std::string keyName(int code) { return key_name(code); }
 
+static std::set<std::wstring> g_seenWindows;
+void log_new_windows(DeskTest& t, const char* where) {
+    struct Ctx { DeskTest* t; const char* where; } ctx{ &t, where };
+    EnumWindows([](HWND h, LPARAM lp) -> BOOL {
+        Ctx* c = (Ctx*)lp;
+        if (!IsWindowVisible(h)) return TRUE;
+        wchar_t cls[128] = L"", title[256] = L"";
+        GetClassNameW(h, cls, 128);
+        GetWindowTextW(h, title, 256);
+        if (!wcscmp(cls, L"Progman") || !wcscmp(cls, L"WorkerW") || !wcscmp(cls, L"Shell_TrayWnd") || !wcscmp(cls, L"Shell_SecondaryTrayWnd")) return TRUE;
+        if (!wcscmp(cls, L"InfiniteMacro") || !wcscmp(cls, L"InfinityDeskTile") || !wcscmp(cls, L"InfinityDeskPad")) return TRUE;
+        if (!title[0]) return TRUE;
+        std::wstring key = std::wstring(cls) + L"|" + title;
+        if (!g_seenWindows.insert(key).second) return TRUE;
+        DWORD pid = 0; GetWindowThreadProcessId(h, &pid);
+        RECT r{}; GetWindowRect(h, &r);
+        wchar_t exe[MAX_PATH] = L""; DWORD n = MAX_PATH;
+        HANDLE hp = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+        if (hp) { QueryFullProcessImageNameW(hp, 0, exe, &n); CloseHandle(hp); }
+        c->t->out(dt_fmt("WINDOW SEEN at %s: class=%ls title=%ls pid=%lu exe=%ls rect=%ld,%ld,%ld,%ld", c->where, cls, title, (unsigned long)pid, exe, r.left, r.top, r.right, r.bottom));
+        return TRUE;
+    }, (LPARAM)&ctx);
+}
+
 void pauseEngine(DeskTest& t) {
     Engine& e = t.app->eng;
     { std::lock_guard<std::mutex> lk(e.mu); engine_release_all(e); }
@@ -88,6 +113,7 @@ void pauseEngine(DeskTest& t) {
 
 void prep(DeskTest& t, const char* id, std::initializer_list<std::pair<const char*, float>> sv = {}) {
     App& app = *t.app;
+    { std::string w = std::string("before ") + (id ? id : "cleanup"); log_new_windows(t, w.c_str()); }
     pauseEngine(t);
     for (auto& f : app.feats) f.on = false;
     app.binds = g_defBinds;
@@ -170,6 +196,8 @@ HWND make_test_tile(int x, int y, int w, int h) {
 void desk_macro_tests(DeskTest& t) {
     App& app = *t.app;
     g_defBinds = app.binds;
+    desk_set_light_pump(true);
+    log_new_windows(t, "macros start");
     const int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN);
     const int parkX = sw - 160, parkY = 300;   // empty wallpaper for the quick reset click
     const int clickX = sw - 24, clickY = 420;  // right wallpaper strip, clear of shell flyouts and icons
@@ -243,6 +271,8 @@ void desk_macro_tests(DeskTest& t) {
         desk_key(0x2E, true); // real Edit key C down through the hook: drag edit starts
         int cSend = g_lastKeySend;
         Sleep(260);
+        bool cTrig = false, cRec = false, cDrag = false; size_t cJobs = 0, cQ = 0;
+        { std::lock_guard<std::mutex> lk(app.eng.mu); cTrig = app.eng.trigDown[B_Edit]; cRec = app.eng.recording; cDrag = app.eng.drag.active; cJobs = app.eng.jobs.size(); cQ = app.eng.queue.size(); }
         AssistStatsView st0; assist_stats(&st0);
         int before = desk_trace_count(0x2FE, true);
         for (int i = 0; i < 3; ++i) { desk_move_rel(-8, 0); Sleep(45); }
@@ -266,10 +296,10 @@ void desk_macro_tests(DeskTest& t) {
         std::string tr = desk_trace_summary();
         int dgi = feature_index(app, "drag");
         t.macro(titleOf(app, "assist"), pass,
-            dt_fmt("Drag edit key C held over a blue 96x96 test tile at (%d,%d): tile finder saw %d tile(s); 3 real moves of -8,0 px toward the tile gave %d scaled mouse moves, last %d,%d -> %d,%d px (scale %d %%, boost 35 %%); 2 moves away and 1 after release gave %d and %d scaled moves. Output trace: %s [dbg run=%d dragOn=%d edit=0x%X cap=%d rec=%d send=%d fgOwn=%d]",
+            dt_fmt("Drag edit key C held over a blue 96x96 test tile at (%d,%d): tile finder saw %d tile(s); 3 real moves of -8,0 px toward the tile gave %d scaled mouse moves, last %d,%d -> %d,%d px (scale %d %%, boost 35 %%); 2 moves away and 1 after release gave %d and %d scaled moves. Output trace: %s [dbg run=%d dragOn=%d edit=0x%X cap=%d rec=%d send=%d fgOwn=%d trig=%d erec=%d edrag=%d jobs=%d q=%d]",
                    tileX, tileY, st0.tilesSeen, toward, st1.lastInDx, st1.lastInDy, st1.lastOutDx, st1.lastOutDy, st1.lastScalePct, away, after, tr.c_str(),
                    app.eng.running ? 1 : 0, dgi >= 0 && app.feats[dgi].on ? 1 : 0, app.binds[B_Edit], app.capturing, app.recordingCombo ? 1 : 0, cSend,
-                   GetForegroundWindow() == app.hwnd ? 1 : 0));
+                   GetForegroundWindow() == app.hwnd ? 1 : 0, cTrig ? 1 : 0, cRec ? 1 : 0, cDrag ? 1 : 0, (int)cJobs, (int)cQ));
     }
 
     // ---- Building ---------------------------------------------------------
@@ -277,14 +307,17 @@ void desk_macro_tests(DeskTest& t) {
         prep(t, "instabuild");
         desk_key(0x10, true);
         for (int i = 0; i < 40 && desk_trace_count(0x201, true) == 0; ++i) Sleep(25);
+        bool iTrig = false, iRec = false; size_t iJobs = 0, iQ = 0;
+        { std::lock_guard<std::mutex> lk(app.eng.mu); iTrig = app.eng.trigDown[B_Wall]; iRec = app.eng.recording; iJobs = app.eng.jobs.size(); iQ = app.eng.queue.size(); }
         Sleep(80);
         desk_key(0x10, false); Sleep(180);
         int pd = desk_trace_count(0x201, true), pu = desk_trace_count(0x201, false);
         int ibi = feature_index(app, "instabuild");
         t.macro(titleOf(app, "instabuild"), pd >= 1 && pu >= 1,
-            dt_fmt("Wall key Q held until Place went down: Place (LMB) %d down/%d up. [dbg run=%d on=%d wall=0x%X place=0x%X pieceWall=%.0f cap=%d rec=%d]",
+            dt_fmt("Wall key Q held until Place went down: Place (LMB) %d down/%d up. [dbg run=%d on=%d wall=0x%X place=0x%X pieceWall=%.0f cap=%d rec=%d trig=%d erec=%d jobs=%d q=%d send=%d fgOwn=%d]",
                    pd, pu, app.eng.running ? 1 : 0, ibi >= 0 && app.feats[ibi].on ? 1 : 0, app.binds[B_Wall], app.binds[B_Place],
-                   ibi >= 0 ? app.feats[ibi].val("pieceWall") : -1.0f, app.capturing, app.recordingCombo ? 1 : 0));
+                   ibi >= 0 ? app.feats[ibi].val("pieceWall") : -1.0f, app.capturing, app.recordingCombo ? 1 : 0, iTrig ? 1 : 0, iRec ? 1 : 0,
+                   (int)iJobs, (int)iQ, g_lastKeySend, GetForegroundWindow() == app.hwnd ? 1 : 0));
     }
     {
         prep(t, "prefire");
@@ -403,6 +436,7 @@ void desk_macro_tests(DeskTest& t) {
     }
 
     // cleanup
+    log_new_windows(t, "macros end");
     pauseEngine(t);
     for (auto& f : app.feats) f.on = false;
     app.binds = g_defBinds;
