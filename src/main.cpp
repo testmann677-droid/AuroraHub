@@ -236,7 +236,7 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int) {
         // The first time the menu opens again (screenshots), normal drawing resumes.
         if (desktopTest && g_lightPump) {
             if (app.menuOpen) g_lightPump = false;
-            else { Sleep(2); continue; }
+            else { Sleep(0); continue; }
         }
         RECT rc; GetClientRect(hwnd, &rc);
         int cw = rc.right - rc.left, ch = rc.bottom - rc.top;
