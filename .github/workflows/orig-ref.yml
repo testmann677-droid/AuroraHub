@@ -105,41 +105,38 @@ jobs:
           [void][OrigNative]::SetForegroundWindow($h); Start-Sleep -Milliseconds 400
           [OrigNative]::ClickAbs(683, 260, $bounds.Width, $bounds.Height)
           Start-Sleep -Milliseconds 1200
-          Save-Shot "01_editing.png" $full
-          [OrigNative]::PostClick($h, 410, 141); Start-Sleep -Milliseconds 800; Save-Shot "02_building.png" $full
-          [OrigNative]::PostClick($h, 499, 141); Start-Sleep -Milliseconds 800; Save-Shot "03_movement.png" $full
-          [OrigNative]::PostClick($h, 581, 141); Start-Sleep -Milliseconds 800; Save-Shot "04_utility.png" $full
-          [OrigNative]::PostClick($h, 643, 141); Start-Sleep -Milliseconds 800; Save-Shot "05_aim.png" $full
-          [OrigNative]::PostClick($h, 703, 141); Start-Sleep -Milliseconds 800; Save-Shot "06_keys.png" $full
-          [OrigNative]::PostClick($h, 150, 141); Start-Sleep -Milliseconds 900; Save-Shot "07_logo_popup.png" $full
-          [OrigNative]::PostClick($h, 500, 700); Start-Sleep -Milliseconds 800
-          [OrigNative]::PostClick($h, 886, 141); Start-Sleep -Milliseconds 900; Save-Shot "08_grid_popup.png" $full
-          [OrigNative]::PostClick($h, 500, 700); Start-Sleep -Milliseconds 800
-          [OrigNative]::PostClick($h, 332, 141); Start-Sleep -Milliseconds 800
-          [OrigNative]::PostClick($h, 500, 246); Start-Sleep -Milliseconds 900; Save-Shot "09_editing_drag.png" $full
-          [OrigNative]::Key(0x52, $true, $false); Start-Sleep -Milliseconds 120; [OrigNative]::Key(0x52, $true, $true)
-          Start-Sleep -Milliseconds 1500
-          Save-Shot "10_hud.png" $full
-          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
-          Start-Sleep -Milliseconds 800
-          Set-Content -Path C:\orig\Macros.json -Value '{"tutorial": 0}' -Encoding ascii
-          $p2 = Start-Process -FilePath "C:\orig\Infinity.exe" -WorkingDirectory "C:\orig" -PassThru
-          Start-Sleep -Seconds 6
-          Save-Shot "11_tutorial_start.png" $full
-          $h2 = [OrigNative]::FindWindowW("InfiniteMacro", [IntPtr]::Zero)
-          $opened2 = $false
-          for ($i = 0; $i -lt 8 -and -not $opened2; $i++) {
-            [OrigNative]::Key(0x52, $true, $false); Start-Sleep -Milliseconds 120; [OrigNative]::Key(0x52, $true, $true)
-            Start-Sleep -Milliseconds 1800
-            $opened2 = Test-Open
-            $log += "tutorial insert try $i opened=$opened2"
-            if ($opened2) { Save-Shot "12_tutorial_open.png" $full }
+          # grid overview
+          [OrigNative]::PostClick($h, 886, 141); Start-Sleep -Milliseconds 1000; Save-Shot "p_grid.png" $full
+          [OrigNative]::PostClick($h, 674, 724); Start-Sleep -Milliseconds 900
+          Save-Shot "p_after_grid_close.png" $full
+          # drag edit detail
+          [OrigNative]::PostClick($h, 332, 141); Start-Sleep -Milliseconds 700
+          [OrigNative]::PostClick($h, 500, 246); Start-Sleep -Milliseconds 1000; Save-Shot "p_drag.png" $full
+          [OrigNative]::PostClick($h, 150, 200); Start-Sleep -Milliseconds 900
+          # popup items: Profile, Look, Time left, Automatic tuning, Macros work, Visuals, Tutorial
+          $items = @(
+            @{ name = "p_profile.png"; y = 193 },
+            @{ name = "p_look.png"; y = 230 },
+            @{ name = "p_time.png"; y = 339 },
+            @{ name = "p_tuning.png"; y = 377 },
+            @{ name = "p_gate.png"; y = 415 },
+            @{ name = "p_visuals.png"; y = 480 },
+            @{ name = "p_tutorial.png"; y = 516 }
+          )
+          foreach ($it in $items) {
+            [OrigNative]::PostClick($h, 150, 141); Start-Sleep -Milliseconds 850
+            [OrigNative]::PostClick($h, 200, $it.y); Start-Sleep -Milliseconds 1100
+            Save-Shot $it.name $full
+            # if a sub page opened, press the logo area is replaced; try closing any overlay with Esc-free approach: click logo again only if popup closed
+            [OrigNative]::PostClick($h, 150, 141); Start-Sleep -Milliseconds 400
+            [OrigNative]::PostClick($h, 500, 700); Start-Sleep -Milliseconds 500
           }
+          Save-Shot "p_end.png" $full
           $log | Set-Content (Join-Path $out "log.txt")
-          if (-not $p2.HasExited) { Stop-Process -Id $p2.Id -Force }
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
       - name: Upload
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: orig-pages
+          name: orig-sub
           path: C:\orig\shots\*
