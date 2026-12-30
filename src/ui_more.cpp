@@ -269,6 +269,15 @@ void draw_infinity_popup(App& app, ImDrawList* dl, float W, float H) {
     }
 }
 
+// ---------------------------------------------------------------- Tutorial
+void ui_tutorial_finish(App& app) {
+    app.tutorialStep = -1;
+    app.cfg.tutorial = -1;
+    app.page = PG_EDIT;
+    app.capturing = -1;
+    app_save_profile(app);
+}
+
 void draw_tutorial(App& app, ImDrawList* dl, float W, float H) {
     int step = std::max(0, std::min(5, app.tutorialStep));
     // dim the whole screen behind the wizard (original: menu dimmed under the card)
