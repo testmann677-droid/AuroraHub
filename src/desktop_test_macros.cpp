@@ -225,8 +225,9 @@ void desk_macro_tests(DeskTest& t) {
         int after = desk_trace_count(0x2FE, true) - beforeAfter;
         if (tile) DestroyWindow(tile);
         Sleep(120);
-        bool pass = st0.tilesSeen >= 1 && toward >= 2 && st1.lastOutDx > st1.lastInDx && st1.lastOutDy == st1.lastInDy &&
-                    st1.lastScalePct == 135 && away == 0 && after == 0;
+        bool pass = st0.tilesSeen >= 1 && toward >= 2 && std::abs(st1.lastOutDx) > std::abs(st1.lastInDx) &&
+                    std::abs(st1.lastOutDy) == std::abs(st1.lastInDy) &&
+                    ((st1.lastOutDx > 0) == (st1.lastInDx > 0)) && st1.lastScalePct == 135 && away == 0 && after == 0;
         std::string tr = desk_trace_summary();
         t.macro(titleOf(app, "assist"), pass,
             dt_fmt("Drag edit key C held over a blue 96x96 test tile at (%d,%d): tile finder saw %d tile(s); 3 real moves of -8,0 px toward the tile gave %d scaled mouse moves, last %d,%d -> %d,%d px (scale %d %%, boost 35 %%); 2 moves away and 1 after release gave %d and %d scaled moves. Output trace: %s",
