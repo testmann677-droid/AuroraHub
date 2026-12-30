@@ -125,7 +125,7 @@ void dismiss_dialogs(HWND own) {
         GetClassNameW(h, cls, 64);
         if (wcscmp(cls, L"#32770") == 0) PostMessageW(h, WM_CLOSE, 0, 0);
         else if (wcscmp(cls, L"ConsoleWindowClass") == 0 || wcscmp(cls, L"CASCADIA_HOSTING_WINDOW_CLASS") == 0 || wcscmp(cls, L"PseudoConsoleWindow") == 0)
-            ShowWindow(h, SW_MINIMIZE);
+            ShowWindow(h, SW_HIDE);
         return TRUE;
     }, (LPARAM)&ctx);
 }
