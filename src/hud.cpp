@@ -208,6 +208,29 @@ void hud_draw(App& app, float W, float H) {
         if (style == 0 && glow > 0.01f) dl->AddRectFilled(ImVec2(x - 8, y - 8), ImVec2(x + rw + 8, y + rh + 8), A(T.accent, (int)(14 * glow * alpha)), 12 * S);
     }
 
+    // Edit assist: outline the tiles it found ("Show what it sees").
+    {
+        int ai = feature_index(app, "assist");
+        if (ai >= 0 && app.feats[ai].on && app.feats[ai].val("show") > 0.5f) {
+            AssistTileView tv[9];
+            int n = assist_copy_active(tv, 9);
+            if (n > 0 && std::fabs(W - GetSystemMetrics(SM_CXSCREEN)) < 2.0f && std::fabs(H - GetSystemMetrics(SM_CYSCREEN)) < 2.0f) {
+                unsigned pc = (unsigned)(std::max(0.0f, std::min(16777215.0f, app.feats[ai].val("colour"))) + 0.5f);
+                ImU32 col = IM_COL32((pc >> 16) & 255, (pc >> 8) & 255, pc & 255, 235);
+                for (int i = 0; i < n; ++i) {
+                    ImVec2 a(tv[i].x0, tv[i].y0), b(tv[i].x1, tv[i].y1);
+                    dl->AddRect(a, b, col, 3.0f, 0, 2.4f);
+                    float L = 16.0f;
+                    dl->AddLine(a, ImVec2(a.x + L, a.y), col, 3.2f);
+                    dl->AddLine(a, ImVec2(a.x, a.y + L), col, 3.2f);
+                    dl->AddLine(b, ImVec2(b.x - L, b.y), col, 3.2f);
+                    dl->AddLine(b, ImVec2(b.x, b.y - L), col, 3.2f);
+                    dl->AddCircleFilled(ImVec2(tv[i].cx, tv[i].cy), 3.0f, col, 12);
+                }
+            }
+        }
+    }
+
     U = nullptr;
     ImGui::End();
 }
