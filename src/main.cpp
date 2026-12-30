@@ -6,6 +6,8 @@
 #include <shellapi.h>
 #include <mmsystem.h>
 #include <string>
+#include <thread>
+#include <functional>
 #include <cstdio>
 
 static App g_app;
@@ -31,7 +33,7 @@ void app_apply_hud_window(App& app) {
         int w = app.cfg.winW > 0 ? app.cfg.winW : 1280;
         int h = app.cfg.winH > 0 ? app.cfg.winH : 820;
         int x = app.cfg.winX >= 0 ? (int)app.cfg.winX : (GetSystemMetrics(SM_CXSCREEN) - w) / 2;
-        int y = app.cfg.winY >= 0 ? (int)app.cfg.winY : (GetSystemMetrics(SM_CYSCREEN) - h) / 2;
+        int y = app.cfg.winY >= 0 ? (int)app.cfg.winY : (GetSystemMetrics(SM_CXSCREEN) - h) / 2;
         SetWindowPos(hwnd, HWND_NOTOPMOST, x, y, w, h, SWP_SHOWWINDOW);
         SetForegroundWindow(hwnd);
         SetFocus(hwnd);
@@ -110,6 +112,8 @@ static LRESULT CALLBACK wndProc(HWND hwnd, UINT msg, WPARAM w, LPARAM l) {
 }
 
 int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int) {
+    bool desktopTest = false;
+    std::wstring desktopDir = L"desktop_test";
     int argc = 0;
     LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     if (argv) {
@@ -119,6 +123,10 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int) {
                 std::wstring dir = (i + 1 < argc) ? argv[i + 1] : L"screenshots";
                 LocalFree(argv);
                 return capture_run(dir);
+            }
+            if (wcscmp(argv[i], L"--desktop-test") == 0) {
+                desktopTest = true;
+                if (i + 1 < argc) desktopDir = argv[++i];
             }
         }
         LocalFree(argv);
@@ -137,7 +145,21 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int) {
     App& app = g_app;
     config_defaults(app.cfg, app.feats, app.binds, app.menuKey);
     engine_init(app.eng, &app, false);
-    config_load(app);
+    if (desktopTest) {
+        // Real-window test: clean defaults, normal window centered with the desktop visible around it.
+        app.cfg.tutorial = -1; app.cfg.gate = 1; app.cfg.sound = false; app.cfg.hideCapture = false;
+        app.cfg.hud.watermark = app.cfg.hud.list = app.cfg.hud.keys = app.cfg.hud.mouse = app.cfg.hud.ribbon = true;
+        int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN);
+        int dw = sw - 240, dh = sh - 200;
+        if (dw > 1280) dw = 1280;
+        if (dh > 900) dh = 900;
+        if (dw < 640) dw = sw;
+        if (dh < 480) dh = sh;
+        app.cfg.winW = dw; app.cfg.winH = dh;
+        app.cfg.winX = (sw - dw) / 2; app.cfg.winY = (sh - dh) / 2;
+    } else {
+        config_load(app);
+    }
     sound_build();
     app.startMs = engine_now_ms();
 
@@ -191,6 +213,10 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int) {
     ShowWindow(hwnd, SW_SHOW);
     UpdateWindow(hwnd);
 
+    if (desktopTest) {
+        std::thread(desktop_test_run, std::ref(app), desktopDir).detach();
+    }
+
     MSG msg{};
     bool quit = false;
     while (!quit) {
@@ -225,5 +251,5 @@ int WINAPI WinMain(HINSTANCE hInst, HINSTANCE, LPSTR, int) {
     gfx_shutdown(g);
     if (IsWindow(hwnd)) DestroyWindow(hwnd);
     if (mutex) CloseHandle(mutex);
-    return 0;
+    return desktopTest ? desktop_test_exit_code() : 0;
 }

@@ -269,6 +269,10 @@ struct App {
     void setToast(const std::string& s, double ms = 2600);
 };
 
+// Tags written into dwExtraInfo of SendInput events. Hooks accept only TEST-tagged input from the desktop test.
+constexpr ULONG_PTR kMacrTag = 0x4D414352; // "MACR" (macro output)
+constexpr ULONG_PTR kTestTag = 0x54455354; // "TEST" (desktop test input)
+
 // ---------------------------------------------------------------- keys.cpp
 std::string key_capture_text(int code); // text shown in a keycap ("Press a key" handled by UI)
 
@@ -313,6 +317,12 @@ void engine_set_running(App& app, bool on);
 void engine_toggle_running(App& app);
 void engine_refresh_aim(Engine& e);
 void engine_record_stop(App& app);
+// ---------------------------------------------------------------- desktop_test.cpp
+int desktop_test_run(App& app, const std::wstring& outDir);
+int desktop_test_exit_code();
+void engine_set_test_inject(bool on);
+void engine_set_trace(void (*fn)(int, bool));
+void engine_trace_emit(int code, bool down);
 void sound_build();
 void sound_play(App& app, bool start);
 bool foreground_is_game();
