@@ -112,47 +112,93 @@ bool capture_screen_png(const std::wstring& path, int* outW, int* outH, std::vec
     return ok;
 }
 
+std::string g_dismissDiag;
+
+bool is_desktop_class(const wchar_t* cls) {
+    return wcscmp(cls, L"Progman") == 0 || wcscmp(cls, L"WorkerW") == 0 || wcscmp(cls, L"Shell_TrayWnd") == 0 ||
+           wcscmp(cls, L"Shell_SecondaryTrayWnd") == 0 || wcscmp(cls, L"SysListView32") == 0;
+}
+
+void close_overlay(HWND h, std::string& diag) {
+    wchar_t cls[128] = L"", title[128] = L"";
+    GetClassNameW(h, cls, 128);
+    GetWindowTextW(h, title, 128);
+    DWORD pid = 0;
+    GetWindowThreadProcessId(h, &pid);
+    RECT r{};
+    GetWindowRect(h, &r);
+    wchar_t exe[MAX_PATH] = L"";
+    DWORD n = MAX_PATH;
+    SetLastError(0);
+    HANDLE hp = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid);
+    DWORD err = GetLastError();
+    if (hp) { QueryFullProcessImageNameW(hp, 0, exe, &n); CloseHandle(hp); }
+    diag += dt_fmt(" [class=%ls title=%ls pid=%lu exe=%ls openErr=%lu rect=%ld,%ld,%ld,%ld]", cls, title, (unsigned long)pid, exe, (unsigned long)err, r.left, r.top, r.right, r.bottom);
+    SetForegroundWindow(h);
+    Sleep(120);
+    INPUT esc[2]{};
+    esc[0].type = INPUT_KEYBOARD; esc[0].ki.wScan = 0x01; esc[0].ki.dwFlags = KEYEVENTF_SCANCODE; esc[0].ki.dwExtraInfo = kTestTag;
+    esc[1] = esc[0]; esc[1].ki.dwFlags = KEYEVENTF_SCANCODE | KEYEVENTF_KEYUP;
+    SendInput(2, esc, sizeof(INPUT));
+    Sleep(280);
+    if (IsWindowVisible(h)) { PostMessageW(h, WM_CLOSE, 0, 0); Sleep(90); }
+    if (IsWindowVisible(h)) ShowWindow(h, SW_HIDE);
+    diag += dt_fmt(" visibleAfter=%d;", IsWindowVisible(h) ? 1 : 0);
+}
+
 void dismiss_dialogs(HWND own) {
-    // 1. Close a stray foreground window (Windows Search, Start, popups) with Escape.
-    HWND fg = GetForegroundWindow();
-    DWORD fgPid = 0;
-    wchar_t fgCls[64] = L"";
-    if (fg) { GetWindowThreadProcessId(fg, &fgPid); GetClassNameW(fg, fgCls, 64); }
-    if (fg && fg != own && fgPid != GetCurrentProcessId() &&
-        wcscmp(fgCls, L"Shell_TrayWnd") != 0 && wcscmp(fgCls, L"Progman") != 0 && wcscmp(fgCls, L"WorkerW") != 0) {
-        INPUT esc[2]{};
-        esc[0].type = INPUT_KEYBOARD; esc[0].ki.wScan = 0x01; esc[0].ki.dwFlags = KEYEVENTF_SCANCODE; esc[0].ki.dwExtraInfo = kTestTag;
-        esc[1] = esc[0]; esc[1].ki.dwFlags = KEYEVENTF_SCANCODE | KEYEVENTF_KEYUP;
-        SendInput(2, esc, sizeof(INPUT));
-        Sleep(300);
-    }
-    // 2. Hide UWP shell flyouts (Search / Start CoreWindow), dialogs and consoles.
-    struct Ctx { DWORD pid; HWND own; } ctx{ GetCurrentProcessId(), own };
+    DWORD myPid = GetCurrentProcessId();
+    std::string diag;
+    HWND found[6] = {};
+    int nf = 0;
+    auto add = [&](HWND h) {
+        if (!h) return;
+        HWND root = GetAncestor(h, GA_ROOT);
+        if (!root) root = h;
+        if (root == own || !IsWindowVisible(root)) return;
+        DWORD pid = 0;
+        GetWindowThreadProcessId(root, &pid);
+        if (pid == myPid || pid == 0) return;
+        wchar_t cls[128] = L"";
+        GetClassNameW(root, cls, 128);
+        if (is_desktop_class(cls)) return;
+        for (int i = 0; i < nf; ++i) if (found[i] == root) return;
+        if (nf < 6) found[nf++] = root;
+    };
+    // Foreground window, the window under our window centre, and shell/console windows.
+    add(GetForegroundWindow());
+    int sw = GetSystemMetrics(SM_CXSCREEN), sh = GetSystemMetrics(SM_CYSCREEN);
+    const POINT probes[4] = { { sw / 2, sh / 2 }, { sw / 2, sh / 3 }, { sw / 3, sh / 2 }, { sw / 2, sh / 4 } };
+    for (const POINT& p : probes) add(WindowFromPoint(p));
+    struct Ctx { DWORD pid; HWND own; HWND* out; int* n; } ctx{ myPid, own, found, &nf };
     EnumWindows([](HWND h, LPARAM lp) -> BOOL {
         Ctx* c = (Ctx*)lp;
         if (!IsWindowVisible(h) || h == c->own) return TRUE;
         DWORD pid = 0;
         GetWindowThreadProcessId(h, &pid);
-        if (pid == c->pid) return TRUE;
-        wchar_t cls[64] = L"";
-        GetClassNameW(h, cls, 64);
-        wchar_t title[64] = L"";
-        GetWindowTextW(h, title, 64);
-        if (wcscmp(cls, L"Windows.UI.Core.CoreWindow") == 0 || _wcsicmp(title, L"Search") == 0 || _wcsicmp(title, L"Start") == 0) {
-            PostMessageW(h, WM_CLOSE, 0, 0);
-            ShowWindow(h, SW_HIDE);
-            return TRUE;
+        if (pid == c->pid || pid == 0) return TRUE;
+        wchar_t cls[128] = L"";
+        GetClassNameW(h, cls, 128);
+        wchar_t title[128] = L"";
+        GetWindowTextW(h, title, 128);
+        bool want = wcscmp(cls, L"#32770") == 0 || wcscmp(cls, L"Windows.UI.Core.CoreWindow") == 0 ||
+                    wcscmp(cls, L"ConsoleWindowClass") == 0 || wcscmp(cls, L"CASCADIA_HOSTING_WINDOW_CLASS") == 0 ||
+                    wcscmp(cls, L"PseudoConsoleWindow") == 0 || _wcsicmp(title, L"Search") == 0 || _wcsicmp(title, L"Start") == 0;
+        if (want && *c->n < 6) {
+            bool dup = false;
+            for (int i = 0; i < *c->n; ++i) if (c->out[i] == h) dup = true;
+            if (!dup) c->out[(*c->n)++] = h;
         }
-        if (wcscmp(cls, L"#32770") == 0) PostMessageW(h, WM_CLOSE, 0, 0);
-        else if (wcscmp(cls, L"ConsoleWindowClass") == 0 || wcscmp(cls, L"CASCADIA_HOSTING_WINDOW_CLASS") == 0 || wcscmp(cls, L"PseudoConsoleWindow") == 0)
-            ShowWindow(h, SW_HIDE);
         return TRUE;
     }, (LPARAM)&ctx);
-    if (own) SetForegroundWindow(own);
+    for (int i = 0; i < nf; ++i) close_overlay(found[i], diag);
+    if (own) { SetForegroundWindow(own); BringWindowToTop(own); }
+    if (!diag.empty()) g_dismissDiag = diag;
 }
 
 bool takeShot(DeskTest& t, const std::string& label, const std::string& desc, std::vector<unsigned char>* rgb = nullptr) {
     if (t.app && t.app->hwnd) dismiss_dialogs(t.app->hwnd);
+    if (!g_dismissDiag.empty()) { t.out("DISMISS" + g_dismissDiag); g_dismissDiag.clear(); }
     Sleep(380);
     char name[220];
     snprintf(name, sizeof(name), "%02d_%s_fullscreen.png", ++t.shotNo, label.c_str());
@@ -366,7 +412,7 @@ void runAll(DeskTest& t) {
     t.out(dt_fmt("Window visible=%d rect=(%ld,%ld)-(%ld,%ld)", app.hwnd && IsWindowVisible(app.hwnd) ? 1 : 0, wr.left, wr.top, wr.right, wr.bottom));
 
     // Clear any shell flyout that may have opened before the test.
-    if (app.hwnd) dismiss_dialogs(app.hwnd);
+    if (app.hwnd) { dismiss_dialogs(app.hwnd); if (!g_dismissDiag.empty()) { t.out("DISMISS" + g_dismissDiag); g_dismissDiag.clear(); } }
     Sleep(200);
 
     // Macro tests with the real hooks and real outputs (menu closed so the UI does not fight the test state).
