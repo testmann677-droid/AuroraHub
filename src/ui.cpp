@@ -585,7 +585,7 @@ static void draw_secondary_header(App& app, ImDrawList* dl, float cx, float cy, 
 // ---------------------------------------------------------------- grid overview (original grid button)
 static void draw_grid(App& app, ImDrawList* dl, float W, float H) {
     // Full-screen background effect under a light glass veil (original grid overview).
-    glass(dl, 0, 0, W, H, 0.0f, 26.0f, 0.30f, 0.0f, 0.32f, 0.02f, 0);
+    dl->AddRectFilledMultiColor(ImVec2(0, 0), ImVec2(W, H), IM_COL32(24, 31, 42, 255), IM_COL32(30, 27, 42, 255), IM_COL32(43, 29, 53, 255), IM_COL32(33, 33, 47, 255));
     struct Col { const char* title; int tab; float x, w, h; };
     const Col cols[] = {
         { "Editing", PG_EDIT, 4, 164, 270 }, { "Building", PG_BUILD, 170, 213, 172 },
