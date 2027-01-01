@@ -1,0 +1,71 @@
+=== editing (tab:editing) ===
+backend '': exit code 0
+captured editing.png (501987 bytes)
+=== building (tab:building) ===
+backend '': exit code 0
+captured building.png (494539 bytes)
+=== movement (tab:movement) ===
+backend '': exit code 0
+captured movement.png (503164 bytes)
+=== utility (tab:utility) ===
+backend '': exit code 0
+captured utility.png (513437 bytes)
+=== aim (tab:aim) ===
+backend '': exit code 0
+captured aim.png (509215 bytes)
+=== keys (tab:keys) ===
+backend '': exit code 0
+captured keys.png (365516 bytes)
+=== overview (overview) ===
+backend '': exit code 0
+captured overview.png (438427 bytes)
+=== client (client) ===
+backend '': exit code 0
+captured client.png (459655 bytes)
+=== client-aim (client:aim) ===
+backend '': exit code 0
+captured client-aim.png (257136 bytes)
+=== settings (settings) ===
+backend '': exit code 0
+captured settings.png (311038 bytes)
+=== settings-color (settings-color) ===
+backend '': exit code 0
+captured settings-color.png (305751 bytes)
+=== about (about) ===
+backend '': exit code 0
+captured about.png (501936 bytes)
+=== tune (tune:editing:dragEdit) ===
+backend '': exit code 0
+captured tune.png (264413 bytes)
+=== tune-move (tune:movement:clickSprint) ===
+backend '': exit code 0
+captured tune-move.png (279278 bytes)
+=== search (search:reset) ===
+backend '': exit code 0
+captured search.png (491369 bytes)
+=== running (running:editing) ===
+backend '': exit code 0
+captured running.png (501163 bytes)
+=== wild (bgwild) ===
+backend '': exit code 0
+captured wild.png (565540 bytes)
+=== bgfade (bgfade) ===
+backend '': exit code 0
+captured bgfade.png (377047 bytes)
+=== bgplain (bgplain) ===
+backend '': exit code 0
+captured bgplain.png (298544 bytes)
+=== cursor-light (light:0.30:0.34:1.0:0.75) ===
+backend '': exit code 0
+captured cursor-light.png (520267 bytes)
+=== installer-welcome (installer) ===
+backend '': exit code 0
+captured installer-welcome.png (318181 bytes)
+=== installer-progress (installer:progress:0.64) ===
+backend '': exit code 0
+captured installer-progress.png (289755 bytes)
+=== installer-done (installer:done) ===
+backend '': exit code 0
+captured installer-done.png (313971 bytes)
+silent install exit code: 0
+captured installed.png (509260 bytes)
